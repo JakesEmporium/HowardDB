@@ -184,7 +184,7 @@ ol.phase-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px}
 
   <div class="card mt">
     <h3>Where this came from</h3>
-    <p style="color:var(--mute);font-size:15px">This replaces the Dead Pi to Data Stack plan of 12 Dec 2026. Its principles carry over (raw is immutable, no leakage, predict distributions, walk-forward backtests, calibration, the governance track). What changed: phases are now platform-wide rather than NFL-only, they follow the bronze, silver, gold layers, the Pi is one server in a line rather than the subject, and later picks replaced earlier ones (Power BI and R instead of Evidence or Streamlit, nflverse from 2012, the UM790 instead of an SSD).</p>
+    <p style="color:var(--mute);font-size:15px">This replaces the Dead Pi to Data Stack plan of 12 Dec 2026. Its principles carry over (raw is immutable, predict distributions, walk-forward backtests, calibration, the governance track), except no leakage, which is now an analysis consideration rather than a platform rule (phase 5). What changed: phases are now platform-wide rather than NFL-only, they follow the bronze, silver, gold layers, the Pi is one server in a line rather than the subject, and later picks replaced earlier ones (Power BI and R instead of Evidence or Streamlit, nflverse from 2012, the UM790 instead of an SSD).</p>
   </div>
 </section>
 
@@ -431,7 +431,7 @@ ol.phase-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px}
 </section>
 
 </div></main>
-<footer><div class="wrap">Sources: <code>README.md</code>, <code>decisions/0002</code>–<code>0008</code>, <code>notes/bronze-inventory.md</code>, <code>notes/ingest-common-spec.md</code>, <code>notes/pi-setup.md</code>, <code>notes/weather-plan.md</code>, <code>dbt/</code> and <code>ingest/</code> in JakesEmporium/HowardDB, 15 Dec 2026 (Sleeper bronze built; weather planned; build phases added, replacing the Dead Pi to Data Stack plan). Lives in the repo at <code>guides/howarddb-map.html</code>; update it when a planned part gets built.</div></footer>
+<footer><div class="wrap">Sources: <code>README.md</code>, <code>decisions/0002</code>–<code>0008</code>, <code>notes/bronze-inventory.md</code>, <code>notes/ingest-common-spec.md</code>, <code>notes/pi-setup.md</code>, <code>notes/weather-plan.md</code>, <code>dbt/</code> and <code>ingest/</code> in JakesEmporium/HowardDB, 15 Dec 2026 (Sleeper bronze built; weather planned; build phases added, replacing the Dead Pi to Data Stack plan; 16 Dec: known-as-of moved from a platform rule to an analysis consideration). Lives in the repo at <code>guides/howarddb-map.html</code>; update it when a planned part gets built.</div></footer>
 
 <script>
 {
@@ -502,7 +502,7 @@ const repo=[
    ['browsing-bronze.md','How to look at raw files with DuckDB.'],
    ['football-data-sources.md','The NFL dataset inventory.'],
    ['analytics/','',0,[['sleeper-signals.md','Signal ideas from Sleeper data.']]],
-   ['modeling/','',0,[['games-and-players-star-schema.md','The gold star schema design.'],['advice-backtest.md','"If I\'d followed model X" lineup backtest.']]]]],
+   ['modeling/','',0,[['games-and-players-star-schema.md','The gold star schema design.'],['advice-backtest.md','"If I\'d followed model X" lineup backtest.'],['known-as-of.md','When an analysis must use only what was known at the time, and when hindsight is fine.']]]]],
   ['decisions/','One file per real choice, never edited later.',0,[
    ['0001','Read-only against fantasy platforms.'],
    ['0002','Metadata and governance as code.'],
@@ -611,11 +611,11 @@ const phases=[
   'Another project can answer its question from gold parquet without touching the database.',
   '<b>NFL:</b> <code>fct_player_week</code>, <code>fct_game</code> with kickoff weather and team travel; <code>dim_player</code>, <code>dim_team</code>, <code>dim_venue</code>, <code>dim_league</code>.',
   {nfl:['planned',''],weather:['planned','joins NFL games'],nba:['someday',''],epl:['someday',''],social:['someday','']}],
- ['5','Known-as-of','planned','Never use a fact you couldn\'t have known yet. Every feature carries the moment it became knowable.',
-  ['Features computed strictly from what existed before the moment being predicted: trailing, never inclusive.','Use the version you had then: the last pre-game injury report, the line and forecast at decision time, never the closing or corrected value.','A leakage test in <code>dbt build</code> that asserts every input predates its target.'],
-  'You can rebuild any past feature row and a test proves it holds nothing that came later.',
-  '<b>NFL:</b> a player-week feature table as of Sunday morning: rolling usage, implied team totals, forecast wind at kickoff.',
-  {nfl:['planned',''],weather:['planned','forecast as of decision time'],nba:['someday',''],epl:['someday','']}],
+ ['5','Features: as-of when it matters','planned','Feature tables for the questions you ask. Whether hindsight is allowed depends on the question, so it is a choice per analysis, not a rule for the platform.',
+  ['Record when each value became knowable (fetched time, report time, forecast issue time), so any analysis can pick an as-of view or a hindsight view.','Grading or backtesting a pre-game projection uses only what was known before kickoff: the last injury report, the forecast at decision time. Later info makes a projection look better than it was.','Learning from what happened can use outcomes freely: how a player does on actual rainy days, fan and descriptive analytics.','Notes on when to weigh it: <code>notes/modeling/known-as-of.md</code>.'],
+  'Every feature table says which view it takes, and the pre-game ones can be rebuilt as they stood at decision time.',
+  '<b>NFL:</b> a pre-game player-week table as of Sunday morning (rolling usage, implied team totals, forecast wind), and outcome tables such as player stats by actual weather.',
+  {nfl:['planned',''],weather:['planned','forecast and observed'],nba:['someday',''],epl:['someday','']}],
  ['6','Predict and record','planned','A prediction is a record of what you believed and when. Stamp it and never overwrite it.',
   ['Start with a baseline you have to beat (a trailing average).','Predict a distribution, not a number: floor and ceiling matter as much as the mean.','Store every prediction with <code>generated_at</code>, target, and <code>model_version</code>; backtest walk-forward, never with a random split.'],
   'Predictions with uncertainty for every target, and a walk-forward backtest you trust.',
@@ -639,7 +639,7 @@ const phases=[
 ];
 const gov=[
  ['G1','Metadata as code','now','Descriptions, sources and lineage come out of the dbt project, so they can\'t fall behind the code.',
-  ['Every raw dataset declared as a dbt source, with descriptions.','Shared definitions written once in <code>{% docs %}</code> blocks. Started 2026-12-15: column docs generated from the nflverse and Sleeper dictionaries.','A <code>meta:</code> convention: grain, cadence, known-as-of. Missing descriptions fail the build.','Serve <code>dbt docs</code> from the server.'],'Every model and column is described, and the build fails when one isn\'t.'],
+  ['Every raw dataset declared as a dbt source, with descriptions.','Shared definitions written once in <code>{% docs %}</code> blocks. Started 2026-12-15: column docs generated from the nflverse and Sleeper dictionaries.','A <code>meta:</code> convention: grain, cadence, and when a value became knowable. Missing descriptions fail the build.','Serve <code>dbt docs</code> from the server.'],'Every model and column is described, and the build fails when one isn\'t.'],
  ['G2','Data quality over time','planned','Test results become a dataset with history.',
   ['A severity per test: error stops the build, warn only records.','Tag tests by dimension: completeness, timeliness, validity, uniqueness, consistency.','Keep results (<code>run_results.json</code> or Elementary) and build a pass-rate mart.'],'"Has the data arrived on time every week this season?" is a query.'],
  ['G3','Glossary and metric definitions','planned','A metric defined as its calculation can\'t drift from the code.',
