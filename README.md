@@ -47,12 +47,20 @@ The notes and guides use placeholders instead of real machine details:
 Swap in your own values when you run a command. Sleeper league IDs live only in
 `config/leagues.yml`, which git ignores; `config/leagues.example.yml` shows the format.
 
+## No personal data, enforced
+
+Nothing personal is ever committed: real values (league IDs, hostnames, names) live
+only in gitignored local files, each with a committed `*.example.*` file showing the
+format. A gitleaks pre-commit hook and a `pii-scan` GitHub Actions check enforce it.
+**[CONTRIBUTING.md](CONTRIBUTING.md)** has the rule and the one-time setup
+(`pre-commit install`, plus your local `.gitleaks.local.toml`).
+
 ## How this folder works
 
 ```
 ingest/        fetchers: download raw files, save safely, log every fetch
 dbt/           dbt Core project: bronze/silver/gold models by domain
-tools/         small helpers, e.g. bronze_overview.py
+tools/         small helpers, e.g. bronze_overview.py, pii_scan.sh
 tests/         python3 -m unittest -v
 config/        settings the fetchers read (leagues.example.yml; the real leagues.yml is local only)
 guides/        explainers and diagrams for people: the build plan + map, SSH setup
