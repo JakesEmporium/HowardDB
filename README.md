@@ -1,0 +1,74 @@
+# HowardDB
+
+A personal database: one place that collects, keeps and transforms data for
+every interest. **Fantasy football (NFL) is the first portion being built**; NBA,
+Premier League, weather, social media and more follow, each as its own domain.
+A hobby project for learning data engineering end to end. See
+`decisions/0006-howarddb-personal-data-platform.md` for the scope.
+
+Runs on a Raspberry Pi 4 for now, a MINISFORUM UM790 Pro later (`notes/pi-setup.md`).
+
+## How the data is laid out
+
+- **Raw files (bronze source):** `/srv/data/raw/domain=<domain>/source=<source>/dataset=<dataset>/...`,
+  exactly as fetched, with every fetch recorded in `/srv/data/raw/_fetch_log.jsonl`.
+- **Database:** one DuckDB file, `/srv/data/db/howarddb.duckdb`, built by dbt (`dbt/`).
+  Schemas are `<layer>_<domain>`: `bronze_nfl`, `silver_nfl`, `gold_nfl`, later
+  `bronze_weather` and so on, set by the folder a model sits in.
+- **Domains:** `nfl` now; `nba`, `epl`, `weather`, `social` planned. Weather is
+  keyed by place and time, not by game, so any domain can use it. Each domain is
+  cleaned in its own silver, and domains meet in gold (decision 0008).
+- Projects that only *use* the data (analyses, R charts, Power BI) may live in their
+  own repos and read the shared silver and gold.
+
+## Start here: the build plan and map
+
+**[`guides/howarddb-map.html`](guides/howarddb-map.html)** is the up-to-date picture.
+It has the build plan (ten phases that hold for any domain, with where each domain
+stands) and maps of the repo, the server's data, the machines and the data flow.
+
+To open it: on GitHub, open the file, click **Download raw file**, then open the
+downloaded file in any browser. GitHub shows HTML as code, not as a page. It's one
+self-contained file, so no login is needed.
+
+It is also kept as a Claude artifact: https://claude.ai/artifact/N9SyZwq5NNzFE47ZJPShU5
+
+## Placeholders in the docs
+
+The notes and guides use placeholders instead of real machine details:
+
+| Placeholder | Means |
+|---|---|
+| `PI_HOST` | the server's hostname (`PI_HOST.local` on the home network) |
+| `PI_IP` | the server's home-network IP address |
+| `ADMIN_USER` | your login user on the server (has sudo) |
+| `PIPELINE_USER` | the system user the pipeline runs as (no login, no sudo); its home is `/var/lib/PIPELINE_USER/` |
+
+Swap in your own values when you run a command. Sleeper league IDs live only in
+`config/leagues.yml`, which git ignores; `config/leagues.example.yml` shows the format.
+
+## How this folder works
+
+```
+ingest/        fetchers: download raw files, save safely, log every fetch
+dbt/           dbt Core project: bronze/silver/gold models by domain
+tools/         small helpers, e.g. bronze_overview.py
+tests/         python3 -m unittest -v
+config/        settings the fetchers read (leagues.example.yml; the real leagues.yml is local only)
+guides/        explainers and diagrams for people: the build plan + map, SSH setup
+notes/         ideas, in progress
+  inbox.md       quick capture — dump anything here, sort later
+  analytics/     worked-out thinking on signals and modeling (NFL so far)
+  modeling/      star schema and backtest designs (NFL so far)
+decisions/     the log of choices made, and why
+```
+
+**notes/inbox.md** is the important one. When an idea shows up, write it down there
+immediately with a date and move on. Don't organize it in the moment — that friction
+is what stops people capturing ideas at all. Sorting happens later, when you have
+several and can see the shape.
+
+**decisions/** is different: one file per real decision, numbered, never edited after
+the fact. When you change your mind you write a new one and mark the old as superseded.
+Six months from now the question you'll have is "why did I do it *that* way," and code
+can't answer it.

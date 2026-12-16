@@ -1,0 +1,20 @@
+# Committed on purpose: it holds no secrets, only where the DuckDB file lives.
+# dbt finds it because it sits beside dbt_project.yml (run dbt from this folder).
+howarddb:
+  target: server
+  outputs:
+    server:
+      type: duckdb
+      # One DuckDB file in db/, beside raw/ under the data root (decision 0003).
+      # Named db/, not warehouse/ or bronze/: it holds every layer (bronze views,
+      # silver and gold tables) for every domain, and raw/ is the lakehouse "Files"
+      # side. howarddb.duckdb (decision 0006). Never name it main.duckdb: DuckDB reserves
+      # "main", so the catalog becomes main_db and dbt rebuilds fail ("already exists").
+      # Only one process may write to it at a time; fetchers never touch it.
+      path: "{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/db/howarddb.duckdb"
+      threads: 2  # raise on the mini PC: notes/pi-setup.md
+      settings:
+        # The Pi has 4 GB. Leave room for the OS and the fetchers.
+        memory_limit: "1500MB"  # raise on the mini PC: notes/pi-setup.md
+        # Spill big sorts/joins to disk instead of failing.
+        temp_directory: "{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/db/tmp"

@@ -1,0 +1,73 @@
+version: 2
+
+# Bronze sources: the raw Sleeper JSON files, read in place by DuckDB (nothing is copied).
+# The list matches ingest/sleeper.py DATASETS; tests/test_dbt_sources.py checks they agree.
+#
+# Every table reads dataset=<name>/**/*.json with hive partitioning, so the folder keys
+# (league, season, week, fetched_at) become columns, and filename says which file a row
+# came from. hive_types_autocast = false keeps those keys as text; the models cast them.
+#
+# maximum_depth = 1: every field arrives as raw JSON instead of a type DuckDB guesses.
+# Sleeper nests objects keyed by IDs (draft_order, reactions), so guessed types would
+# change whenever a new file arrived and break the views. The models cast each field
+# to its type and leave nested values as JSON for silver (checked on the Pi 2026-12-15).
+#
+# players is one object keyed by player ID, so it is read whole with read_json_objects
+# and unpacked in its model.
+
+sources:
+  - name: sleeper
+    description: Raw Sleeper files (official API plus the undocumented projections endpoint), as downloaded by ingest/sleeper.py.
+    config:
+      external_location: "read_json('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/domain=nfl/source=sleeper/dataset={name}/**/*.json', format = 'auto', maximum_depth = 1, union_by_name = true, filename = true, hive_partitioning = true, hive_types_autocast = false)"
+    tables:
+      - name: state
+        description: >
+          The current NFL season, week and season type from Sleeper. One snapshot per run.
+        meta: {layout: "fetched_at=", url: "https://api.sleeper.app/v1/state/nfl"}
+      - name: players
+        description: >
+          Sleeper's player directory, keyed by player ID. Snapshot, saved only when it changes.
+        meta: {layout: "fetched_at=", url: "https://api.sleeper.app/v1/players/nfl"}
+        config:
+          external_location: "read_json_objects('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/domain=nfl/source=sleeper/dataset=players/**/*.json', filename = true, hive_partitioning = true, hive_types_autocast = false)"
+      - name: trending_adds
+        description: >
+          Players most added across Sleeper leagues in the last 24 hours. Snapshot, daily.
+        meta: {layout: "fetched_at=", url: "https://api.sleeper.app/v1/players/nfl/trending/add"}
+      - name: trending_drops
+        description: >
+          Players most dropped across Sleeper leagues in the last 24 hours. Snapshot, daily.
+        meta: {layout: "fetched_at=", url: "https://api.sleeper.app/v1/players/nfl/trending/drop"}
+      - name: league
+        description: >
+          One row per league per season: settings, scoring, roster positions, previous_league_id.
+        meta: {layout: "league= / season= / fetched_at=", url: "https://api.sleeper.app/v1/league/{league_id}"}
+      - name: users
+        description: >
+          League members per league per season.
+        meta: {layout: "league= / season= / fetched_at=", url: "https://api.sleeper.app/v1/league/{league_id}/users"}
+      - name: rosters
+        description: >
+          Each team's roster, record and settings per league per season.
+        meta: {layout: "league= / season= / fetched_at=", url: "https://api.sleeper.app/v1/league/{league_id}/rosters"}
+      - name: drafts
+        description: >
+          Drafts per league per season (settings and order).
+        meta: {layout: "league= / season= / fetched_at=", url: "https://api.sleeper.app/v1/league/{league_id}/drafts"}
+      - name: draft_picks
+        description: >
+          Every pick of every draft, one file per draft.
+        meta: {layout: "league= / season= / fetched_at=", url: "https://api.sleeper.app/v1/draft/{draft_id}/picks"}
+      - name: matchups
+        description: >
+          Each team's lineup, starters and points per league, season and week.
+        meta: {layout: "league= / season= / week= / fetched_at=", url: "https://api.sleeper.app/v1/league/{league_id}/matchups/{week}"}
+      - name: transactions
+        description: >
+          Adds, drops, trades and waivers per league, season and week.
+        meta: {layout: "league= / season= / week= / fetched_at=", url: "https://api.sleeper.app/v1/league/{league_id}/transactions/{week}"}
+      - name: projections
+        description: >
+          Sleeper's weekly player projections (undocumented endpoint, api.sleeper.com). From 2018; daily snapshots for the current week.
+        meta: {layout: "season= / week= / fetched_at=", url: "https://api.sleeper.com/projections/nfl/{season}/{week}"}

@@ -1,0 +1,33 @@
+version: 2
+
+seeds:
+  - name: dictionary_sleeper
+    description: >
+      Hand-written data dictionary for the Sleeper bronze datasets (Sleeper publishes its
+      docs as prose, not a table). One row per field. Field names are Sleeper's own JSON
+      names; where a bronze model renames one, the description says so (our column: ...).
+      Nested values use a dotted path (stats.pts_ppr). Edit the CSV and run dbt seed.
+    config:
+      column_types: {dataset: varchar, field: varchar, data_type: varchar, description: varchar, described_by: varchar}
+    columns:
+      - name: dataset
+        description: Sleeper dataset= name, as in ingest/sleeper.py DATASETS.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [state, players, trending_adds, trending_drops, league, users, rosters, drafts, draft_picks, matchups, transactions, projections]
+      - name: field
+        description: Sleeper's field name, or a dotted path into a JSON field.
+        data_tests: [not_null]
+      - name: data_type
+        description: text, integer, number, bigint, boolean, date or json.
+      - name: description
+        description: What the field means.
+        data_tests: [not_null]
+      - name: described_by
+        description: sleeper_docs (from docs.sleeper.com) or inferred (undocumented endpoint; named from Sleeper's stat codes, check against real files).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [sleeper_docs, inferred]

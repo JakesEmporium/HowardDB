@@ -1,0 +1,157 @@
+# Pi server setup, as run by hand (source for `setup.sh`)
+
+Everything that makes a box the pipeline server, in order, with the gotchas hit along the
+way. `setup.sh` gets written from this, so the mini PC migration is: run setup, rsync
+`/srv/data`, repoint the hostname (see `notes/inbox.md`, 2026-12-13).
+
+Run as `ADMIN_USER` (a sudo user) over SSH. Paths assume Debian 13. `PI_HOST`, `PI_IP`,
+`ADMIN_USER` and `PIPELINE_USER` are placeholders: see the README's "Placeholders" table.
+
+## Before this (2026-12-12, details in `notes/inbox.md`)
+
+- OS: Raspberry Pi OS Lite 64-bit (Debian 13 trixie), hostname `PI_HOST`, user `ADMIN_USER`.
+- SSH: public-key only, password login off.
+- Timezone UTC, NTP synced.
+- `/srv/data` created (decision 0003).
+
+## 1. Pipeline user (2026-12-13)
+
+```
+sudo adduser --system --group --home /var/lib/PIPELINE_USER --shell /usr/sbin/nologin PIPELINE_USER
+sudo chmod 750 /var/lib/PIPELINE_USER
+```
+
+- System user: low UID, no password, no login shell. Programs run as it; nobody logs in.
+- `adduser` creates the home as 755 (world-readable). Tighten to 750: the deploy key and
+  `.env` live there.
+
+## 2. Data folder
+
+```
+sudo chown PIPELINE_USER:PIPELINE_USER /srv/data
+sudo chmod 2750 /srv/data
+sudo usermod -aG PIPELINE_USER ADMIN_USER
+```
+
+- `2750`: owner full, group read + enter, others nothing; leading `2` = setgid, so every
+  new file and folder inherits the `PIPELINE_USER` group, all the way down.
+- `-aG`, never `-G` alone: without `-a` it replaces ADMIN_USER's groups and drops `sudo`.
+- Group membership applies at next login: reconnect SSH.
+- After the handover `ADMIN_USER` can't delete files in `/srv/data` (deleting needs write on the
+  directory). Expected; use `sudo` if needed.
+
+## 3. umask (the gotcha)
+
+The Pi's default umask is `0002`, and `sudo -u` carries the caller's umask over, so files
+come out group-writable. Every command that creates files as `PIPELINE_USER` runs as:
+
+```
+sudo -u PIPELINE_USER sh -c 'cd /var/lib/PIPELINE_USER && umask 027 && <command>'
+```
+
+- `sh -c`: `cd` and `umask` only last for the shell they run in.
+- `cd` first: sudo keeps ADMIN_USER's working directory, which PIPELINE_USER can't read.
+- systemd units set `UMask=0027`; fetchers call `os.umask(0o027)` (see
+  `notes/bronze-inventory.md`).
+
+## 4. Deploy key
+
+```
+sudo -u PIPELINE_USER mkdir -m 700 /var/lib/PIPELINE_USER/.ssh
+sudo -u PIPELINE_USER ssh-keygen -t ed25519 -f /var/lib/PIPELINE_USER/.ssh/github_deploy -N "" -C "PI_HOST PIPELINE_USER deploy"
+printf 'Host github.com\n    IdentityFile ~/.ssh/github_deploy\n    IdentitiesOnly yes\n' | sudo -u PIPELINE_USER tee /var/lib/PIPELINE_USER/.ssh/config
+sudo -u PIPELINE_USER chmod 600 /var/lib/PIPELINE_USER/.ssh/config
+sudo cat /var/lib/PIPELINE_USER/.ssh/github_deploy.pub
+```
+
+- No passphrase: timers pull unattended. Acceptable because the key is read-only, one repo.
+- `| sudo -u … tee file`, not `> file`: a `>` redirect runs as ADMIN_USER, who can't write there.
+- `chmod 600` on `config`: SSH rejects a config others could edit ("Bad owner or
+  permissions"). It came out 664 because of the umask in step 3.
+- Register the `.pub` line in the **repo's** Settings → Deploy keys (not account SSH keys),
+  **write access unchecked**. Code only flows desktop → GitHub → Pi. If the Pi ever needs
+  to push, use a second, separate key.
+- Test: `sudo -u PIPELINE_USER ssh -T git@github.com` greets `JakesEmporium/HowardDB`
+  (the repo, not the user). On first connect, check GitHub's ED25519 fingerprint before
+  `yes`: `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`.
+
+## 5. Clone
+
+```
+sudo -u PIPELINE_USER sh -c 'cd /var/lib/PIPELINE_USER && umask 027 && git clone git@github.com:JakesEmporium/HowardDB.git howarddb'
+```
+
+- Over SSH, not HTTPS: the deploy key only works over SSH.
+- Run git as the owner: `sudo -u PIPELINE_USER git -C /var/lib/PIPELINE_USER/howarddb …`.
+  As `ADMIN_USER`, git refuses ("dubious ownership"). **Do not add a `safe.directory`
+  exception:** repo config can define commands git runs as whoever calls it, so trusting
+  PIPELINE_USER's repo would let a compromised pipeline user run code as `ADMIN_USER` (who has sudo).
+
+## 6. Venv
+
+```
+sudo -u PIPELINE_USER sh -c 'cd /var/lib/PIPELINE_USER && umask 027 && python3 -m venv venv && venv/bin/pip install -r howarddb/requirements.txt'
+```
+
+- Separate from `ADMIN_USER`'s `~/venvs/pipeline` (now a personal scratch venv), so nothing ADMIN_USER
+  installs runs as the pipeline.
+- No activation: call `venv/bin/python`, `venv/bin/dbt` directly, as timers will.
+- Check: `venv/bin/dbt --version`, `venv/bin/pip check`. About 516 MB.
+- Symlinks in the venv show `rwxrwxrwx`; Linux ignores symlink permissions, so that's fine.
+
+## 7. Repo renamed to howarddb (2026-12-15, one time on the existing Pi)
+
+The GitHub repo was renamed `fantasy-pipeline` → `howarddb` (decision 0006). Steps 4–6
+above now show the new name. On a Pi cloned before the rename, run once:
+
+```
+sudo -u PIPELINE_USER mv /var/lib/PIPELINE_USER/fantasy-pipeline /var/lib/PIPELINE_USER/howarddb
+sudo -u PIPELINE_USER git -C /var/lib/PIPELINE_USER/howarddb remote set-url origin git@github.com:JakesEmporium/HowardDB.git
+sudo -u PIPELINE_USER git -C /var/lib/PIPELINE_USER/howarddb pull
+```
+
+- The deploy key belongs to the repo, not its name, so it keeps working.
+- The venv sits beside the checkout (`/var/lib/PIPELINE_USER/venv`), not inside it, so the
+  move doesn't touch it.
+- No timers exist yet; once they do, the move also means updating their
+  `WorkingDirectory=`.
+
+## 8. Windows laptop access (2026-12-14)
+
+The laptop has its own key (`C:\Users\<you>\.ssh\id_ed25519`), added to `ADMIN_USER`'s
+`~/.ssh/authorized_keys` **from the desktop**: password login is off, so only a machine
+already let in can add another key. Laptop setup:
+
+- `C:\Users\<you>\.ssh\config` with a `Host pi` entry (HostName `PI_HOST.local`, User
+  `ADMIN_USER`), so `ssh pi` works. Fallback if `.local` fails: the Pi's IP, `PI_IP`
+  on 2026-12-14 (a router reservation keeps it fixed).
+- Windows' built-in `ssh-agent` service set to start automatically, plus `ssh-add` once,
+  so the passphrase is typed once rather than on every connect.
+- Home network only until Tailscale.
+
+## Result (2026-12-13)
+
+| Path | Owner | Mode |
+|---|---|---|
+| `/srv/data` | PIPELINE_USER:PIPELINE_USER | 2750 |
+| `/var/lib/PIPELINE_USER` | PIPELINE_USER:PIPELINE_USER | 750 |
+| `/var/lib/PIPELINE_USER/.ssh` | PIPELINE_USER | 700 (key, config 600) |
+| `/var/lib/PIPELINE_USER/howarddb` | PIPELINE_USER | files 640, dirs 750 |
+| `/var/lib/PIPELINE_USER/venv` | PIPELINE_USER | dbt-core 1.12.8, dbt-duckdb 1.11.1, duckdb 2.0.1 |
+
+## Still to add when they exist
+
+- `.env` (600) for secrets
+- systemd units and timers (`UMask=0027`)
+- Samba read-only share for gold exports (0005)
+
+## When moving to the mini PC: raise the Pi limits (decided 2026-12-14)
+
+Limits set for the Pi's 4 GB that should go up on the UM790 Pro:
+
+| Setting | Where | Pi value | Why it's low |
+|---|---|---|---|
+| DuckDB `memory_limit` | `dbt/profiles.yml` | `1500MB` | Leaves room for the OS and fetchers on 4 GB |
+| dbt / DuckDB `threads` | `dbt/profiles.yml` | `2` | Fewer parallel queries, less memory at once |
+
+Add a row here whenever another Pi-sized limit goes in.

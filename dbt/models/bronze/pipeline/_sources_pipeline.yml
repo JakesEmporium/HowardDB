@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: pipeline
+    description: Files the pipeline writes about itself.
+    tables:
+      - name: fetch_log
+        description: >
+          One row per fetch attempt from ingest/common.py write_log_row: saved,
+          skipped_unchanged or failed. Bronze's audit trail.
+        config:
+          external_location: "read_json('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/_fetch_log.jsonl', format = 'newline_delimited')"

@@ -1,0 +1,28 @@
+# Data never goes in git — nflverse play-by-play alone runs to gigabytes
+raw/
+data/
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.csv
+# ...except dbt seeds: hand-built reference CSVs, reviewed like code
+!dbt/seeds/**/*.csv
+
+# Secrets
+.env
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+
+# Personal config: real values stay on the server (examples are committed)
+config/leagues.yml

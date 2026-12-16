@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: brz_nflverse__schedules
+    description: nflverse schedules, one row per game, 1999 on.
+    columns:
+      - name: game_id
+        description: "{{ doc('nflverse__schedules__game_id') }}"
+        data_tests: [unique, not_null]
+      - name: season
+        description: "{{ doc('nflverse__schedules__season') }}"
+      - name: game_type
+        description: "{{ doc('nflverse__schedules__game_type') }}"
+      - name: week
+        description: "{{ doc('nflverse__schedules__week') }}"
+      - name: gameday
+        description: "{{ doc('nflverse__schedules__gameday') }}"
+      - name: gametime
+        description: "{{ doc('nflverse__schedules__gametime') }}"
+      - name: away_team
+        description: "{{ doc('nflverse__schedules__away_team') }}"
+      - name: home_team
+        description: "{{ doc('nflverse__schedules__home_team') }}"
+      - name: away_score
+        description: "{{ doc('nflverse__schedules__away_score') }}"
+      - name: home_score
+        description: "{{ doc('nflverse__schedules__home_score') }}"
+      - name: location
+        description: "{{ doc('nflverse__schedules__location') }}"
+      - name: roof
+        description: "{{ doc('nflverse__schedules__roof') }}"
+      - name: surface
+        description: "{{ doc('nflverse__schedules__surface') }}"
+      - name: stadium_id
+        description: "{{ doc('nflverse__schedules__stadium_id') }}"
+      - name: stadium
+        description: "{{ doc('nflverse__schedules__stadium') }}"
+      - name: away_rest
+        description: "{{ doc('nflverse__schedules__away_rest') }}"
+      - name: home_rest
+        description: "{{ doc('nflverse__schedules__home_rest') }}"
+      - name: spread_line
+        description: "{{ doc('nflverse__schedules__spread_line') }}"
+      - name: total_line
+        description: "{{ doc('nflverse__schedules__total_line') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__dictionaries
+    description: >
+      nflverse data dictionaries: one row per field, per dictionary, per saved copy.
+      Repeats once per saved copy, so filter to the latest fetched_at per dictionary.
+    columns:
+      - name: dictionary
+        description: nflreadr's dictionary name without the dictionary_ prefix (pbp, player_stats...). ingest/nflverse_dictionaries.py lists which datasets each covers.
+        data_tests: [not_null]
+      - name: field
+        description: Column name in the dataset. Null only for ftn_charting (uses field_name) and roster_status (uses status).
+      - name: description
+        description: nflverse's description of the field, as written.
+      - name: data_type
+        description: R type nflverse gives (character, numeric...). Most dictionaries use this.
+      - name: type
+        description: The same idea as data_type, in pbp, participation and ff_opportunity.
+      - name: field_name
+        description: ftn_charting's column name.
+      - name: field_type
+        description: ftn_charting's type.
+      - name: ftn_field_name
+        description: FTN's own name for the ftn_charting column.
+      - name: field_order
+        description: ftn_charting's column order (text, as published).
+      - name: data_frame
+        description: ff_opportunity only. Which of its files (weekly, pbp_pass, pbp_rush) has the field.
+      - name: status
+        description: roster_status only. A roster status code (ACT, RES...); description says what it means.
+      - name: fetched_at
+        description: When this copy was saved (UTC), from the fetched_at= folder.
+        data_tests: [not_null]
+      - name: _source_file
+        description: "{{ doc('source_file') }}"

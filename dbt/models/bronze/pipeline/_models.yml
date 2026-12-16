@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: brz_fetch_log
+    description: The fetch log with types applied.
+    columns:
+      - name: fetched_at
+        description: When the fetch started (UTC).
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [saved, skipped_unchanged, failed]

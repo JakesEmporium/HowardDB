@@ -1,0 +1,12 @@
+# Pipeline runtime on the Pi (venv: /var/lib/PIPELINE_USER/venv, owned by PIPELINE_USER)
+# dbt Core v1 only: v2 is a different engine and distribution (see notes/inbox.md, 2026-12-13)
+dbt-core>=1.12.8,<1.14
+dbt-duckdb>=1.11.1,<2
+# Same DuckDB major everywhere: a .duckdb file written by a newer version may not open in an older one
+duckdb>=2.0,<3
+nflreadpy
+# Reads the nflverse data dictionaries (.rda files) in ingest/nflverse_dictionaries.py only.
+# Pure Python, MIT; brings pandas and xarray.
+rdata>=1.1,<2
+# Sleeper league config (config/leagues.yml); already in the Pi's venv
+PyYAML>=6,<7

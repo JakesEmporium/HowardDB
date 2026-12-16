@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: slv_nfl__field_dictionary
+    description: >
+      What each column means, for every NFL dataset that has a dictionary: one row per
+      source, dataset and field, latest definition only. nflverse rows come from the
+      newest saved dictionaries; Sleeper rows from the hand-written seed. Datasets with no
+      dictionary have no rows (listed in notes/inbox.md).
+    columns:
+      - name: source
+        description: nflverse or sleeper (the source= folder).
+        data_tests: [not_null]
+      - name: dataset
+        description: Our dataset= name (players exists in both sources, so filter on source too).
+        data_tests: [not_null]
+      - name: field
+        description: >
+          Column name as the source spells it. Sleeper fields inside JSON use a dotted path
+          (stats.pts_ppr); roster status codes read "status = ACT".
+        data_tests: [not_null]
+      - name: description
+        description: What the field means, as the source (or our seed) words it.
+      - name: data_type
+        description: The type the dictionary gives (R types for nflverse, e.g. character, numeric).
+      - name: described_by
+        description: nflverse, sleeper_docs, or inferred (undocumented; check before trusting).
+      - name: source_dictionary
+        description: The dictionary the row came from (nflreadr name for nflverse, dataset for Sleeper).
+      - name: note
+        description: ff_opportunity only. Which of its files the field is in.
+      - name: as_of
+        description: When this nflverse dictionary was saved (UTC). Null for the Sleeper seed.

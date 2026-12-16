@@ -1,0 +1,147 @@
+version: 2
+
+# Bronze sources: the raw nflverse files, read in place by DuckDB (nothing is copied).
+# The list matches ingest/nflverse.py DATASETS; a test in tests/ checks they agree.
+#
+# PIPELINE_DATA_ROOT is the same variable the fetchers use, so dbt and ingestion always
+# agree on where data is (default /srv/data).
+#
+# Every table reads dataset=<name>/**/*.parquet with hive partitioning, so the folder
+# keys (season, fetched_at) become columns, and filename says which file a row came from.
+# union_by_name lets a column that appears in later seasons simply be null in earlier ones.
+
+sources:
+  - name: nflverse
+    description: Raw files from nflverse, ffverse and DynastyProcess, as downloaded by ingest/nflverse.py.
+    config:
+      external_location: "read_parquet('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/domain=nfl/source=nflverse/dataset={name}/**/*.parquet', hive_partitioning = true, union_by_name = true, filename = true)"
+    tables:
+      - name: schedules
+        description: >
+          Every game since 1999: teams, kickoff, stadium, roof, surface, rest, closing spread and total.
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.parquet"}
+      - name: players
+        description: >
+          Player directory: positions, IDs, physicals.
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/players/players.parquet"}
+      - name: teams
+        description: >
+          Team abbreviations, names, colours and logos.
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/teams/teams_colors_logos.parquet"}
+      - name: ngs_passing
+        description: >
+          Next Gen Stats passing, weekly and season (2016 on; players above minimum attempts).
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/nextgen_stats/ngs_passing.parquet"}
+      - name: ngs_receiving
+        description: >
+          Next Gen Stats receiving: separation, cushion, YAC over expected (2016 on).
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/nextgen_stats/ngs_receiving.parquet"}
+      - name: ngs_rushing
+        description: >
+          Next Gen Stats rushing: rush yards over expected, time behind line (2016 on).
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/nextgen_stats/ngs_rushing.parquet"}
+      - name: contracts
+        description: >
+          Historical contracts (OverTheCap).
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/contracts/historical_contracts.parquet"}
+      - name: draft_picks
+        description: >
+          Draft picks with career summary.
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.parquet"}
+      - name: combine
+        description: >
+          Combine measurements.
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/combine/combine.parquet"}
+      - name: trades
+        description: >
+          Trades of players and picks.
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/trades/trades.parquet"}
+      - name: officials
+        description: >
+          Referee and officiating crew assigned to each game.
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/officials/officials.parquet"}
+      - name: qbr_weekly
+        description: >
+          ESPN Total QBR by quarterback and week (ESPN's own model, not derivable from pbp).
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/espn_data/qbr_week_level.parquet"}
+      - name: qbr_season
+        description: >
+          ESPN Total QBR by quarterback and season. Kept separately because season QBR
+          is not an average of the weekly values.
+        meta: {layout: "one file", url: "https://github.com/nflverse/nflverse-data/releases/download/espn_data/qbr_season_level.parquet"}
+      - name: ff_playerids
+        description: >
+          DynastyProcess ID crosswalk: gsis, sleeper, espn, yahoo, pfr and more. Snapshot: one folder per changed version.
+        config:
+          external_location: "read_csv_auto('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/domain=nfl/source=nflverse/dataset={name}/**/*.csv', hive_partitioning = true, union_by_name = true, filename = true)"
+        meta: {layout: "one file, fetched_at=", url: "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"}
+      - name: ff_rankings
+        description: >
+          FantasyPros expert consensus ranking archive (DynastyProcess). Check when in the week it is scraped before treating it as pre-lock.
+        meta: {layout: "one file", url: "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_fpecr.parquet"}
+      - name: pbp
+        description: >
+          Play-by-play, one row per play, ~370 columns, from 2012.
+        meta: {layout: "season=", url: "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_{season}.parquet"}
+      - name: player_stats
+        description: >
+          Weekly box score per player (fantasy-relevant).
+        meta: {layout: "season=", url: "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_{season}.parquet"}
+      - name: team_stats
+        description: >
+          Weekly box score per team.
+        meta: {layout: "season=", url: "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_{season}.parquet"}
+      - name: snap_counts
+        description: >
+          Offensive, defensive and special-teams snaps per player-game (PFR).
+        meta: {layout: "season=", url: "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_{season}.parquet"}
+      - name: rosters_weekly
+        description: >
+          Who was on which team each week, with status.
+        meta: {layout: "season=", url: "https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/roster_weekly_{season}.parquet"}
+      - name: participation
+        description: >
+          Players on the field per play, routes, personnel (2016 on; current season only after the playoffs). CC-BY-SA.
+        meta: {layout: "season=", url: "https://github.com/nflverse/nflverse-data/releases/download/pbp_participation/pbp_participation_{season}.parquet"}
+      - name: ftn_charting
+        description: >
+          FTN charting: play action, motion, screens, QB location (2022 on). CC-BY-SA, credit FTN Data via nflverse.
+        meta: {layout: "season=", url: "https://github.com/nflverse/nflverse-data/releases/download/ftn_charting/ftn_charting_{season}.parquet"}
+      - name: pfr_advstats_pass
+        description: >
+          PFR advanced passing per game (2018 on).
+        meta: {layout: "season=", url: "https://github.com/nflverse/nflverse-data/releases/download/pfr_advstats/advstats_week_pass_{season}.parquet"}
+      - name: pfr_advstats_rush
+        description: >
+          PFR advanced rushing per game (2018 on).
+        meta: {layout: "season=", url: "https://github.com/nflverse/nflverse-data/releases/download/pfr_advstats/advstats_week_rush_{season}.parquet"}
+      - name: pfr_advstats_rec
+        description: >
+          PFR advanced receiving per game (2018 on).
+        meta: {layout: "season=", url: "https://github.com/nflverse/nflverse-data/releases/download/pfr_advstats/advstats_week_rec_{season}.parquet"}
+      - name: pfr_advstats_def
+        description: >
+          PFR advanced defense per game (2018 on).
+        meta: {layout: "season=", url: "https://github.com/nflverse/nflverse-data/releases/download/pfr_advstats/advstats_week_def_{season}.parquet"}
+      - name: ff_opportunity
+        description: >
+          ffverse expected fantasy points per player-week. Computed after the game: never a pre-lock feature.
+        meta: {layout: "season=", url: "https://github.com/ffverse/ffopportunity/releases/download/latest-data/ep_weekly_{season}.parquet"}
+      - name: injuries
+        description: >
+          Injury report and practice participation per team-week. Snapshot: our copies are the only intra-week history.
+        meta: {layout: "season= / fetched_at=", url: "https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_{season}.parquet"}
+      - name: depth_charts
+        description: >
+          Weekly depth chart order. Snapshot: every changed version kept.
+        meta: {layout: "season= / fetched_at=", url: "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_{season}.parquet"}
+      - name: dictionaries
+        description: >
+          nflverse data dictionaries (what each column of each dataset means), as nflreadr
+          ships them, fetched by ingest/nflverse_dictionaries.py. Each .rda is kept as is,
+          beside a CSV copy that this reads. Snapshot: a new fetched_at= folder holds only
+          the dictionaries that changed, so the folders are a history of definition changes.
+        config:
+          # all_varchar: descriptions are text, and sniffing types per file could disagree.
+          external_location: "read_csv('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/domain=nfl/source=nflverse/dataset={name}/**/*.csv', all_varchar = true, union_by_name = true, filename = true, hive_partitioning = true, hive_types_autocast = false)"
+        meta: {layout: "fetched_at=", url: "https://raw.githubusercontent.com/nflverse/nflreadr/main/data/dictionary_<name>.rda (list in ingest/nflverse_dictionaries.py)"}

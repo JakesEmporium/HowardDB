@@ -1,0 +1,21 @@
+# Example only: copy to config/leagues.yml (git ignores that file) and put your real
+# leagues there. Keep real league IDs and names out of git: the Sleeper league API
+# needs no login, so an ID is enough to read every member's username and roster.
+#
+#   cp config/leagues.example.yml config/leagues.yml
+#
+# - league_id: the CURRENT season's Sleeper league ID (from the league URL).
+#   Earlier seasons are found by following previous_league_id from the API,
+#   so one ID per league is enough.
+# - season, scoring_settings and roster_positions come from the API, never typed here.
+# - league_name stays the same across seasons; nickname is the short form for paths/logs.
+# - primary: the league the backtest and projections target first. Exactly one.
+
+leagues:
+  - league_id: "000000000000000001"
+    nickname: main
+    league_name: Example Main League
+    primary: true
+  - league_id: "000000000000000002"
+    nickname: work
+    league_name: Example Work League

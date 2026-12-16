@@ -1,0 +1,39 @@
+# dbt Core v1 project (decision 0004; pinned <1.14, see requirements.txt).
+# Run from this folder: profiles.yml sits beside this file, so no ~/.dbt needed.
+name: howarddb
+version: "0.1.0"
+config-version: 2
+profile: howarddb
+require-dbt-version: [">=1.12.0", "<1.14.0"]
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+flags:
+  # No usage pings to dbt Labs from the server.
+  send_anonymous_usage_stats: false
+
+models:
+  howarddb:
+    # Bronze: thin views over the raw files. Views store nothing, so bronze costs
+    # no extra space on the SD card and always shows the latest files.
+    # Bronze never merges, coalesces, dedupes or joins: it stacks a dataset's files
+    # and only renames and casts. Combining values is silver's job (decided 2026-12-14).
+    # Exception rule (decided 2026-12-14): if one bronze model proves slow (likely
+    # nested JSON such as Sleeper players), make just that model a table with
+    # {{ config(materialized='table') }} at its top. Views stay the default.
+    # Schemas come from folders: models/<layer>/<domain>/ builds into <layer>_<domain>
+    # (bronze_nfl, bronze_weather, silver_nfl...). See macros/generate_schema_name.sql.
+    # Adding a domain is adding a folder; no config needed here.
+    bronze:
+      +materialized: view
+    # Silver: cleaned and merged, stored as tables (rebuilt by dbt, read often).
+    # First model 2026-12-15: slv_nfl__field_dictionary. Names: slv_<domain>__<thing>.
+    silver:
+      +materialized: table
+    # gold: gets its block with its first model; an empty block makes dbt warn about an
+    # unused path on every run.

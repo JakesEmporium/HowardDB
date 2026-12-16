@@ -1,0 +1,163 @@
+dataset,field,data_type,description,described_by
+state,week,integer,Current week of the NFL season.,sleeper_docs
+state,leg,integer,Week of regular season (counts the same as week in the regular season).,sleeper_docs
+state,season,text,"Current season (year), as Sleeper reports it.",sleeper_docs
+state,season_type,text,"pre, regular or post.",sleeper_docs
+state,league_season,text,The season Sleeper's leagues are currently in. Can be ahead of season in the offseason.,sleeper_docs
+state,previous_season,text,The season before season.,sleeper_docs
+state,season_start_date,date,Regular season start date.,sleeper_docs
+state,display_week,integer,The week Sleeper shows in its app.,sleeper_docs
+state,league_create_season,text,Season new leagues are created for right now; flips to next year in the offseason.,sleeper_docs
+state,season_has_scores,boolean,Whether games this season have scores yet.,sleeper_docs
+players,player_id,text,"Sleeper player ID (the key of the players object). Team defenses use the team abbreviation, e.g. KC.",sleeper_docs
+players,full_name,text,Player's full name. Missing for team defenses.,sleeper_docs
+players,first_name,text,First name.,sleeper_docs
+players,last_name,text,Last name.,sleeper_docs
+players,position,text,"Primary position (QB, RB, WR, TE, K, DEF...).",sleeper_docs
+players,fantasy_positions,json,Positions the player is eligible for in fantasy (list).,sleeper_docs
+players,team,text,NFL team abbreviation; null for free agents.,sleeper_docs
+players,status,text,"Roster status, e.g. Active, Inactive, Injured Reserve.",sleeper_docs
+players,active,boolean,Whether Sleeper lists the player as active.,sleeper_docs
+players,injury_status,text,"Injury designation (Questionable, Doubtful, Out, IR...). Null when healthy.",sleeper_docs
+players,number,integer,Jersey number.,sleeper_docs
+players,depth_chart_position,text,Position on the team's depth chart.,sleeper_docs
+players,depth_chart_order,integer,Order on the depth chart at that position (1 = starter).,sleeper_docs
+players,age,integer,"Age in years, as of the snapshot.",sleeper_docs
+players,years_exp,integer,Years of NFL experience.,sleeper_docs
+players,college,text,College.,sleeper_docs
+players,height,text,Height in inches (as text).,sleeper_docs
+players,weight,text,Weight in pounds (as text).,sleeper_docs
+players,gsis_id,text,NFL GSIS ID; joins to nflverse (the master player key). Sometimes has a leading space.,sleeper_docs
+players,espn_id,text,ESPN player ID.,sleeper_docs
+players,yahoo_id,text,Yahoo player ID.,sleeper_docs
+players,sportradar_id,text,Sportradar player ID.,sleeper_docs
+players,search_rank,integer,Sleeper's search ordering; lower is more prominent. A rough popularity signal.,sleeper_docs
+trending_adds,player_id,text,Sleeper player ID.,sleeper_docs
+trending_adds,count,integer,How many Sleeper leagues added the player in the lookback window (24 hours).,sleeper_docs
+trending_drops,player_id,text,Sleeper player ID.,sleeper_docs
+trending_drops,count,integer,How many Sleeper leagues dropped the player in the lookback window (24 hours).,sleeper_docs
+league,league_id,text,Sleeper league ID. A new ID each season; previous_league_id links them.,sleeper_docs
+league,name,text,League name (our column: league_name).,sleeper_docs
+league,status,text,"pre_draft, drafting, in_season or complete.",sleeper_docs
+league,season,text,Season (year).,sleeper_docs
+league,season_type,text,regular for normal leagues.,sleeper_docs
+league,sport,text,nfl.,sleeper_docs
+league,total_rosters,integer,Number of teams.,sleeper_docs
+league,previous_league_id,text,Last season's league ID; follow it to walk the league's history.,sleeper_docs
+league,draft_id,text,ID of the league's (latest) draft.,sleeper_docs
+league,bracket_id,text,Winners bracket ID (playoffs).,sleeper_docs
+league,loser_bracket_id,text,Losers bracket ID.,sleeper_docs
+league,avatar,text,League avatar image ID.,sleeper_docs
+league,settings,json,"League settings: playoff weeks, waiver type and budget, trade deadline, roster limits and more.",sleeper_docs
+league,scoring_settings,json,"Points per stat. Keys are Sleeper stat codes (the same codes as projections stats), e.g. rec = points per reception.",sleeper_docs
+league,roster_positions,json,"Starting lineup slots and bench, in order (QB, RB, FLEX, BN...).",sleeper_docs
+league,metadata,json,Extra league info Sleeper stores (free form).,sleeper_docs
+users,user_id,text,Sleeper user ID; matches rosters.owner_id.,sleeper_docs
+users,display_name,text,Sleeper username shown in the app.,sleeper_docs
+users,avatar,text,User avatar image ID.,sleeper_docs
+users,is_owner,boolean,True for the league's commissioner(s).,sleeper_docs
+users,is_bot,boolean,True for a bot account.,sleeper_docs
+users,metadata,json,Per-league user info; metadata.team_name is the fantasy team name.,sleeper_docs
+users,settings,json,Per-user league settings.,sleeper_docs
+rosters,roster_id,integer,Team number within the league (1..total_rosters). Joins matchups and transactions.,sleeper_docs
+rosters,owner_id,text,user_id of the team's manager.,sleeper_docs
+rosters,co_owners,json,user_ids of co-managers (list).,sleeper_docs
+rosters,league_id,text,The league.,sleeper_docs
+rosters,players,json,Every player_id on the roster (list).,sleeper_docs
+rosters,starters,json,"player_ids in the starting lineup, in roster_positions order.",sleeper_docs
+rosters,reserve,json,player_ids on IR.,sleeper_docs
+rosters,taxi,json,player_ids on the taxi squad (dynasty).,sleeper_docs
+rosters,keepers,json,player_ids kept (keeper leagues).,sleeper_docs
+rosters,settings,json,"Season record: wins, losses, ties, fpts, fpts_decimal, fpts_against, waiver_position, waiver_budget_used, total_moves.",sleeper_docs
+rosters,metadata,json,"Free-form roster info (streaks, records).",sleeper_docs
+matchups,roster_id,integer,The team.,sleeper_docs
+matchups,matchup_id,integer,Teams with the same matchup_id played each other that week. Null on a bye or outside the schedule.,sleeper_docs
+matchups,points,number,Team's total points that week.,sleeper_docs
+matchups,custom_points,number,Commissioner-overridden points; null unless changed.,sleeper_docs
+matchups,starters,json,"player_ids started, in lineup order.",sleeper_docs
+matchups,starters_points,json,"Points for each starter, same order as starters.",sleeper_docs
+matchups,players,json,Every player_id on the roster that week.,sleeper_docs
+matchups,players_points,json,"Points per player_id (object), bench included.",sleeper_docs
+transactions,transaction_id,text,Transaction ID.,sleeper_docs
+transactions,type,text,"trade, free_agent or waiver (our column: transaction_type).",sleeper_docs
+transactions,status,text,"complete or failed (a failed waiver claim, for example).",sleeper_docs
+transactions,creator,text,user_id who started it.,sleeper_docs
+transactions,created,bigint,"When it was created, Unix epoch milliseconds.",sleeper_docs
+transactions,status_updated,bigint,"When the status last changed, Unix epoch milliseconds.",sleeper_docs
+transactions,leg,integer,The week (round) it belongs to.,sleeper_docs
+transactions,roster_ids,json,roster_ids involved.,sleeper_docs
+transactions,consenter_ids,json,roster_ids that agreed (trades).,sleeper_docs
+transactions,adds,json,player_id -> roster_id that received the player.,sleeper_docs
+transactions,drops,json,player_id -> roster_id that let the player go.,sleeper_docs
+transactions,draft_picks,json,"Draft picks traded: season, round, roster_id (original owner), previous_owner_id, owner_id.",sleeper_docs
+transactions,waiver_budget,json,"FAAB moved in a trade: sender, receiver, amount.",sleeper_docs
+transactions,settings,json,"Waiver details, e.g. settings.waiver_bid (FAAB bid).",sleeper_docs
+transactions,metadata,json,"Extra info, e.g. notes on why a claim failed.",sleeper_docs
+drafts,draft_id,text,Draft ID.,sleeper_docs
+drafts,type,text,"snake, auction or linear (our column: draft_type).",sleeper_docs
+drafts,status,text,"pre_draft, drafting, paused or complete.",sleeper_docs
+drafts,season,text,Season (year).,sleeper_docs
+drafts,season_type,text,regular.,sleeper_docs
+drafts,start_time,bigint,"Scheduled start, Unix epoch milliseconds.",sleeper_docs
+drafts,created,bigint,"When the draft was created, Unix epoch milliseconds.",sleeper_docs
+drafts,last_picked,bigint,"Time of the latest pick, Unix epoch milliseconds.",sleeper_docs
+drafts,creators,json,user_ids who can manage the draft.,sleeper_docs
+drafts,draft_order,json,user_id -> draft slot.,sleeper_docs
+drafts,settings,json,"Teams, rounds, pick timer, slots per position.",sleeper_docs
+drafts,metadata,json,"Draft name, scoring type, description.",sleeper_docs
+draft_picks,draft_id,text,Draft the pick belongs to; joins drafts.,sleeper_docs
+draft_picks,pick_no,integer,Overall pick number.,sleeper_docs
+draft_picks,round,integer,Round.,sleeper_docs
+draft_picks,draft_slot,integer,Slot (column) in the draft board.,sleeper_docs
+draft_picks,roster_id,integer,Team that made the pick.,sleeper_docs
+draft_picks,picked_by,text,user_id who made the pick (empty for autopicks in some drafts).,sleeper_docs
+draft_picks,player_id,text,Player taken.,sleeper_docs
+draft_picks,is_keeper,boolean,True if the pick was a keeper.,sleeper_docs
+draft_picks,metadata,json,"Player name, position, team, and amount (auction price) at the time of the pick.",sleeper_docs
+draft_picks,reactions,json,"Emoji reactions to the pick, keyed by user.",sleeper_docs
+projections,player_id,text,Sleeper player ID.,inferred
+projections,team,text,Player's NFL team that week.,inferred
+projections,opponent,text,Opponent that week.,inferred
+projections,game_id,text,Sleeper's game ID.,inferred
+projections,date,date,Game date (our column: game_date).,inferred
+projections,season_type,text,regular or post.,inferred
+projections,category,text,proj for projections.,inferred
+projections,company,text,Projection provider (e.g. rotowire).,inferred
+projections,last_modified,bigint,"When the projection last changed, Unix epoch milliseconds.",inferred
+projections,updated_at,bigint,"When Sleeper last updated the row, Unix epoch milliseconds.",inferred
+projections,stats,json,"Projected stats, keyed by Sleeper stat code (see the stats.* rows).",inferred
+projections,player,json,"Player details as of the projection (name, position, team, injury status).",inferred
+projections,stats.pts_std,number,"Projected fantasy points, standard (no PPR) scoring.",inferred
+projections,stats.pts_half_ppr,number,"Projected fantasy points, half PPR.",inferred
+projections,stats.pts_ppr,number,"Projected fantasy points, full PPR.",inferred
+projections,stats.adp_std,number,"Average draft position, standard leagues.",inferred
+projections,stats.adp_half_ppr,number,"Average draft position, half PPR leagues.",inferred
+projections,stats.adp_ppr,number,"Average draft position, PPR leagues.",inferred
+projections,stats.gp,number,Games played (1 when a game is projected).,inferred
+projections,stats.pass_att,number,Pass attempts.,inferred
+projections,stats.pass_cmp,number,Pass completions.,inferred
+projections,stats.pass_yd,number,Passing yards.,inferred
+projections,stats.pass_td,number,Passing touchdowns.,inferred
+projections,stats.pass_int,number,Interceptions thrown.,inferred
+projections,stats.pass_2pt,number,Passing two-point conversions.,inferred
+projections,stats.rush_att,number,Rushing attempts.,inferred
+projections,stats.rush_yd,number,Rushing yards.,inferred
+projections,stats.rush_td,number,Rushing touchdowns.,inferred
+projections,stats.rush_2pt,number,Rushing two-point conversions.,inferred
+projections,stats.rec_tgt,number,Targets.,inferred
+projections,stats.rec,number,Receptions.,inferred
+projections,stats.rec_yd,number,Receiving yards.,inferred
+projections,stats.rec_td,number,Receiving touchdowns.,inferred
+projections,stats.rec_2pt,number,Receiving two-point conversions.,inferred
+projections,stats.fum,number,Fumbles.,inferred
+projections,stats.fum_lost,number,Fumbles lost.,inferred
+projections,stats.fgm,number,Field goals made.,inferred
+projections,stats.fga,number,Field goals attempted.,inferred
+projections,stats.xpm,number,Extra points made.,inferred
+projections,stats.xpa,number,Extra points attempted.,inferred
+projections,stats.def_td,number,Defensive touchdowns (team defense).,inferred
+projections,stats.sack,number,Sacks (team defense).,inferred
+projections,stats.int,number,Interceptions caught (team defense).,inferred
+projections,stats.fum_rec,number,Fumbles recovered (team defense).,inferred
+projections,stats.safe,number,Safeties (team defense).,inferred
+projections,stats.pts_allow,number,Points allowed (team defense).,inferred
