@@ -31,7 +31,8 @@ that league's slots and scoring:
 4. My own models, as they are built
 5. Hindsight-perfect lineup: the ceiling, never a strategy
 
-**Leakage rule:** only information available before each player's lock counts.
+**As-of rule for this backtest:** only information available before each player's lock
+counts, because it grades decisions made before kickoff (`known-as-of.md`).
 `ff_opportunity` expected points are computed after the game, so they can't be a
 strategy. A Thursday player has to be decided with Thursday's information.
 

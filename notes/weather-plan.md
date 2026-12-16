@@ -7,8 +7,10 @@ those places. Start by walking through the open decisions below, one at a time.
 ## Already decided (don't reopen without a reason)
 
 - **Source:** Open-Meteo (`notes/bronze-inventory.md`).
-- **Forecasts are features, actuals never are.** A feature is the forecast as it stood at
-  decision time (`notes/modeling/games-and-players-star-schema.md`, "Venue and weather").
+- **Pre-game projection features use the forecast**, as it stood at decision time
+  (`notes/modeling/games-and-players-star-schema.md`, "Venue and weather"). Actual weather
+  is fine for learning from outcomes, such as how a player does on real rainy days
+  (2026-12-16, `notes/modeling/known-as-of.md`).
 - **Forecast features exist from 2024 on;** earlier seasons get nulls (2026-12-13).
 - **Backfill** from Open-Meteo's Previous Runs API (lead days 1–7), 2024 on. The
   Historical Forecast API is close to actuals, so it may feed observed weather only.

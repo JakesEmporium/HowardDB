@@ -23,9 +23,10 @@ reports, odds snapshots and projections.
 A game has descriptive details known in advance (who plays, when, where), which is
 dimension material, and outcomes (final score, total points), which are facts.
 
-Why it matters here: the no-leakage rule ("never use a fact you couldn't have known
-yet"). If `dim_game` holds the final score, any feature that joins to it can quietly
-see Sunday's result while making Saturday's prediction.
+Why it matters here: pre-game projections and their backtests must not see what
+happened after kickoff (`known-as-of.md`). If `dim_game` holds the final score, a
+pre-game feature that joins to it can quietly see Sunday's result while making
+Saturday's prediction. Outcome analysis wants those results, so they need a clear home.
 
 - **Option A: split by time.** `dim_game` holds pre-game facts only; outcomes go in a
   separate fact table such as `fact_team_game` (one row per team per game). The time
@@ -54,8 +55,10 @@ absence signal mentioned in the Sleeper notes, and how "missing" differs from "z
 
 ## Venue and weather, forecast first (added 2026-12-13, planning only)
 
-The weather feature is **the forecast as it stood at decision time**, never the weather
-that happened. Training on actual weather would leak Sunday into Saturday's prediction.
+For pre-game projections, the weather feature is **the forecast as it stood at decision
+time**: a projection made Saturday can't know Sunday's actual weather. Actual weather is
+still useful for learning from outcomes, such as how a player performs on real rainy
+days (updated 2026-12-16, see `known-as-of.md`).
 Full reasoning and the Open-Meteo API comparison are in the planning doc, Stage 1,
 Decision E.
 
@@ -74,7 +77,7 @@ Decision E.
 - The feature pick rule is the latest forecast with `issued_at` before the decision cutoff
   for that game. Backtests can use the fixed 1-day lead from Previous Runs.
 - Keeping forecast and observed in separate tables makes forecast error (observed minus
-  forecast) a thing you can study, and keeps the leakage boundary visible in the schema.
+  forecast) a thing you can study, and keeps the pre-game boundary visible in the schema.
 - **Roofs:** weather is fetched and stored for **every** game, domes included, at the
   stadium's location. Exposure is a separate column (`is_exposed`: outdoor = yes,
   dome = no, retractable = unknown at decision time), never a replacement for the
@@ -93,7 +96,7 @@ Decision E.
 ## Travel and body clock (added 2026-12-13, planning only)
 
 All of these come from the schedule plus `dim_stadium` coordinates and time zones, so
-there's no new source. They're known in advance, so there's no leakage risk.
+there's no new source. They're known in advance, so they're safe for pre-game projections.
 
 | Table | Kind | One row per | Holds |
 |---|---|---|---|
