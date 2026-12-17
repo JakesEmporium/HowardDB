@@ -358,6 +358,36 @@ that's the point. Sort into `notes/` proper or promote to a decision later.
   - Weather (Open-Meteo) when it is declared: copy its variable list with units then.
   Options when we review: hand-write entries in a seed, or leave them and note "no
   dictionary" in the lookup table.
+  - **Work item (Jake, 2026-12-17): describe every column before it moves to silver or
+    gold.** Separate from building silver; do it first. "Leave them undescribed" is off the
+    table. A column with no description doesn't get used in a silver or gold model until it
+    has one. The 2026-12-17 check (`tools/bronze_schema.py` on the Pi) found 185 nflverse
+    bronze columns with no description, listed below; plus the Sleeper `inferred` rows
+    above. Likely shape: a hand-written seed like `dictionary_sleeper.csv`, feeding the same
+    doc blocks through `tools/dictionary_docs.py`. Done when no column in
+    `_models_nflverse.yml` lacks a description (and a check enforces it, governance track).
+    - `teams` (16): every column except `_source_file`.
+    - `player_stats` and `team_stats` (36 each, same names): `game_id`; `passing_10/16/20/40`,
+      `rushing_10/12/20/40`, `receiving_10/16/20/40` (plays of N+ yards, presumably);
+      `def_punt_blocks`, `def_pat_blocks`, `def_fg_blocks`, `def_2pt_atts`, `def_2pt_made`;
+      `fumbles_forced_by_opp`, `fumbles_not_forced`, `fumbles_out_of_bounds`,
+      `fumbles_total`, `fumbles_lost_total`; punting `pt_att`, `pt_blocked`, `pt_long`,
+      `pt_yards`, `pt_inside_20`, `pt_out_of_bounds`, `pt_downed`, `pt_touchback`,
+      `pt_fair_caught`, `pt_returned`, `pt_return_yards`, `pt_return_tds`, `pt_net_yards`.
+    - `pfr_advstats_pass` (18 of 25): nflreadr's `pfr_passing` dictionary describes the
+      season file, not this per-game file: `game_id`, `pfr_game_id`, `week`, `game_type`,
+      `opponent`, `pfr_player_name`, `pfr_player_id`, `passing_drops`, `passing_drop_pct`,
+      `receiving_drop`, `receiving_drop_pct`, `passing_bad_throws`, `passing_bad_throw_pct`,
+      `times_sacked`, `times_pressured_pct`, `def_times_blitzed`, `def_times_hurried`,
+      `def_times_hitqb`.
+    - `pfr_advstats_rush` (16), `pfr_advstats_rec` (17), `pfr_advstats_def` (29): every
+      column (no dictionary).
+    - `depth_charts` (14): the 2012–2024 format's columns (`season`, `club_code`, `week`,
+      `game_type`, `depth_team`, `last_name`, `first_name`, `football_name`, `formation`,
+      `jersey_number`, `position`, `elias_id`, `depth_position`, `full_name`); nflverse's
+      dictionary now describes only the 2025+ format.
+    - `snap_counts` (2): `snap_id`, `gsis_id` (the `_new` files' extra columns).
+    - `injuries` (1): `game_type`.
 
 - **Someday idea (2026-12-15): teach the build. Idea only, nothing built.** I have a
   passion for teaching, and this project could become teaching material.
