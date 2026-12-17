@@ -1,0 +1,31 @@
+-- Thin bronze model over nflverse participation: every column, cast only where needed.
+-- Columns and casts from tools/bronze_schema.py, run on the Pi 2026-12-17.
+select
+    nflverse_game_id,
+    old_game_id,
+    cast(play_id as integer)   as play_id,
+    possession_team,
+    offense_formation,
+    offense_personnel,
+    defenders_in_box,
+    defense_personnel,
+    number_of_pass_rushers,
+    players_on_play,
+    offense_players,
+    defense_players,
+    n_offense,
+    n_defense,
+    ngs_air_yards,
+    time_to_throw,
+    was_pressure,
+    route,
+    defense_man_zone_type,
+    defense_coverage_type,
+    offense_names,
+    defense_names,
+    offense_positions,
+    defense_positions,
+    offense_numbers,
+    defense_numbers,
+    filename as _source_file
+from {{ source('nflverse', 'participation') }}

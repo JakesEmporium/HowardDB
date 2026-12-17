@@ -370,3 +370,25 @@ that's the point. Sort into `notes/` proper or promote to a decision later.
   - This is part of why the map (`guides/howarddb-map.html`) and the guides should stay
     clear and current: they double as teaching material. Any teaching content uses the
     public repo only, under its no-personal-details rule.
+
+## 2026-12-17
+
+- **Done:** a bronze model for every nflverse dataset (28 views, `brz_nflverse__*`), written
+  from `tools/bronze_schema.py` (the real columns, run on the Pi) and test-built on the Pi
+  into a throwaway database: 94 of 94 models and tests pass, every column of every view reads.
+  Facts found on the way, kept in `_models_nflverse.yml`:
+  - Keys that repeat in nflverse's own files (no unique test): officials, snap_counts
+    `snap_id`, rosters_weekly, injuries (2 rows), ff_opportunity, trades, contracts;
+    player_stats has ~300 rows with no `player_id`.
+  - depth_charts changed format in 2025 (ESPN-based columns); only `gsis_id` and `season`
+    span both. Silver merges them.
+  - ff_playerids writes missing values as the text `NA`; bronze nulls them.
+  - The nflverse dictionaries lag the data: player_stats/team_stats `passing_10`, `pt_*`,
+    `fumbles_*` etc. and most of the per-game pfr_advstats_pass columns have no description.
+
+- **TODO on the Pi (needs sudo, as `PIPELINE_USER`):**
+  - [ ] `git pull` once the PR is merged, then `dbt build` so the views exist in the real database.
+  - [ ] Install `requirements.txt` into the pipeline venv: `rdata` was missing, so
+        `ingest/nflverse_dictionaries.py` has never saved into `/srv/data` and
+        `brz_nflverse__dictionaries` / `slv_nfl__field_dictionary` are empty there.
+  - [ ] Then `python -m ingest.nflverse_dictionaries fetch`.

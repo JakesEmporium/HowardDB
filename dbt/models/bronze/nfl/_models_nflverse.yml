@@ -1,0 +1,2910 @@
+version: 2
+
+# nflverse bronze models, written 2026-12-17 from tools/bronze_schema.py run on the Pi.
+# Thin: every column of the files, renamed never, cast only where files disagree or a
+# text column holds dates. Unique tests only on keys checked unique in the real data;
+# datasets whose files repeat keys say so in their description. schedules and
+# dictionaries are in _models.yml.
+
+models:
+  - name: brz_nflverse__players
+    description: >
+      nflverse player directory, one row per player (gsis_id): names, IDs, physicals, draft.
+    columns:
+      - name: gsis_id
+        description: "{{ doc('nflverse__players__gsis_id') }}"
+        data_tests: [not_null, unique]
+      - name: display_name
+        description: "{{ doc('nflverse__players__display_name') }}"
+      - name: common_first_name
+        description: "{{ doc('nflverse__players__common_first_name') }}"
+      - name: first_name
+        description: "{{ doc('nflverse__players__first_name') }}"
+      - name: last_name
+        description: "{{ doc('nflverse__players__last_name') }}"
+      - name: short_name
+        description: "{{ doc('nflverse__players__short_name') }}"
+      - name: football_name
+        description: "{{ doc('nflverse__players__football_name') }}"
+      - name: suffix
+        description: "{{ doc('nflverse__players__suffix') }}"
+      - name: esb_id
+        description: "{{ doc('nflverse__players__esb_id') }}"
+      - name: nfl_id
+        description: "{{ doc('nflverse__players__nfl_id') }}"
+      - name: pfr_id
+        description: "{{ doc('nflverse__players__pfr_id') }}"
+      - name: pff_id
+        description: "{{ doc('nflverse__players__pff_id') }}"
+      - name: otc_id
+        description: "{{ doc('nflverse__players__otc_id') }}"
+      - name: espn_id
+        description: "{{ doc('nflverse__players__espn_id') }}"
+      - name: smart_id
+        description: "{{ doc('nflverse__players__smart_id') }}"
+      - name: birth_date
+        description: "{{ doc('nflverse__players__birth_date') }}"
+      - name: position_group
+        description: "{{ doc('nflverse__players__position_group') }}"
+      - name: position
+        description: "{{ doc('nflverse__players__position') }}"
+      - name: ngs_position_group
+        description: "{{ doc('nflverse__players__ngs_position_group') }}"
+      - name: ngs_position
+        description: "{{ doc('nflverse__players__ngs_position') }}"
+      - name: height
+        description: "{{ doc('nflverse__players__height') }}"
+      - name: weight
+        description: "{{ doc('nflverse__players__weight') }}"
+      - name: headshot
+        description: "{{ doc('nflverse__players__headshot') }}"
+      - name: college_name
+        description: "{{ doc('nflverse__players__college_name') }}"
+      - name: college_conference
+        description: "{{ doc('nflverse__players__college_conference') }}"
+      - name: jersey_number
+        description: "{{ doc('nflverse__players__jersey_number') }}"
+      - name: rookie_season
+        description: "{{ doc('nflverse__players__rookie_season') }}"
+      - name: last_season
+        description: "{{ doc('nflverse__players__last_season') }}"
+      - name: latest_team
+        description: "{{ doc('nflverse__players__latest_team') }}"
+      - name: status
+        description: "{{ doc('nflverse__players__status') }}"
+      - name: ngs_status
+        description: "{{ doc('nflverse__players__ngs_status') }}"
+      - name: ngs_status_short_description
+        description: "{{ doc('nflverse__players__ngs_status_short_description') }}"
+      - name: years_of_experience
+        description: "{{ doc('nflverse__players__years_of_experience') }}"
+      - name: pff_position
+        description: "{{ doc('nflverse__players__pff_position') }}"
+      - name: pff_status
+        description: "{{ doc('nflverse__players__pff_status') }}"
+      - name: draft_year
+        description: "{{ doc('nflverse__players__draft_year') }}"
+      - name: draft_round
+        description: "{{ doc('nflverse__players__draft_round') }}"
+      - name: draft_pick
+        description: "{{ doc('nflverse__players__draft_pick') }}"
+      - name: draft_team
+        description: "{{ doc('nflverse__players__draft_team') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__teams
+    description: >
+      Team names, colours and logo URLs, one row per team abbreviation (current and historical). No nflverse dictionary.
+    columns:
+      - name: team_abbr
+        data_tests: [not_null, unique]
+      - name: team_name
+      - name: team_id
+      - name: team_nick
+      - name: team_conf
+      - name: team_division
+      - name: team_color
+      - name: team_color2
+      - name: team_color3
+      - name: team_color4
+      - name: team_logo_wikipedia
+      - name: team_logo_espn
+      - name: team_wordmark
+      - name: team_conference_logo
+      - name: team_league_logo
+      - name: team_logo_squared
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__ngs_passing
+    description: >
+      NFL Next Gen Stats passing, 2016 on: one row per player, season type and week. Week 0 is the season total.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', season, season_type, week, player_gsis_id)"
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__ngs_passing__season') }}"
+        data_tests: [not_null]
+      - name: season_type
+        description: "{{ doc('nflverse__ngs_passing__season_type') }}"
+        data_tests: [not_null]
+      - name: week
+        description: "{{ doc('nflverse__ngs_passing__week') }}"
+        data_tests: [not_null]
+      - name: player_display_name
+        description: "{{ doc('nflverse__ngs_passing__player_display_name') }}"
+      - name: player_position
+        description: "{{ doc('nflverse__ngs_passing__player_position') }}"
+      - name: team_abbr
+        description: "{{ doc('nflverse__ngs_passing__team_abbr') }}"
+      - name: avg_time_to_throw
+        description: "{{ doc('nflverse__ngs_passing__avg_time_to_throw') }}"
+      - name: avg_completed_air_yards
+        description: "{{ doc('nflverse__ngs_passing__avg_completed_air_yards') }}"
+      - name: avg_intended_air_yards
+        description: "{{ doc('nflverse__ngs_passing__avg_intended_air_yards') }}"
+      - name: avg_air_yards_differential
+        description: "{{ doc('nflverse__ngs_passing__avg_air_yards_differential') }}"
+      - name: aggressiveness
+        description: "{{ doc('nflverse__ngs_passing__aggressiveness') }}"
+      - name: max_completed_air_distance
+        description: "{{ doc('nflverse__ngs_passing__max_completed_air_distance') }}"
+      - name: avg_air_yards_to_sticks
+        description: "{{ doc('nflverse__ngs_passing__avg_air_yards_to_sticks') }}"
+      - name: attempts
+        description: "{{ doc('nflverse__ngs_passing__attempts') }}"
+      - name: pass_yards
+        description: "{{ doc('nflverse__ngs_passing__pass_yards') }}"
+      - name: pass_touchdowns
+        description: "{{ doc('nflverse__ngs_passing__pass_touchdowns') }}"
+      - name: interceptions
+        description: "{{ doc('nflverse__ngs_passing__interceptions') }}"
+      - name: passer_rating
+        description: "{{ doc('nflverse__ngs_passing__passer_rating') }}"
+      - name: completions
+        description: "{{ doc('nflverse__ngs_passing__completions') }}"
+      - name: completion_percentage
+        description: "{{ doc('nflverse__ngs_passing__completion_percentage') }}"
+      - name: expected_completion_percentage
+        description: "{{ doc('nflverse__ngs_passing__expected_completion_percentage') }}"
+      - name: completion_percentage_above_expectation
+        description: "{{ doc('nflverse__ngs_passing__completion_percentage_above_expectation') }}"
+      - name: avg_air_distance
+        description: "{{ doc('nflverse__ngs_passing__avg_air_distance') }}"
+      - name: max_air_distance
+        description: "{{ doc('nflverse__ngs_passing__max_air_distance') }}"
+      - name: player_gsis_id
+        description: "{{ doc('nflverse__ngs_passing__player_gsis_id') }}"
+        data_tests: [not_null]
+      - name: player_first_name
+        description: "{{ doc('nflverse__ngs_passing__player_first_name') }}"
+      - name: player_last_name
+        description: "{{ doc('nflverse__ngs_passing__player_last_name') }}"
+      - name: player_jersey_number
+        description: "{{ doc('nflverse__ngs_passing__player_jersey_number') }}"
+      - name: player_short_name
+        description: "{{ doc('nflverse__ngs_passing__player_short_name') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__ngs_receiving
+    description: >
+      NFL Next Gen Stats receiving, 2016 on: one row per player, season type and week. Week 0 is the season total.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', season, season_type, week, player_gsis_id)"
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__ngs_receiving__season') }}"
+        data_tests: [not_null]
+      - name: season_type
+        description: "{{ doc('nflverse__ngs_receiving__season_type') }}"
+        data_tests: [not_null]
+      - name: week
+        description: "{{ doc('nflverse__ngs_receiving__week') }}"
+        data_tests: [not_null]
+      - name: player_display_name
+        description: "{{ doc('nflverse__ngs_receiving__player_display_name') }}"
+      - name: player_position
+        description: "{{ doc('nflverse__ngs_receiving__player_position') }}"
+      - name: team_abbr
+        description: "{{ doc('nflverse__ngs_receiving__team_abbr') }}"
+      - name: avg_cushion
+        description: "{{ doc('nflverse__ngs_receiving__avg_cushion') }}"
+      - name: avg_separation
+        description: "{{ doc('nflverse__ngs_receiving__avg_separation') }}"
+      - name: avg_intended_air_yards
+        description: "{{ doc('nflverse__ngs_receiving__avg_intended_air_yards') }}"
+      - name: percent_share_of_intended_air_yards
+        description: "{{ doc('nflverse__ngs_receiving__percent_share_of_intended_air_yards') }}"
+      - name: receptions
+        description: "{{ doc('nflverse__ngs_receiving__receptions') }}"
+      - name: targets
+        description: "{{ doc('nflverse__ngs_receiving__targets') }}"
+      - name: catch_percentage
+        description: "{{ doc('nflverse__ngs_receiving__catch_percentage') }}"
+      - name: yards
+        description: "{{ doc('nflverse__ngs_receiving__yards') }}"
+      - name: rec_touchdowns
+        description: "{{ doc('nflverse__ngs_receiving__rec_touchdowns') }}"
+      - name: avg_yac
+        description: "{{ doc('nflverse__ngs_receiving__avg_yac') }}"
+      - name: avg_expected_yac
+        description: "{{ doc('nflverse__ngs_receiving__avg_expected_yac') }}"
+      - name: avg_yac_above_expectation
+        description: "{{ doc('nflverse__ngs_receiving__avg_yac_above_expectation') }}"
+      - name: player_gsis_id
+        description: "{{ doc('nflverse__ngs_receiving__player_gsis_id') }}"
+        data_tests: [not_null]
+      - name: player_first_name
+        description: "{{ doc('nflverse__ngs_receiving__player_first_name') }}"
+      - name: player_last_name
+        description: "{{ doc('nflverse__ngs_receiving__player_last_name') }}"
+      - name: player_jersey_number
+        description: "{{ doc('nflverse__ngs_receiving__player_jersey_number') }}"
+      - name: player_short_name
+        description: "{{ doc('nflverse__ngs_receiving__player_short_name') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__ngs_rushing
+    description: >
+      NFL Next Gen Stats rushing, 2016 on: one row per player, season type and week. Week 0 is the season total.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', season, season_type, week, player_gsis_id)"
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__ngs_rushing__season') }}"
+        data_tests: [not_null]
+      - name: season_type
+        description: "{{ doc('nflverse__ngs_rushing__season_type') }}"
+        data_tests: [not_null]
+      - name: week
+        description: "{{ doc('nflverse__ngs_rushing__week') }}"
+        data_tests: [not_null]
+      - name: player_display_name
+        description: "{{ doc('nflverse__ngs_rushing__player_display_name') }}"
+      - name: player_position
+        description: "{{ doc('nflverse__ngs_rushing__player_position') }}"
+      - name: team_abbr
+        description: "{{ doc('nflverse__ngs_rushing__team_abbr') }}"
+      - name: efficiency
+        description: "{{ doc('nflverse__ngs_rushing__efficiency') }}"
+      - name: percent_attempts_gte_eight_defenders
+        description: "{{ doc('nflverse__ngs_rushing__percent_attempts_gte_eight_defenders') }}"
+      - name: avg_time_to_los
+        description: "{{ doc('nflverse__ngs_rushing__avg_time_to_los') }}"
+      - name: rush_attempts
+        description: "{{ doc('nflverse__ngs_rushing__rush_attempts') }}"
+      - name: rush_yards
+        description: "{{ doc('nflverse__ngs_rushing__rush_yards') }}"
+      - name: avg_rush_yards
+        description: "{{ doc('nflverse__ngs_rushing__avg_rush_yards') }}"
+      - name: rush_touchdowns
+        description: "{{ doc('nflverse__ngs_rushing__rush_touchdowns') }}"
+      - name: player_gsis_id
+        description: "{{ doc('nflverse__ngs_rushing__player_gsis_id') }}"
+        data_tests: [not_null]
+      - name: player_first_name
+        description: "{{ doc('nflverse__ngs_rushing__player_first_name') }}"
+      - name: player_last_name
+        description: "{{ doc('nflverse__ngs_rushing__player_last_name') }}"
+      - name: player_jersey_number
+        description: "{{ doc('nflverse__ngs_rushing__player_jersey_number') }}"
+      - name: player_short_name
+        description: "{{ doc('nflverse__ngs_rushing__player_short_name') }}"
+      - name: expected_rush_yards
+        description: "{{ doc('nflverse__ngs_rushing__expected_rush_yards') }}"
+      - name: rush_yards_over_expected
+        description: "{{ doc('nflverse__ngs_rushing__rush_yards_over_expected') }}"
+      - name: rush_yards_over_expected_per_att
+        description: "{{ doc('nflverse__ngs_rushing__rush_yards_over_expected_per_att') }}"
+      - name: rush_pct_over_expected
+        description: "{{ doc('nflverse__ngs_rushing__rush_pct_over_expected') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__contracts
+    description: >
+      OverTheCap contracts, one row per contract. season_history and contract_history stay nested lists of structs; silver unnests them. No unique key: the same player, team and year can appear more than once.
+    columns:
+      - name: player
+        description: "{{ doc('nflverse__contracts__player') }}"
+      - name: position
+        description: "{{ doc('nflverse__contracts__position') }}"
+      - name: team
+        description: "{{ doc('nflverse__contracts__team') }}"
+      - name: is_active
+        description: "{{ doc('nflverse__contracts__is_active') }}"
+      - name: year_signed
+        description: "{{ doc('nflverse__contracts__year_signed') }}"
+      - name: years
+        description: "{{ doc('nflverse__contracts__years') }}"
+      - name: value
+        description: "{{ doc('nflverse__contracts__value') }}"
+      - name: apy
+        description: "{{ doc('nflverse__contracts__apy') }}"
+      - name: guaranteed
+        description: "{{ doc('nflverse__contracts__guaranteed') }}"
+      - name: apy_cap_pct
+        description: "{{ doc('nflverse__contracts__apy_cap_pct') }}"
+      - name: inflated_value
+        description: "{{ doc('nflverse__contracts__inflated_value') }}"
+      - name: inflated_apy
+        description: "{{ doc('nflverse__contracts__inflated_apy') }}"
+      - name: inflated_guaranteed
+        description: "{{ doc('nflverse__contracts__inflated_guaranteed') }}"
+      - name: player_page
+        description: "{{ doc('nflverse__contracts__player_page') }}"
+      - name: otc_id
+        description: "{{ doc('nflverse__contracts__otc_id') }}"
+      - name: gsis_id
+        description: "{{ doc('nflverse__contracts__gsis_id') }}"
+      - name: height
+        description: "{{ doc('nflverse__contracts__height') }}"
+      - name: weight
+        description: "{{ doc('nflverse__contracts__weight') }}"
+      - name: college
+        description: "{{ doc('nflverse__contracts__college') }}"
+      - name: draft_year
+        description: "{{ doc('nflverse__contracts__draft_year') }}"
+      - name: draft_round
+        description: "{{ doc('nflverse__contracts__draft_round') }}"
+      - name: draft_overall
+        description: "{{ doc('nflverse__contracts__draft_overall') }}"
+      - name: draft_team
+        description: "{{ doc('nflverse__contracts__draft_team') }}"
+      - name: date_of_birth
+        description: "{{ doc('nflverse__contracts__date_of_birth') }}"
+      - name: season_history
+        description: "{{ doc('nflverse__contracts__season_history') }}"
+      - name: contract_history
+        description: "{{ doc('nflverse__contracts__contract_history') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__draft_picks
+    description: >
+      Every draft pick since 1980, one row per season, round and pick, with career totals from Pro-Football-Reference.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', season, round, pick)"
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__draft_picks__season') }}"
+        data_tests: [not_null]
+      - name: round
+        description: "{{ doc('nflverse__draft_picks__round') }}"
+        data_tests: [not_null]
+      - name: pick
+        description: "{{ doc('nflverse__draft_picks__pick') }}"
+        data_tests: [not_null]
+      - name: team
+        description: "{{ doc('nflverse__draft_picks__team') }}"
+      - name: gsis_id
+        description: "{{ doc('nflverse__draft_picks__gsis_id') }}"
+      - name: pfr_player_id
+        description: "{{ doc('nflverse__draft_picks__pfr_player_id') }}"
+      - name: cfb_player_id
+        description: "{{ doc('nflverse__draft_picks__cfb_player_id') }}"
+      - name: pfr_player_name
+        description: "{{ doc('nflverse__draft_picks__pfr_player_name') }}"
+      - name: hof
+        description: "{{ doc('nflverse__draft_picks__hof') }}"
+      - name: position
+        description: "{{ doc('nflverse__draft_picks__position') }}"
+      - name: category
+        description: "{{ doc('nflverse__draft_picks__category') }}"
+      - name: side
+        description: "{{ doc('nflverse__draft_picks__side') }}"
+      - name: college
+        description: "{{ doc('nflverse__draft_picks__college') }}"
+      - name: age
+        description: "{{ doc('nflverse__draft_picks__age') }}"
+      - name: to
+        description: "{{ doc('nflverse__draft_picks__to') }}"
+      - name: allpro
+        description: "{{ doc('nflverse__draft_picks__allpro') }}"
+      - name: probowls
+        description: "{{ doc('nflverse__draft_picks__probowls') }}"
+      - name: seasons_started
+        description: "{{ doc('nflverse__draft_picks__seasons_started') }}"
+      - name: w_av
+        description: "{{ doc('nflverse__draft_picks__w_av') }}"
+      - name: car_av
+        description: "{{ doc('nflverse__draft_picks__car_av') }}"
+      - name: dr_av
+        description: "{{ doc('nflverse__draft_picks__dr_av') }}"
+      - name: games
+        description: "{{ doc('nflverse__draft_picks__games') }}"
+      - name: pass_completions
+        description: "{{ doc('nflverse__draft_picks__pass_completions') }}"
+      - name: pass_attempts
+        description: "{{ doc('nflverse__draft_picks__pass_attempts') }}"
+      - name: pass_yards
+        description: "{{ doc('nflverse__draft_picks__pass_yards') }}"
+      - name: pass_tds
+        description: "{{ doc('nflverse__draft_picks__pass_tds') }}"
+      - name: pass_ints
+        description: "{{ doc('nflverse__draft_picks__pass_ints') }}"
+      - name: rush_atts
+        description: "{{ doc('nflverse__draft_picks__rush_atts') }}"
+      - name: rush_yards
+        description: "{{ doc('nflverse__draft_picks__rush_yards') }}"
+      - name: rush_tds
+        description: "{{ doc('nflverse__draft_picks__rush_tds') }}"
+      - name: receptions
+        description: "{{ doc('nflverse__draft_picks__receptions') }}"
+      - name: rec_yards
+        description: "{{ doc('nflverse__draft_picks__rec_yards') }}"
+      - name: rec_tds
+        description: "{{ doc('nflverse__draft_picks__rec_tds') }}"
+      - name: def_solo_tackles
+        description: "{{ doc('nflverse__draft_picks__def_solo_tackles') }}"
+      - name: def_ints
+        description: "{{ doc('nflverse__draft_picks__def_ints') }}"
+      - name: def_sacks
+        description: "{{ doc('nflverse__draft_picks__def_sacks') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__combine
+    description: >
+      NFL combine results since 2000, one row per invited player. No reliable key: pfr_id is often missing.
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__combine__season') }}"
+      - name: draft_year
+        description: "{{ doc('nflverse__combine__draft_year') }}"
+      - name: draft_team
+        description: "{{ doc('nflverse__combine__draft_team') }}"
+      - name: draft_round
+        description: "{{ doc('nflverse__combine__draft_round') }}"
+      - name: draft_ovr
+        description: "{{ doc('nflverse__combine__draft_ovr') }}"
+      - name: pfr_id
+        description: "{{ doc('nflverse__combine__pfr_id') }}"
+      - name: cfb_id
+        description: "{{ doc('nflverse__combine__cfb_id') }}"
+      - name: player_name
+        description: "{{ doc('nflverse__combine__player_name') }}"
+      - name: pos
+        description: "{{ doc('nflverse__combine__pos') }}"
+      - name: school
+        description: "{{ doc('nflverse__combine__school') }}"
+      - name: ht
+        description: "{{ doc('nflverse__combine__ht') }}"
+      - name: wt
+        description: "{{ doc('nflverse__combine__wt') }}"
+      - name: forty
+        description: "{{ doc('nflverse__combine__forty') }}"
+      - name: bench
+        description: "{{ doc('nflverse__combine__bench') }}"
+      - name: vertical
+        description: "{{ doc('nflverse__combine__vertical') }}"
+      - name: broad_jump
+        description: "{{ doc('nflverse__combine__broad_jump') }}"
+      - name: cone
+        description: "{{ doc('nflverse__combine__cone') }}"
+      - name: shuttle
+        description: "{{ doc('nflverse__combine__shuttle') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__trades
+    description: >
+      Trades since 2002 (Pro-Football-Reference). One row per asset moved, so trade_id repeats once per player or pick in the trade.
+    columns:
+      - name: trade_id
+        description: "{{ doc('nflverse__trades__trade_id') }}"
+      - name: season
+        description: "{{ doc('nflverse__trades__season') }}"
+      - name: trade_date
+        description: "{{ doc('nflverse__trades__trade_date') }}"
+      - name: gave
+        description: "{{ doc('nflverse__trades__gave') }}"
+      - name: received
+        description: "{{ doc('nflverse__trades__received') }}"
+      - name: pick_season
+        description: "{{ doc('nflverse__trades__pick_season') }}"
+      - name: pick_round
+        description: "{{ doc('nflverse__trades__pick_round') }}"
+      - name: pick_number
+        description: "{{ doc('nflverse__trades__pick_number') }}"
+      - name: conditional
+        description: "{{ doc('nflverse__trades__conditional') }}"
+      - name: pfr_id
+        description: "{{ doc('nflverse__trades__pfr_id') }}"
+      - name: pfr_name
+        description: "{{ doc('nflverse__trades__pfr_name') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__officials
+    description: >
+      Referee crew per game since 2001, one row per official and game. A few (game_id, official_id) pairs repeat in nflverse's file, so there is no unique test.
+    columns:
+      - name: game_id
+        description: "{{ doc('nflverse__officials__game_id') }}"
+      - name: official_name
+        description: "{{ doc('nflverse__officials__official_name') }}"
+      - name: position
+        description: "{{ doc('nflverse__officials__position') }}"
+      - name: jersey_number
+        description: "{{ doc('nflverse__officials__jersey_number') }}"
+      - name: official_id
+        description: "{{ doc('nflverse__officials__official_id') }}"
+      - name: season
+        description: "{{ doc('nflverse__officials__season') }}"
+      - name: season_type
+        description: "{{ doc('nflverse__officials__season_type') }}"
+      - name: week
+        description: "{{ doc('nflverse__officials__week') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__qbr_weekly
+    description: >
+      ESPN Total QBR per quarterback and game, 2006 on.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', season, season_type, game_id, player_id)"
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__qbr_weekly__season') }}"
+        data_tests: [not_null]
+      - name: season_type
+        description: "{{ doc('nflverse__qbr_weekly__season_type') }}"
+        data_tests: [not_null]
+      - name: game_id
+        description: "{{ doc('nflverse__qbr_weekly__game_id') }}"
+        data_tests: [not_null]
+      - name: nflverse_game_id
+        description: "{{ doc('nflverse__qbr_weekly__nflverse_game_id') }}"
+      - name: game_week
+        description: "{{ doc('nflverse__qbr_weekly__game_week') }}"
+      - name: week_text
+        description: "{{ doc('nflverse__qbr_weekly__week_text') }}"
+      - name: team_abb
+        description: "{{ doc('nflverse__qbr_weekly__team_abb') }}"
+      - name: player_id
+        description: "{{ doc('nflverse__qbr_weekly__player_id') }}"
+        data_tests: [not_null]
+      - name: gsis_id
+        description: "{{ doc('nflverse__qbr_weekly__gsis_id') }}"
+      - name: name_short
+        description: "{{ doc('nflverse__qbr_weekly__name_short') }}"
+      - name: rank
+        description: "{{ doc('nflverse__qbr_weekly__rank') }}"
+      - name: qbr_total
+        description: "{{ doc('nflverse__qbr_weekly__qbr_total') }}"
+      - name: pts_added
+        description: "{{ doc('nflverse__qbr_weekly__pts_added') }}"
+      - name: qb_plays
+        description: "{{ doc('nflverse__qbr_weekly__qb_plays') }}"
+      - name: epa_total
+        description: "{{ doc('nflverse__qbr_weekly__epa_total') }}"
+      - name: pass
+        description: "{{ doc('nflverse__qbr_weekly__pass') }}"
+      - name: run
+        description: "{{ doc('nflverse__qbr_weekly__run') }}"
+      - name: exp_sack
+        description: "{{ doc('nflverse__qbr_weekly__exp_sack') }}"
+      - name: penalty
+        description: "{{ doc('nflverse__qbr_weekly__penalty') }}"
+      - name: qbr_raw
+        description: "{{ doc('nflverse__qbr_weekly__qbr_raw') }}"
+      - name: sack
+        description: "{{ doc('nflverse__qbr_weekly__sack') }}"
+      - name: name_first
+        description: "{{ doc('nflverse__qbr_weekly__name_first') }}"
+      - name: name_last
+        description: "{{ doc('nflverse__qbr_weekly__name_last') }}"
+      - name: name_display
+        description: "{{ doc('nflverse__qbr_weekly__name_display') }}"
+      - name: headshot_href
+        description: "{{ doc('nflverse__qbr_weekly__headshot_href') }}"
+      - name: team
+        description: "{{ doc('nflverse__qbr_weekly__team') }}"
+      - name: opp_id
+        description: "{{ doc('nflverse__qbr_weekly__opp_id') }}"
+      - name: opp_abb
+        description: "{{ doc('nflverse__qbr_weekly__opp_abb') }}"
+      - name: opp_team
+        description: "{{ doc('nflverse__qbr_weekly__opp_team') }}"
+      - name: opp_name
+        description: "{{ doc('nflverse__qbr_weekly__opp_name') }}"
+      - name: week_num
+        description: "{{ doc('nflverse__qbr_weekly__week_num') }}"
+      - name: qualified
+        description: "{{ doc('nflverse__qbr_weekly__qualified') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__qbr_season
+    description: >
+      ESPN Total QBR per quarterback and season, 2006 on. Kept apart from weekly: season QBR is not an average of weekly QBR. game_week is always 'Season Total'.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', season, season_type, player_id)"
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__qbr_season__season') }}"
+        data_tests: [not_null]
+      - name: season_type
+        description: "{{ doc('nflverse__qbr_season__season_type') }}"
+        data_tests: [not_null]
+      - name: game_week
+        description: "{{ doc('nflverse__qbr_season__game_week') }}"
+      - name: team_abb
+        description: "{{ doc('nflverse__qbr_season__team_abb') }}"
+      - name: player_id
+        description: "{{ doc('nflverse__qbr_season__player_id') }}"
+        data_tests: [not_null]
+      - name: gsis_id
+        description: "{{ doc('nflverse__qbr_season__gsis_id') }}"
+      - name: name_short
+        description: "{{ doc('nflverse__qbr_season__name_short') }}"
+      - name: rank
+        description: "{{ doc('nflverse__qbr_season__rank') }}"
+      - name: qbr_total
+        description: "{{ doc('nflverse__qbr_season__qbr_total') }}"
+      - name: pts_added
+        description: "{{ doc('nflverse__qbr_season__pts_added') }}"
+      - name: qb_plays
+        description: "{{ doc('nflverse__qbr_season__qb_plays') }}"
+      - name: epa_total
+        description: "{{ doc('nflverse__qbr_season__epa_total') }}"
+      - name: pass
+        description: "{{ doc('nflverse__qbr_season__pass') }}"
+      - name: run
+        description: "{{ doc('nflverse__qbr_season__run') }}"
+      - name: exp_sack
+        description: "{{ doc('nflverse__qbr_season__exp_sack') }}"
+      - name: penalty
+        description: "{{ doc('nflverse__qbr_season__penalty') }}"
+      - name: qbr_raw
+        description: "{{ doc('nflverse__qbr_season__qbr_raw') }}"
+      - name: sack
+        description: "{{ doc('nflverse__qbr_season__sack') }}"
+      - name: name_first
+        description: "{{ doc('nflverse__qbr_season__name_first') }}"
+      - name: name_last
+        description: "{{ doc('nflverse__qbr_season__name_last') }}"
+      - name: name_display
+        description: "{{ doc('nflverse__qbr_season__name_display') }}"
+      - name: headshot_href
+        description: "{{ doc('nflverse__qbr_season__headshot_href') }}"
+      - name: team
+        description: "{{ doc('nflverse__qbr_season__team') }}"
+      - name: qualified
+        description: "{{ doc('nflverse__qbr_season__qualified') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__ff_playerids
+    description: >
+      DynastyProcess ID crosswalk (gsis, sleeper, espn, yahoo, pfr...), one row per player per saved copy. The CSV writes missing values as 'NA'; bronze turns those into nulls.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', fetched_at, mfl_id)"
+    columns:
+      - name: mfl_id
+        description: "{{ doc('nflverse__ff_playerids__mfl_id') }}"
+        data_tests: [not_null]
+      - name: sportradar_id
+        description: "{{ doc('nflverse__ff_playerids__sportradar_id') }}"
+      - name: fantasypros_id
+        description: "{{ doc('nflverse__ff_playerids__fantasypros_id') }}"
+      - name: gsis_id
+        description: "{{ doc('nflverse__ff_playerids__gsis_id') }}"
+      - name: pff_id
+        description: "{{ doc('nflverse__ff_playerids__pff_id') }}"
+      - name: sleeper_id
+        description: "{{ doc('nflverse__ff_playerids__sleeper_id') }}"
+      - name: nfl_id
+        description: "{{ doc('nflverse__ff_playerids__nfl_id') }}"
+      - name: espn_id
+        description: "{{ doc('nflverse__ff_playerids__espn_id') }}"
+      - name: yahoo_id
+        description: "{{ doc('nflverse__ff_playerids__yahoo_id') }}"
+      - name: fleaflicker_id
+        description: "{{ doc('nflverse__ff_playerids__fleaflicker_id') }}"
+      - name: cbs_id
+        description: "{{ doc('nflverse__ff_playerids__cbs_id') }}"
+      - name: pfr_id
+        description: "{{ doc('nflverse__ff_playerids__pfr_id') }}"
+      - name: cfbref_id
+        description: "{{ doc('nflverse__ff_playerids__cfbref_id') }}"
+      - name: rotowire_id
+        description: "{{ doc('nflverse__ff_playerids__rotowire_id') }}"
+      - name: rotoworld_id
+        description: "{{ doc('nflverse__ff_playerids__rotoworld_id') }}"
+      - name: ktc_id
+        description: "{{ doc('nflverse__ff_playerids__ktc_id') }}"
+      - name: stats_id
+        description: "{{ doc('nflverse__ff_playerids__stats_id') }}"
+      - name: stats_global_id
+        description: "{{ doc('nflverse__ff_playerids__stats_global_id') }}"
+      - name: fantasy_data_id
+        description: "{{ doc('nflverse__ff_playerids__fantasy_data_id') }}"
+      - name: swish_id
+        description: "{{ doc('nflverse__ff_playerids__swish_id') }}"
+      - name: name
+        description: "{{ doc('nflverse__ff_playerids__name') }}"
+      - name: merge_name
+        description: "{{ doc('nflverse__ff_playerids__merge_name') }}"
+      - name: position
+        description: "{{ doc('nflverse__ff_playerids__position') }}"
+      - name: team
+        description: "{{ doc('nflverse__ff_playerids__team') }}"
+      - name: birthdate
+        description: "{{ doc('nflverse__ff_playerids__birthdate') }}"
+      - name: age
+        description: "{{ doc('nflverse__ff_playerids__age') }}"
+      - name: draft_year
+        description: "{{ doc('nflverse__ff_playerids__draft_year') }}"
+      - name: draft_round
+        description: "{{ doc('nflverse__ff_playerids__draft_round') }}"
+      - name: draft_pick
+        description: "{{ doc('nflverse__ff_playerids__draft_pick') }}"
+      - name: draft_ovr
+        description: "{{ doc('nflverse__ff_playerids__draft_ovr') }}"
+      - name: twitter_username
+        description: "{{ doc('nflverse__ff_playerids__twitter_username') }}"
+      - name: height
+        description: "{{ doc('nflverse__ff_playerids__height') }}"
+      - name: weight
+        description: "{{ doc('nflverse__ff_playerids__weight') }}"
+      - name: college
+        description: "{{ doc('nflverse__ff_playerids__college') }}"
+      - name: db_season
+        description: "{{ doc('nflverse__ff_playerids__db_season') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+        data_tests: [not_null]
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__ff_rankings
+    description: >
+      FantasyPros expert consensus rankings archive (DynastyProcess), one row per player, ranking page and scrape date.
+    columns:
+      - name: fp_page
+        description: "{{ doc('nflverse__ff_rankings__fp_page') }}"
+      - name: page_type
+        description: "{{ doc('nflverse__ff_rankings__page_type') }}"
+      - name: player
+        description: "{{ doc('nflverse__ff_rankings__player') }}"
+      - name: id
+        description: "{{ doc('nflverse__ff_rankings__id') }}"
+      - name: pos
+        description: "{{ doc('nflverse__ff_rankings__pos') }}"
+      - name: team
+        description: "{{ doc('nflverse__ff_rankings__team') }}"
+      - name: ecr
+        description: "{{ doc('nflverse__ff_rankings__ecr') }}"
+      - name: sd
+        description: "{{ doc('nflverse__ff_rankings__sd') }}"
+      - name: best
+        description: "{{ doc('nflverse__ff_rankings__best') }}"
+      - name: worst
+        description: "{{ doc('nflverse__ff_rankings__worst') }}"
+      - name: mergename
+        description: "{{ doc('nflverse__ff_rankings__mergename') }}"
+      - name: tm
+        description: "{{ doc('nflverse__ff_rankings__tm') }}"
+      - name: sportsdata_id
+        description: "{{ doc('nflverse__ff_rankings__sportsdata_id') }}"
+      - name: player_filename
+        description: "{{ doc('nflverse__ff_rankings__player_filename') }}"
+      - name: yahoo_id
+        description: "{{ doc('nflverse__ff_rankings__yahoo_id') }}"
+      - name: cbs_id
+        description: "{{ doc('nflverse__ff_rankings__cbs_id') }}"
+      - name: player_owned_avg
+        description: "{{ doc('nflverse__ff_rankings__player_owned_avg') }}"
+      - name: player_owned_espn
+        description: "{{ doc('nflverse__ff_rankings__player_owned_espn') }}"
+      - name: player_owned_yahoo
+        description: "{{ doc('nflverse__ff_rankings__player_owned_yahoo') }}"
+      - name: player_image_url
+        description: "{{ doc('nflverse__ff_rankings__player_image_url') }}"
+      - name: player_square_image_url
+        description: "{{ doc('nflverse__ff_rankings__player_square_image_url') }}"
+      - name: rank_delta
+        description: "{{ doc('nflverse__ff_rankings__rank_delta') }}"
+      - name: ecr_type
+        description: "{{ doc('nflverse__ff_rankings__ecr_type') }}"
+      - name: scrape_date
+        description: "{{ doc('nflverse__ff_rankings__scrape_date') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__pbp
+    description: >
+      nflverse play-by-play, 2012 on: one row per play (game_id, play_id), 372 columns. Flags (pass, rush, touchdown...) stay 0/1 doubles as nflverse publishes them.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', game_id, play_id)"
+    columns:
+      - name: play_id
+        description: "{{ doc('nflverse__pbp__play_id') }}"
+        data_tests: [not_null]
+      - name: game_id
+        description: "{{ doc('nflverse__pbp__game_id') }}"
+        data_tests: [not_null]
+      - name: old_game_id
+        description: "{{ doc('nflverse__pbp__old_game_id') }}"
+      - name: home_team
+        description: "{{ doc('nflverse__pbp__home_team') }}"
+      - name: away_team
+        description: "{{ doc('nflverse__pbp__away_team') }}"
+      - name: season_type
+        description: "{{ doc('nflverse__pbp__season_type') }}"
+      - name: week
+        description: "{{ doc('nflverse__pbp__week') }}"
+      - name: posteam
+        description: "{{ doc('nflverse__pbp__posteam') }}"
+      - name: posteam_type
+        description: "{{ doc('nflverse__pbp__posteam_type') }}"
+      - name: defteam
+        description: "{{ doc('nflverse__pbp__defteam') }}"
+      - name: side_of_field
+        description: "{{ doc('nflverse__pbp__side_of_field') }}"
+      - name: yardline_100
+        description: "{{ doc('nflverse__pbp__yardline_100') }}"
+      - name: game_date
+        description: "{{ doc('nflverse__pbp__game_date') }}"
+      - name: quarter_seconds_remaining
+        description: "{{ doc('nflverse__pbp__quarter_seconds_remaining') }}"
+      - name: half_seconds_remaining
+        description: "{{ doc('nflverse__pbp__half_seconds_remaining') }}"
+      - name: game_seconds_remaining
+        description: "{{ doc('nflverse__pbp__game_seconds_remaining') }}"
+      - name: game_half
+        description: "{{ doc('nflverse__pbp__game_half') }}"
+      - name: quarter_end
+        description: "{{ doc('nflverse__pbp__quarter_end') }}"
+      - name: drive
+        description: "{{ doc('nflverse__pbp__drive') }}"
+      - name: sp
+        description: "{{ doc('nflverse__pbp__sp') }}"
+      - name: qtr
+        description: "{{ doc('nflverse__pbp__qtr') }}"
+      - name: down
+        description: "{{ doc('nflverse__pbp__down') }}"
+      - name: goal_to_go
+        description: "{{ doc('nflverse__pbp__goal_to_go') }}"
+      - name: time
+        description: "{{ doc('nflverse__pbp__time') }}"
+      - name: yrdln
+        description: "{{ doc('nflverse__pbp__yrdln') }}"
+      - name: ydstogo
+        description: "{{ doc('nflverse__pbp__ydstogo') }}"
+      - name: ydsnet
+        description: "{{ doc('nflverse__pbp__ydsnet') }}"
+      - name: desc
+        description: "{{ doc('nflverse__pbp__desc') }}"
+      - name: play_type
+        description: "{{ doc('nflverse__pbp__play_type') }}"
+      - name: yards_gained
+        description: "{{ doc('nflverse__pbp__yards_gained') }}"
+      - name: shotgun
+        description: "{{ doc('nflverse__pbp__shotgun') }}"
+      - name: no_huddle
+        description: "{{ doc('nflverse__pbp__no_huddle') }}"
+      - name: qb_dropback
+        description: "{{ doc('nflverse__pbp__qb_dropback') }}"
+      - name: qb_kneel
+        description: "{{ doc('nflverse__pbp__qb_kneel') }}"
+      - name: qb_spike
+        description: "{{ doc('nflverse__pbp__qb_spike') }}"
+      - name: qb_scramble
+        description: "{{ doc('nflverse__pbp__qb_scramble') }}"
+      - name: pass_length
+        description: "{{ doc('nflverse__pbp__pass_length') }}"
+      - name: pass_location
+        description: "{{ doc('nflverse__pbp__pass_location') }}"
+      - name: air_yards
+        description: "{{ doc('nflverse__pbp__air_yards') }}"
+      - name: yards_after_catch
+        description: "{{ doc('nflverse__pbp__yards_after_catch') }}"
+      - name: run_location
+        description: "{{ doc('nflverse__pbp__run_location') }}"
+      - name: run_gap
+        description: "{{ doc('nflverse__pbp__run_gap') }}"
+      - name: field_goal_result
+        description: "{{ doc('nflverse__pbp__field_goal_result') }}"
+      - name: kick_distance
+        description: "{{ doc('nflverse__pbp__kick_distance') }}"
+      - name: extra_point_result
+        description: "{{ doc('nflverse__pbp__extra_point_result') }}"
+      - name: two_point_conv_result
+        description: "{{ doc('nflverse__pbp__two_point_conv_result') }}"
+      - name: home_timeouts_remaining
+        description: "{{ doc('nflverse__pbp__home_timeouts_remaining') }}"
+      - name: away_timeouts_remaining
+        description: "{{ doc('nflverse__pbp__away_timeouts_remaining') }}"
+      - name: timeout
+        description: "{{ doc('nflverse__pbp__timeout') }}"
+      - name: timeout_team
+        description: "{{ doc('nflverse__pbp__timeout_team') }}"
+      - name: td_team
+        description: "{{ doc('nflverse__pbp__td_team') }}"
+      - name: td_player_name
+        description: "{{ doc('nflverse__pbp__td_player_name') }}"
+      - name: td_player_id
+        description: "{{ doc('nflverse__pbp__td_player_id') }}"
+      - name: posteam_timeouts_remaining
+        description: "{{ doc('nflverse__pbp__posteam_timeouts_remaining') }}"
+      - name: defteam_timeouts_remaining
+        description: "{{ doc('nflverse__pbp__defteam_timeouts_remaining') }}"
+      - name: total_home_score
+        description: "{{ doc('nflverse__pbp__total_home_score') }}"
+      - name: total_away_score
+        description: "{{ doc('nflverse__pbp__total_away_score') }}"
+      - name: posteam_score
+        description: "{{ doc('nflverse__pbp__posteam_score') }}"
+      - name: defteam_score
+        description: "{{ doc('nflverse__pbp__defteam_score') }}"
+      - name: score_differential
+        description: "{{ doc('nflverse__pbp__score_differential') }}"
+      - name: posteam_score_post
+        description: "{{ doc('nflverse__pbp__posteam_score_post') }}"
+      - name: defteam_score_post
+        description: "{{ doc('nflverse__pbp__defteam_score_post') }}"
+      - name: score_differential_post
+        description: "{{ doc('nflverse__pbp__score_differential_post') }}"
+      - name: no_score_prob
+        description: "{{ doc('nflverse__pbp__no_score_prob') }}"
+      - name: opp_fg_prob
+        description: "{{ doc('nflverse__pbp__opp_fg_prob') }}"
+      - name: opp_safety_prob
+        description: "{{ doc('nflverse__pbp__opp_safety_prob') }}"
+      - name: opp_td_prob
+        description: "{{ doc('nflverse__pbp__opp_td_prob') }}"
+      - name: fg_prob
+        description: "{{ doc('nflverse__pbp__fg_prob') }}"
+      - name: safety_prob
+        description: "{{ doc('nflverse__pbp__safety_prob') }}"
+      - name: td_prob
+        description: "{{ doc('nflverse__pbp__td_prob') }}"
+      - name: extra_point_prob
+        description: "{{ doc('nflverse__pbp__extra_point_prob') }}"
+      - name: two_point_conversion_prob
+        description: "{{ doc('nflverse__pbp__two_point_conversion_prob') }}"
+      - name: ep
+        description: "{{ doc('nflverse__pbp__ep') }}"
+      - name: epa
+        description: "{{ doc('nflverse__pbp__epa') }}"
+      - name: total_home_epa
+        description: "{{ doc('nflverse__pbp__total_home_epa') }}"
+      - name: total_away_epa
+        description: "{{ doc('nflverse__pbp__total_away_epa') }}"
+      - name: total_home_rush_epa
+        description: "{{ doc('nflverse__pbp__total_home_rush_epa') }}"
+      - name: total_away_rush_epa
+        description: "{{ doc('nflverse__pbp__total_away_rush_epa') }}"
+      - name: total_home_pass_epa
+        description: "{{ doc('nflverse__pbp__total_home_pass_epa') }}"
+      - name: total_away_pass_epa
+        description: "{{ doc('nflverse__pbp__total_away_pass_epa') }}"
+      - name: air_epa
+        description: "{{ doc('nflverse__pbp__air_epa') }}"
+      - name: yac_epa
+        description: "{{ doc('nflverse__pbp__yac_epa') }}"
+      - name: comp_air_epa
+        description: "{{ doc('nflverse__pbp__comp_air_epa') }}"
+      - name: comp_yac_epa
+        description: "{{ doc('nflverse__pbp__comp_yac_epa') }}"
+      - name: total_home_comp_air_epa
+        description: "{{ doc('nflverse__pbp__total_home_comp_air_epa') }}"
+      - name: total_away_comp_air_epa
+        description: "{{ doc('nflverse__pbp__total_away_comp_air_epa') }}"
+      - name: total_home_comp_yac_epa
+        description: "{{ doc('nflverse__pbp__total_home_comp_yac_epa') }}"
+      - name: total_away_comp_yac_epa
+        description: "{{ doc('nflverse__pbp__total_away_comp_yac_epa') }}"
+      - name: total_home_raw_air_epa
+        description: "{{ doc('nflverse__pbp__total_home_raw_air_epa') }}"
+      - name: total_away_raw_air_epa
+        description: "{{ doc('nflverse__pbp__total_away_raw_air_epa') }}"
+      - name: total_home_raw_yac_epa
+        description: "{{ doc('nflverse__pbp__total_home_raw_yac_epa') }}"
+      - name: total_away_raw_yac_epa
+        description: "{{ doc('nflverse__pbp__total_away_raw_yac_epa') }}"
+      - name: wp
+        description: "{{ doc('nflverse__pbp__wp') }}"
+      - name: def_wp
+        description: "{{ doc('nflverse__pbp__def_wp') }}"
+      - name: home_wp
+        description: "{{ doc('nflverse__pbp__home_wp') }}"
+      - name: away_wp
+        description: "{{ doc('nflverse__pbp__away_wp') }}"
+      - name: wpa
+        description: "{{ doc('nflverse__pbp__wpa') }}"
+      - name: vegas_wpa
+        description: "{{ doc('nflverse__pbp__vegas_wpa') }}"
+      - name: vegas_home_wpa
+        description: "{{ doc('nflverse__pbp__vegas_home_wpa') }}"
+      - name: home_wp_post
+        description: "{{ doc('nflverse__pbp__home_wp_post') }}"
+      - name: away_wp_post
+        description: "{{ doc('nflverse__pbp__away_wp_post') }}"
+      - name: vegas_wp
+        description: "{{ doc('nflverse__pbp__vegas_wp') }}"
+      - name: vegas_home_wp
+        description: "{{ doc('nflverse__pbp__vegas_home_wp') }}"
+      - name: total_home_rush_wpa
+        description: "{{ doc('nflverse__pbp__total_home_rush_wpa') }}"
+      - name: total_away_rush_wpa
+        description: "{{ doc('nflverse__pbp__total_away_rush_wpa') }}"
+      - name: total_home_pass_wpa
+        description: "{{ doc('nflverse__pbp__total_home_pass_wpa') }}"
+      - name: total_away_pass_wpa
+        description: "{{ doc('nflverse__pbp__total_away_pass_wpa') }}"
+      - name: air_wpa
+        description: "{{ doc('nflverse__pbp__air_wpa') }}"
+      - name: yac_wpa
+        description: "{{ doc('nflverse__pbp__yac_wpa') }}"
+      - name: comp_air_wpa
+        description: "{{ doc('nflverse__pbp__comp_air_wpa') }}"
+      - name: comp_yac_wpa
+        description: "{{ doc('nflverse__pbp__comp_yac_wpa') }}"
+      - name: total_home_comp_air_wpa
+        description: "{{ doc('nflverse__pbp__total_home_comp_air_wpa') }}"
+      - name: total_away_comp_air_wpa
+        description: "{{ doc('nflverse__pbp__total_away_comp_air_wpa') }}"
+      - name: total_home_comp_yac_wpa
+        description: "{{ doc('nflverse__pbp__total_home_comp_yac_wpa') }}"
+      - name: total_away_comp_yac_wpa
+        description: "{{ doc('nflverse__pbp__total_away_comp_yac_wpa') }}"
+      - name: total_home_raw_air_wpa
+        description: "{{ doc('nflverse__pbp__total_home_raw_air_wpa') }}"
+      - name: total_away_raw_air_wpa
+        description: "{{ doc('nflverse__pbp__total_away_raw_air_wpa') }}"
+      - name: total_home_raw_yac_wpa
+        description: "{{ doc('nflverse__pbp__total_home_raw_yac_wpa') }}"
+      - name: total_away_raw_yac_wpa
+        description: "{{ doc('nflverse__pbp__total_away_raw_yac_wpa') }}"
+      - name: punt_blocked
+        description: "{{ doc('nflverse__pbp__punt_blocked') }}"
+      - name: first_down_rush
+        description: "{{ doc('nflverse__pbp__first_down_rush') }}"
+      - name: first_down_pass
+        description: "{{ doc('nflverse__pbp__first_down_pass') }}"
+      - name: first_down_penalty
+        description: "{{ doc('nflverse__pbp__first_down_penalty') }}"
+      - name: third_down_converted
+        description: "{{ doc('nflverse__pbp__third_down_converted') }}"
+      - name: third_down_failed
+        description: "{{ doc('nflverse__pbp__third_down_failed') }}"
+      - name: fourth_down_converted
+        description: "{{ doc('nflverse__pbp__fourth_down_converted') }}"
+      - name: fourth_down_failed
+        description: "{{ doc('nflverse__pbp__fourth_down_failed') }}"
+      - name: incomplete_pass
+        description: "{{ doc('nflverse__pbp__incomplete_pass') }}"
+      - name: touchback
+        description: "{{ doc('nflverse__pbp__touchback') }}"
+      - name: interception
+        description: "{{ doc('nflverse__pbp__interception') }}"
+      - name: punt_inside_twenty
+        description: "{{ doc('nflverse__pbp__punt_inside_twenty') }}"
+      - name: punt_in_endzone
+        description: "{{ doc('nflverse__pbp__punt_in_endzone') }}"
+      - name: punt_out_of_bounds
+        description: "{{ doc('nflverse__pbp__punt_out_of_bounds') }}"
+      - name: punt_downed
+        description: "{{ doc('nflverse__pbp__punt_downed') }}"
+      - name: punt_fair_catch
+        description: "{{ doc('nflverse__pbp__punt_fair_catch') }}"
+      - name: kickoff_inside_twenty
+        description: "{{ doc('nflverse__pbp__kickoff_inside_twenty') }}"
+      - name: kickoff_in_endzone
+        description: "{{ doc('nflverse__pbp__kickoff_in_endzone') }}"
+      - name: kickoff_out_of_bounds
+        description: "{{ doc('nflverse__pbp__kickoff_out_of_bounds') }}"
+      - name: kickoff_downed
+        description: "{{ doc('nflverse__pbp__kickoff_downed') }}"
+      - name: kickoff_fair_catch
+        description: "{{ doc('nflverse__pbp__kickoff_fair_catch') }}"
+      - name: fumble_forced
+        description: "{{ doc('nflverse__pbp__fumble_forced') }}"
+      - name: fumble_not_forced
+        description: "{{ doc('nflverse__pbp__fumble_not_forced') }}"
+      - name: fumble_out_of_bounds
+        description: "{{ doc('nflverse__pbp__fumble_out_of_bounds') }}"
+      - name: solo_tackle
+        description: "{{ doc('nflverse__pbp__solo_tackle') }}"
+      - name: safety
+        description: "{{ doc('nflverse__pbp__safety') }}"
+      - name: penalty
+        description: "{{ doc('nflverse__pbp__penalty') }}"
+      - name: tackled_for_loss
+        description: "{{ doc('nflverse__pbp__tackled_for_loss') }}"
+      - name: fumble_lost
+        description: "{{ doc('nflverse__pbp__fumble_lost') }}"
+      - name: own_kickoff_recovery
+        description: "{{ doc('nflverse__pbp__own_kickoff_recovery') }}"
+      - name: own_kickoff_recovery_td
+        description: "{{ doc('nflverse__pbp__own_kickoff_recovery_td') }}"
+      - name: qb_hit
+        description: "{{ doc('nflverse__pbp__qb_hit') }}"
+      - name: rush_attempt
+        description: "{{ doc('nflverse__pbp__rush_attempt') }}"
+      - name: pass_attempt
+        description: "{{ doc('nflverse__pbp__pass_attempt') }}"
+      - name: sack
+        description: "{{ doc('nflverse__pbp__sack') }}"
+      - name: touchdown
+        description: "{{ doc('nflverse__pbp__touchdown') }}"
+      - name: pass_touchdown
+        description: "{{ doc('nflverse__pbp__pass_touchdown') }}"
+      - name: rush_touchdown
+        description: "{{ doc('nflverse__pbp__rush_touchdown') }}"
+      - name: return_touchdown
+        description: "{{ doc('nflverse__pbp__return_touchdown') }}"
+      - name: extra_point_attempt
+        description: "{{ doc('nflverse__pbp__extra_point_attempt') }}"
+      - name: two_point_attempt
+        description: "{{ doc('nflverse__pbp__two_point_attempt') }}"
+      - name: field_goal_attempt
+        description: "{{ doc('nflverse__pbp__field_goal_attempt') }}"
+      - name: kickoff_attempt
+        description: "{{ doc('nflverse__pbp__kickoff_attempt') }}"
+      - name: punt_attempt
+        description: "{{ doc('nflverse__pbp__punt_attempt') }}"
+      - name: fumble
+        description: "{{ doc('nflverse__pbp__fumble') }}"
+      - name: complete_pass
+        description: "{{ doc('nflverse__pbp__complete_pass') }}"
+      - name: assist_tackle
+        description: "{{ doc('nflverse__pbp__assist_tackle') }}"
+      - name: lateral_reception
+        description: "{{ doc('nflverse__pbp__lateral_reception') }}"
+      - name: lateral_rush
+        description: "{{ doc('nflverse__pbp__lateral_rush') }}"
+      - name: lateral_return
+        description: "{{ doc('nflverse__pbp__lateral_return') }}"
+      - name: lateral_recovery
+        description: "{{ doc('nflverse__pbp__lateral_recovery') }}"
+      - name: passer_player_id
+        description: "{{ doc('nflverse__pbp__passer_player_id') }}"
+      - name: passer_player_name
+        description: "{{ doc('nflverse__pbp__passer_player_name') }}"
+      - name: passing_yards
+        description: "{{ doc('nflverse__pbp__passing_yards') }}"
+      - name: receiver_player_id
+        description: "{{ doc('nflverse__pbp__receiver_player_id') }}"
+      - name: receiver_player_name
+        description: "{{ doc('nflverse__pbp__receiver_player_name') }}"
+      - name: receiving_yards
+        description: "{{ doc('nflverse__pbp__receiving_yards') }}"
+      - name: rusher_player_id
+        description: "{{ doc('nflverse__pbp__rusher_player_id') }}"
+      - name: rusher_player_name
+        description: "{{ doc('nflverse__pbp__rusher_player_name') }}"
+      - name: rushing_yards
+        description: "{{ doc('nflverse__pbp__rushing_yards') }}"
+      - name: lateral_receiver_player_id
+        description: "{{ doc('nflverse__pbp__lateral_receiver_player_id') }}"
+      - name: lateral_receiver_player_name
+        description: "{{ doc('nflverse__pbp__lateral_receiver_player_name') }}"
+      - name: lateral_receiving_yards
+        description: "{{ doc('nflverse__pbp__lateral_receiving_yards') }}"
+      - name: lateral_rusher_player_id
+        description: "{{ doc('nflverse__pbp__lateral_rusher_player_id') }}"
+      - name: lateral_rusher_player_name
+        description: "{{ doc('nflverse__pbp__lateral_rusher_player_name') }}"
+      - name: lateral_rushing_yards
+        description: "{{ doc('nflverse__pbp__lateral_rushing_yards') }}"
+      - name: lateral_sack_player_id
+        description: "{{ doc('nflverse__pbp__lateral_sack_player_id') }}"
+      - name: lateral_sack_player_name
+        description: "{{ doc('nflverse__pbp__lateral_sack_player_name') }}"
+      - name: interception_player_id
+        description: "{{ doc('nflverse__pbp__interception_player_id') }}"
+      - name: interception_player_name
+        description: "{{ doc('nflverse__pbp__interception_player_name') }}"
+      - name: lateral_interception_player_id
+        description: "{{ doc('nflverse__pbp__lateral_interception_player_id') }}"
+      - name: lateral_interception_player_name
+        description: "{{ doc('nflverse__pbp__lateral_interception_player_name') }}"
+      - name: punt_returner_player_id
+        description: "{{ doc('nflverse__pbp__punt_returner_player_id') }}"
+      - name: punt_returner_player_name
+        description: "{{ doc('nflverse__pbp__punt_returner_player_name') }}"
+      - name: lateral_punt_returner_player_id
+        description: "{{ doc('nflverse__pbp__lateral_punt_returner_player_id') }}"
+      - name: lateral_punt_returner_player_name
+        description: "{{ doc('nflverse__pbp__lateral_punt_returner_player_name') }}"
+      - name: kickoff_returner_player_name
+        description: "{{ doc('nflverse__pbp__kickoff_returner_player_name') }}"
+      - name: kickoff_returner_player_id
+        description: "{{ doc('nflverse__pbp__kickoff_returner_player_id') }}"
+      - name: lateral_kickoff_returner_player_id
+        description: "{{ doc('nflverse__pbp__lateral_kickoff_returner_player_id') }}"
+      - name: lateral_kickoff_returner_player_name
+        description: "{{ doc('nflverse__pbp__lateral_kickoff_returner_player_name') }}"
+      - name: punter_player_id
+        description: "{{ doc('nflverse__pbp__punter_player_id') }}"
+      - name: punter_player_name
+        description: "{{ doc('nflverse__pbp__punter_player_name') }}"
+      - name: kicker_player_name
+        description: "{{ doc('nflverse__pbp__kicker_player_name') }}"
+      - name: kicker_player_id
+        description: "{{ doc('nflverse__pbp__kicker_player_id') }}"
+      - name: own_kickoff_recovery_player_id
+        description: "{{ doc('nflverse__pbp__own_kickoff_recovery_player_id') }}"
+      - name: own_kickoff_recovery_player_name
+        description: "{{ doc('nflverse__pbp__own_kickoff_recovery_player_name') }}"
+      - name: blocked_player_id
+        description: "{{ doc('nflverse__pbp__blocked_player_id') }}"
+      - name: blocked_player_name
+        description: "{{ doc('nflverse__pbp__blocked_player_name') }}"
+      - name: tackle_for_loss_1_player_id
+        description: "{{ doc('nflverse__pbp__tackle_for_loss_1_player_id') }}"
+      - name: tackle_for_loss_1_player_name
+        description: "{{ doc('nflverse__pbp__tackle_for_loss_1_player_name') }}"
+      - name: tackle_for_loss_2_player_id
+        description: "{{ doc('nflverse__pbp__tackle_for_loss_2_player_id') }}"
+      - name: tackle_for_loss_2_player_name
+        description: "{{ doc('nflverse__pbp__tackle_for_loss_2_player_name') }}"
+      - name: qb_hit_1_player_id
+        description: "{{ doc('nflverse__pbp__qb_hit_1_player_id') }}"
+      - name: qb_hit_1_player_name
+        description: "{{ doc('nflverse__pbp__qb_hit_1_player_name') }}"
+      - name: qb_hit_2_player_id
+        description: "{{ doc('nflverse__pbp__qb_hit_2_player_id') }}"
+      - name: qb_hit_2_player_name
+        description: "{{ doc('nflverse__pbp__qb_hit_2_player_name') }}"
+      - name: forced_fumble_player_1_team
+        description: "{{ doc('nflverse__pbp__forced_fumble_player_1_team') }}"
+      - name: forced_fumble_player_1_player_id
+        description: "{{ doc('nflverse__pbp__forced_fumble_player_1_player_id') }}"
+      - name: forced_fumble_player_1_player_name
+        description: "{{ doc('nflverse__pbp__forced_fumble_player_1_player_name') }}"
+      - name: forced_fumble_player_2_team
+        description: "{{ doc('nflverse__pbp__forced_fumble_player_2_team') }}"
+      - name: forced_fumble_player_2_player_id
+        description: "{{ doc('nflverse__pbp__forced_fumble_player_2_player_id') }}"
+      - name: forced_fumble_player_2_player_name
+        description: "{{ doc('nflverse__pbp__forced_fumble_player_2_player_name') }}"
+      - name: solo_tackle_1_team
+        description: "{{ doc('nflverse__pbp__solo_tackle_1_team') }}"
+      - name: solo_tackle_2_team
+        description: "{{ doc('nflverse__pbp__solo_tackle_2_team') }}"
+      - name: solo_tackle_1_player_id
+        description: "{{ doc('nflverse__pbp__solo_tackle_1_player_id') }}"
+      - name: solo_tackle_2_player_id
+        description: "{{ doc('nflverse__pbp__solo_tackle_2_player_id') }}"
+      - name: solo_tackle_1_player_name
+        description: "{{ doc('nflverse__pbp__solo_tackle_1_player_name') }}"
+      - name: solo_tackle_2_player_name
+        description: "{{ doc('nflverse__pbp__solo_tackle_2_player_name') }}"
+      - name: assist_tackle_1_player_id
+        description: "{{ doc('nflverse__pbp__assist_tackle_1_player_id') }}"
+      - name: assist_tackle_1_player_name
+        description: "{{ doc('nflverse__pbp__assist_tackle_1_player_name') }}"
+      - name: assist_tackle_1_team
+        description: "{{ doc('nflverse__pbp__assist_tackle_1_team') }}"
+      - name: assist_tackle_2_player_id
+        description: "{{ doc('nflverse__pbp__assist_tackle_2_player_id') }}"
+      - name: assist_tackle_2_player_name
+        description: "{{ doc('nflverse__pbp__assist_tackle_2_player_name') }}"
+      - name: assist_tackle_2_team
+        description: "{{ doc('nflverse__pbp__assist_tackle_2_team') }}"
+      - name: assist_tackle_3_player_id
+        description: "{{ doc('nflverse__pbp__assist_tackle_3_player_id') }}"
+      - name: assist_tackle_3_player_name
+        description: "{{ doc('nflverse__pbp__assist_tackle_3_player_name') }}"
+      - name: assist_tackle_3_team
+        description: "{{ doc('nflverse__pbp__assist_tackle_3_team') }}"
+      - name: assist_tackle_4_player_id
+        description: "{{ doc('nflverse__pbp__assist_tackle_4_player_id') }}"
+      - name: assist_tackle_4_player_name
+        description: "{{ doc('nflverse__pbp__assist_tackle_4_player_name') }}"
+      - name: assist_tackle_4_team
+        description: "{{ doc('nflverse__pbp__assist_tackle_4_team') }}"
+      - name: tackle_with_assist
+        description: "{{ doc('nflverse__pbp__tackle_with_assist') }}"
+      - name: tackle_with_assist_1_player_id
+        description: "{{ doc('nflverse__pbp__tackle_with_assist_1_player_id') }}"
+      - name: tackle_with_assist_1_player_name
+        description: "{{ doc('nflverse__pbp__tackle_with_assist_1_player_name') }}"
+      - name: tackle_with_assist_1_team
+        description: "{{ doc('nflverse__pbp__tackle_with_assist_1_team') }}"
+      - name: tackle_with_assist_2_player_id
+        description: "{{ doc('nflverse__pbp__tackle_with_assist_2_player_id') }}"
+      - name: tackle_with_assist_2_player_name
+        description: "{{ doc('nflverse__pbp__tackle_with_assist_2_player_name') }}"
+      - name: tackle_with_assist_2_team
+        description: "{{ doc('nflverse__pbp__tackle_with_assist_2_team') }}"
+      - name: pass_defense_1_player_id
+        description: "{{ doc('nflverse__pbp__pass_defense_1_player_id') }}"
+      - name: pass_defense_1_player_name
+        description: "{{ doc('nflverse__pbp__pass_defense_1_player_name') }}"
+      - name: pass_defense_2_player_id
+        description: "{{ doc('nflverse__pbp__pass_defense_2_player_id') }}"
+      - name: pass_defense_2_player_name
+        description: "{{ doc('nflverse__pbp__pass_defense_2_player_name') }}"
+      - name: fumbled_1_team
+        description: "{{ doc('nflverse__pbp__fumbled_1_team') }}"
+      - name: fumbled_1_player_id
+        description: "{{ doc('nflverse__pbp__fumbled_1_player_id') }}"
+      - name: fumbled_1_player_name
+        description: "{{ doc('nflverse__pbp__fumbled_1_player_name') }}"
+      - name: fumbled_2_player_id
+        description: "{{ doc('nflverse__pbp__fumbled_2_player_id') }}"
+      - name: fumbled_2_player_name
+        description: "{{ doc('nflverse__pbp__fumbled_2_player_name') }}"
+      - name: fumbled_2_team
+        description: "{{ doc('nflverse__pbp__fumbled_2_team') }}"
+      - name: fumble_recovery_1_team
+        description: "{{ doc('nflverse__pbp__fumble_recovery_1_team') }}"
+      - name: fumble_recovery_1_yards
+        description: "{{ doc('nflverse__pbp__fumble_recovery_1_yards') }}"
+      - name: fumble_recovery_1_player_id
+        description: "{{ doc('nflverse__pbp__fumble_recovery_1_player_id') }}"
+      - name: fumble_recovery_1_player_name
+        description: "{{ doc('nflverse__pbp__fumble_recovery_1_player_name') }}"
+      - name: fumble_recovery_2_team
+        description: "{{ doc('nflverse__pbp__fumble_recovery_2_team') }}"
+      - name: fumble_recovery_2_yards
+        description: "{{ doc('nflverse__pbp__fumble_recovery_2_yards') }}"
+      - name: fumble_recovery_2_player_id
+        description: "{{ doc('nflverse__pbp__fumble_recovery_2_player_id') }}"
+      - name: fumble_recovery_2_player_name
+        description: "{{ doc('nflverse__pbp__fumble_recovery_2_player_name') }}"
+      - name: sack_player_id
+        description: "{{ doc('nflverse__pbp__sack_player_id') }}"
+      - name: sack_player_name
+        description: "{{ doc('nflverse__pbp__sack_player_name') }}"
+      - name: half_sack_1_player_id
+        description: "{{ doc('nflverse__pbp__half_sack_1_player_id') }}"
+      - name: half_sack_1_player_name
+        description: "{{ doc('nflverse__pbp__half_sack_1_player_name') }}"
+      - name: half_sack_2_player_id
+        description: "{{ doc('nflverse__pbp__half_sack_2_player_id') }}"
+      - name: half_sack_2_player_name
+        description: "{{ doc('nflverse__pbp__half_sack_2_player_name') }}"
+      - name: return_team
+        description: "{{ doc('nflverse__pbp__return_team') }}"
+      - name: return_yards
+        description: "{{ doc('nflverse__pbp__return_yards') }}"
+      - name: penalty_team
+        description: "{{ doc('nflverse__pbp__penalty_team') }}"
+      - name: penalty_player_id
+        description: "{{ doc('nflverse__pbp__penalty_player_id') }}"
+      - name: penalty_player_name
+        description: "{{ doc('nflverse__pbp__penalty_player_name') }}"
+      - name: penalty_yards
+        description: "{{ doc('nflverse__pbp__penalty_yards') }}"
+      - name: replay_or_challenge
+        description: "{{ doc('nflverse__pbp__replay_or_challenge') }}"
+      - name: replay_or_challenge_result
+        description: "{{ doc('nflverse__pbp__replay_or_challenge_result') }}"
+      - name: penalty_type
+        description: "{{ doc('nflverse__pbp__penalty_type') }}"
+      - name: defensive_two_point_attempt
+        description: "{{ doc('nflverse__pbp__defensive_two_point_attempt') }}"
+      - name: defensive_two_point_conv
+        description: "{{ doc('nflverse__pbp__defensive_two_point_conv') }}"
+      - name: defensive_extra_point_attempt
+        description: "{{ doc('nflverse__pbp__defensive_extra_point_attempt') }}"
+      - name: defensive_extra_point_conv
+        description: "{{ doc('nflverse__pbp__defensive_extra_point_conv') }}"
+      - name: safety_player_name
+        description: "{{ doc('nflverse__pbp__safety_player_name') }}"
+      - name: safety_player_id
+        description: "{{ doc('nflverse__pbp__safety_player_id') }}"
+      - name: season
+        description: "{{ doc('nflverse__pbp__season') }}"
+      - name: cp
+        description: "{{ doc('nflverse__pbp__cp') }}"
+      - name: cpoe
+        description: "{{ doc('nflverse__pbp__cpoe') }}"
+      - name: series
+        description: "{{ doc('nflverse__pbp__series') }}"
+      - name: series_success
+        description: "{{ doc('nflverse__pbp__series_success') }}"
+      - name: series_result
+        description: "{{ doc('nflverse__pbp__series_result') }}"
+      - name: order_sequence
+        description: "{{ doc('nflverse__pbp__order_sequence') }}"
+      - name: start_time
+        description: "{{ doc('nflverse__pbp__start_time') }}"
+      - name: time_of_day
+        description: "{{ doc('nflverse__pbp__time_of_day') }}"
+      - name: stadium
+        description: "{{ doc('nflverse__pbp__stadium') }}"
+      - name: weather
+        description: "{{ doc('nflverse__pbp__weather') }}"
+      - name: nfl_api_id
+        description: "{{ doc('nflverse__pbp__nfl_api_id') }}"
+      - name: play_clock
+        description: "{{ doc('nflverse__pbp__play_clock') }}"
+      - name: play_deleted
+        description: "{{ doc('nflverse__pbp__play_deleted') }}"
+      - name: play_type_nfl
+        description: "{{ doc('nflverse__pbp__play_type_nfl') }}"
+      - name: special_teams_play
+        description: "{{ doc('nflverse__pbp__special_teams_play') }}"
+      - name: st_play_type
+        description: "{{ doc('nflverse__pbp__st_play_type') }}"
+      - name: end_clock_time
+        description: "{{ doc('nflverse__pbp__end_clock_time') }}"
+      - name: end_yard_line
+        description: "{{ doc('nflverse__pbp__end_yard_line') }}"
+      - name: fixed_drive
+        description: "{{ doc('nflverse__pbp__fixed_drive') }}"
+      - name: fixed_drive_result
+        description: "{{ doc('nflverse__pbp__fixed_drive_result') }}"
+      - name: drive_real_start_time
+        description: "{{ doc('nflverse__pbp__drive_real_start_time') }}"
+      - name: drive_play_count
+        description: "{{ doc('nflverse__pbp__drive_play_count') }}"
+      - name: drive_time_of_possession
+        description: "{{ doc('nflverse__pbp__drive_time_of_possession') }}"
+      - name: drive_first_downs
+        description: "{{ doc('nflverse__pbp__drive_first_downs') }}"
+      - name: drive_inside20
+        description: "{{ doc('nflverse__pbp__drive_inside20') }}"
+      - name: drive_ended_with_score
+        description: "{{ doc('nflverse__pbp__drive_ended_with_score') }}"
+      - name: drive_quarter_start
+        description: "{{ doc('nflverse__pbp__drive_quarter_start') }}"
+      - name: drive_quarter_end
+        description: "{{ doc('nflverse__pbp__drive_quarter_end') }}"
+      - name: drive_yards_penalized
+        description: "{{ doc('nflverse__pbp__drive_yards_penalized') }}"
+      - name: drive_start_transition
+        description: "{{ doc('nflverse__pbp__drive_start_transition') }}"
+      - name: drive_end_transition
+        description: "{{ doc('nflverse__pbp__drive_end_transition') }}"
+      - name: drive_game_clock_start
+        description: "{{ doc('nflverse__pbp__drive_game_clock_start') }}"
+      - name: drive_game_clock_end
+        description: "{{ doc('nflverse__pbp__drive_game_clock_end') }}"
+      - name: drive_start_yard_line
+        description: "{{ doc('nflverse__pbp__drive_start_yard_line') }}"
+      - name: drive_end_yard_line
+        description: "{{ doc('nflverse__pbp__drive_end_yard_line') }}"
+      - name: drive_play_id_started
+        description: "{{ doc('nflverse__pbp__drive_play_id_started') }}"
+      - name: drive_play_id_ended
+        description: "{{ doc('nflverse__pbp__drive_play_id_ended') }}"
+      - name: away_score
+        description: "{{ doc('nflverse__pbp__away_score') }}"
+      - name: home_score
+        description: "{{ doc('nflverse__pbp__home_score') }}"
+      - name: location
+        description: "{{ doc('nflverse__pbp__location') }}"
+      - name: result
+        description: "{{ doc('nflverse__pbp__result') }}"
+      - name: total
+        description: "{{ doc('nflverse__pbp__total') }}"
+      - name: spread_line
+        description: "{{ doc('nflverse__pbp__spread_line') }}"
+      - name: total_line
+        description: "{{ doc('nflverse__pbp__total_line') }}"
+      - name: div_game
+        description: "{{ doc('nflverse__pbp__div_game') }}"
+      - name: roof
+        description: "{{ doc('nflverse__pbp__roof') }}"
+      - name: surface
+        description: "{{ doc('nflverse__pbp__surface') }}"
+      - name: temp
+        description: "{{ doc('nflverse__pbp__temp') }}"
+      - name: wind
+        description: "{{ doc('nflverse__pbp__wind') }}"
+      - name: home_coach
+        description: "{{ doc('nflverse__pbp__home_coach') }}"
+      - name: away_coach
+        description: "{{ doc('nflverse__pbp__away_coach') }}"
+      - name: stadium_id
+        description: "{{ doc('nflverse__pbp__stadium_id') }}"
+      - name: game_stadium
+        description: "{{ doc('nflverse__pbp__game_stadium') }}"
+      - name: aborted_play
+        description: "{{ doc('nflverse__pbp__aborted_play') }}"
+      - name: success
+        description: "{{ doc('nflverse__pbp__success') }}"
+      - name: passer
+        description: "{{ doc('nflverse__pbp__passer') }}"
+      - name: passer_jersey_number
+        description: "{{ doc('nflverse__pbp__passer_jersey_number') }}"
+      - name: rusher
+        description: "{{ doc('nflverse__pbp__rusher') }}"
+      - name: rusher_jersey_number
+        description: "{{ doc('nflverse__pbp__rusher_jersey_number') }}"
+      - name: receiver
+        description: "{{ doc('nflverse__pbp__receiver') }}"
+      - name: receiver_jersey_number
+        description: "{{ doc('nflverse__pbp__receiver_jersey_number') }}"
+      - name: pass
+        description: "{{ doc('nflverse__pbp__pass') }}"
+      - name: rush
+        description: "{{ doc('nflverse__pbp__rush') }}"
+      - name: first_down
+        description: "{{ doc('nflverse__pbp__first_down') }}"
+      - name: special
+        description: "{{ doc('nflverse__pbp__special') }}"
+      - name: play
+        description: "{{ doc('nflverse__pbp__play') }}"
+      - name: passer_id
+        description: "{{ doc('nflverse__pbp__passer_id') }}"
+      - name: rusher_id
+        description: "{{ doc('nflverse__pbp__rusher_id') }}"
+      - name: receiver_id
+        description: "{{ doc('nflverse__pbp__receiver_id') }}"
+      - name: name
+        description: "{{ doc('nflverse__pbp__name') }}"
+      - name: jersey_number
+        description: "{{ doc('nflverse__pbp__jersey_number') }}"
+      - name: id
+        description: "{{ doc('nflverse__pbp__id') }}"
+      - name: fantasy_player_name
+        description: "{{ doc('nflverse__pbp__fantasy_player_name') }}"
+      - name: fantasy_player_id
+        description: "{{ doc('nflverse__pbp__fantasy_player_id') }}"
+      - name: fantasy
+        description: "{{ doc('nflverse__pbp__fantasy') }}"
+      - name: fantasy_id
+        description: "{{ doc('nflverse__pbp__fantasy_id') }}"
+      - name: out_of_bounds
+        description: "{{ doc('nflverse__pbp__out_of_bounds') }}"
+      - name: home_opening_kickoff
+        description: "{{ doc('nflverse__pbp__home_opening_kickoff') }}"
+      - name: qb_epa
+        description: "{{ doc('nflverse__pbp__qb_epa') }}"
+      - name: xyac_epa
+        description: "{{ doc('nflverse__pbp__xyac_epa') }}"
+      - name: xyac_mean_yardage
+        description: "{{ doc('nflverse__pbp__xyac_mean_yardage') }}"
+      - name: xyac_median_yardage
+        description: "{{ doc('nflverse__pbp__xyac_median_yardage') }}"
+      - name: xyac_success
+        description: "{{ doc('nflverse__pbp__xyac_success') }}"
+      - name: xyac_fd
+        description: "{{ doc('nflverse__pbp__xyac_fd') }}"
+      - name: xpass
+        description: "{{ doc('nflverse__pbp__xpass') }}"
+      - name: pass_oe
+        description: "{{ doc('nflverse__pbp__pass_oe') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__player_stats
+    description: >
+      Weekly player stats, 2012 on: one row per player, week and season type. About 300 rows (mostly team-credited plays) have no player_id, so there is no unique test.
+    columns:
+      - name: player_id
+        description: "{{ doc('nflverse__player_stats__player_id') }}"
+      - name: player_name
+        description: "{{ doc('nflverse__player_stats__player_name') }}"
+      - name: player_display_name
+        description: "{{ doc('nflverse__player_stats__player_display_name') }}"
+      - name: position
+        description: "{{ doc('nflverse__player_stats__position') }}"
+      - name: position_group
+        description: "{{ doc('nflverse__player_stats__position_group') }}"
+      - name: headshot_url
+        description: "{{ doc('nflverse__player_stats__headshot_url') }}"
+      - name: season
+        description: "{{ doc('nflverse__player_stats__season') }}"
+      - name: week
+        description: "{{ doc('nflverse__player_stats__week') }}"
+      - name: season_type
+        description: "{{ doc('nflverse__player_stats__season_type') }}"
+      - name: game_id
+      - name: team
+        description: "{{ doc('nflverse__player_stats__team') }}"
+      - name: opponent_team
+        description: "{{ doc('nflverse__player_stats__opponent_team') }}"
+      - name: completions
+        description: "{{ doc('nflverse__player_stats__completions') }}"
+      - name: attempts
+        description: "{{ doc('nflverse__player_stats__attempts') }}"
+      - name: passing_yards
+        description: "{{ doc('nflverse__player_stats__passing_yards') }}"
+      - name: passing_tds
+        description: "{{ doc('nflverse__player_stats__passing_tds') }}"
+      - name: passing_interceptions
+        description: "{{ doc('nflverse__player_stats__passing_interceptions') }}"
+      - name: sacks_suffered
+        description: "{{ doc('nflverse__player_stats__sacks_suffered') }}"
+      - name: sack_yards_lost
+        description: "{{ doc('nflverse__player_stats__sack_yards_lost') }}"
+      - name: sack_fumbles
+        description: "{{ doc('nflverse__player_stats__sack_fumbles') }}"
+      - name: sack_fumbles_lost
+        description: "{{ doc('nflverse__player_stats__sack_fumbles_lost') }}"
+      - name: passing_air_yards
+        description: "{{ doc('nflverse__player_stats__passing_air_yards') }}"
+      - name: passing_yards_after_catch
+        description: "{{ doc('nflverse__player_stats__passing_yards_after_catch') }}"
+      - name: passing_first_downs
+        description: "{{ doc('nflverse__player_stats__passing_first_downs') }}"
+      - name: passing_epa
+        description: "{{ doc('nflverse__player_stats__passing_epa') }}"
+      - name: passing_cpoe
+        description: "{{ doc('nflverse__player_stats__passing_cpoe') }}"
+      - name: passing_2pt_conversions
+        description: "{{ doc('nflverse__player_stats__passing_2pt_conversions') }}"
+      - name: pacr
+        description: "{{ doc('nflverse__player_stats__pacr') }}"
+      - name: passing_10
+      - name: passing_16
+      - name: passing_20
+      - name: passing_40
+      - name: carries
+        description: "{{ doc('nflverse__player_stats__carries') }}"
+      - name: rushing_yards
+        description: "{{ doc('nflverse__player_stats__rushing_yards') }}"
+      - name: rushing_tds
+        description: "{{ doc('nflverse__player_stats__rushing_tds') }}"
+      - name: rushing_fumbles
+        description: "{{ doc('nflverse__player_stats__rushing_fumbles') }}"
+      - name: rushing_fumbles_lost
+        description: "{{ doc('nflverse__player_stats__rushing_fumbles_lost') }}"
+      - name: rushing_first_downs
+        description: "{{ doc('nflverse__player_stats__rushing_first_downs') }}"
+      - name: rushing_epa
+        description: "{{ doc('nflverse__player_stats__rushing_epa') }}"
+      - name: rushing_2pt_conversions
+        description: "{{ doc('nflverse__player_stats__rushing_2pt_conversions') }}"
+      - name: rushing_10
+      - name: rushing_12
+      - name: rushing_20
+      - name: rushing_40
+      - name: receptions
+        description: "{{ doc('nflverse__player_stats__receptions') }}"
+      - name: targets
+        description: "{{ doc('nflverse__player_stats__targets') }}"
+      - name: receiving_yards
+        description: "{{ doc('nflverse__player_stats__receiving_yards') }}"
+      - name: receiving_tds
+        description: "{{ doc('nflverse__player_stats__receiving_tds') }}"
+      - name: receiving_fumbles
+        description: "{{ doc('nflverse__player_stats__receiving_fumbles') }}"
+      - name: receiving_fumbles_lost
+        description: "{{ doc('nflverse__player_stats__receiving_fumbles_lost') }}"
+      - name: receiving_air_yards
+        description: "{{ doc('nflverse__player_stats__receiving_air_yards') }}"
+      - name: receiving_yards_after_catch
+        description: "{{ doc('nflverse__player_stats__receiving_yards_after_catch') }}"
+      - name: receiving_first_downs
+        description: "{{ doc('nflverse__player_stats__receiving_first_downs') }}"
+      - name: receiving_epa
+        description: "{{ doc('nflverse__player_stats__receiving_epa') }}"
+      - name: receiving_2pt_conversions
+        description: "{{ doc('nflverse__player_stats__receiving_2pt_conversions') }}"
+      - name: receiving_10
+      - name: receiving_16
+      - name: receiving_20
+      - name: receiving_40
+      - name: racr
+        description: "{{ doc('nflverse__player_stats__racr') }}"
+      - name: target_share
+        description: "{{ doc('nflverse__player_stats__target_share') }}"
+      - name: air_yards_share
+        description: "{{ doc('nflverse__player_stats__air_yards_share') }}"
+      - name: wopr
+        description: "{{ doc('nflverse__player_stats__wopr') }}"
+      - name: special_teams_tds
+        description: "{{ doc('nflverse__player_stats__special_teams_tds') }}"
+      - name: def_tackles_solo
+        description: "{{ doc('nflverse__player_stats__def_tackles_solo') }}"
+      - name: def_tackles_with_assist
+        description: "{{ doc('nflverse__player_stats__def_tackles_with_assist') }}"
+      - name: def_tackle_assists
+        description: "{{ doc('nflverse__player_stats__def_tackle_assists') }}"
+      - name: def_tackles_for_loss
+        description: "{{ doc('nflverse__player_stats__def_tackles_for_loss') }}"
+      - name: def_tackles_for_loss_yards
+        description: "{{ doc('nflverse__player_stats__def_tackles_for_loss_yards') }}"
+      - name: def_fumbles_forced
+        description: "{{ doc('nflverse__player_stats__def_fumbles_forced') }}"
+      - name: def_sacks
+        description: "{{ doc('nflverse__player_stats__def_sacks') }}"
+      - name: def_sack_yards
+        description: "{{ doc('nflverse__player_stats__def_sack_yards') }}"
+      - name: def_qb_hits
+        description: "{{ doc('nflverse__player_stats__def_qb_hits') }}"
+      - name: def_interceptions
+        description: "{{ doc('nflverse__player_stats__def_interceptions') }}"
+      - name: def_interception_yards
+        description: "{{ doc('nflverse__player_stats__def_interception_yards') }}"
+      - name: def_pass_defended
+        description: "{{ doc('nflverse__player_stats__def_pass_defended') }}"
+      - name: def_tds
+        description: "{{ doc('nflverse__player_stats__def_tds') }}"
+      - name: def_fumbles
+        description: "{{ doc('nflverse__player_stats__def_fumbles') }}"
+      - name: def_safeties
+        description: "{{ doc('nflverse__player_stats__def_safeties') }}"
+      - name: def_punt_blocks
+      - name: def_pat_blocks
+      - name: def_fg_blocks
+      - name: def_2pt_atts
+      - name: def_2pt_made
+      - name: misc_yards
+        description: "{{ doc('nflverse__player_stats__misc_yards') }}"
+      - name: fumble_recovery_own
+        description: "{{ doc('nflverse__player_stats__fumble_recovery_own') }}"
+      - name: fumble_recovery_yards_own
+        description: "{{ doc('nflverse__player_stats__fumble_recovery_yards_own') }}"
+      - name: fumble_recovery_opp
+        description: "{{ doc('nflverse__player_stats__fumble_recovery_opp') }}"
+      - name: fumble_recovery_yards_opp
+        description: "{{ doc('nflverse__player_stats__fumble_recovery_yards_opp') }}"
+      - name: fumble_recovery_tds
+        description: "{{ doc('nflverse__player_stats__fumble_recovery_tds') }}"
+      - name: penalties
+        description: "{{ doc('nflverse__player_stats__penalties') }}"
+      - name: penalty_yards
+        description: "{{ doc('nflverse__player_stats__penalty_yards') }}"
+      - name: fumbles_forced_by_opp
+      - name: fumbles_not_forced
+      - name: fumbles_out_of_bounds
+      - name: fumbles_total
+      - name: fumbles_lost_total
+      - name: punt_returns
+        description: "{{ doc('nflverse__player_stats__punt_returns') }}"
+      - name: punt_return_yards
+        description: "{{ doc('nflverse__player_stats__punt_return_yards') }}"
+      - name: kickoff_returns
+        description: "{{ doc('nflverse__player_stats__kickoff_returns') }}"
+      - name: kickoff_return_yards
+        description: "{{ doc('nflverse__player_stats__kickoff_return_yards') }}"
+      - name: fg_made
+        description: "{{ doc('nflverse__player_stats__fg_made') }}"
+      - name: fg_att
+        description: "{{ doc('nflverse__player_stats__fg_att') }}"
+      - name: fg_missed
+        description: "{{ doc('nflverse__player_stats__fg_missed') }}"
+      - name: fg_blocked
+        description: "{{ doc('nflverse__player_stats__fg_blocked') }}"
+      - name: fg_long
+        description: "{{ doc('nflverse__player_stats__fg_long') }}"
+      - name: fg_pct
+        description: "{{ doc('nflverse__player_stats__fg_pct') }}"
+      - name: fg_made_0_19
+        description: "{{ doc('nflverse__player_stats__fg_made_0_19') }}"
+      - name: fg_made_20_29
+        description: "{{ doc('nflverse__player_stats__fg_made_20_29') }}"
+      - name: fg_made_30_39
+        description: "{{ doc('nflverse__player_stats__fg_made_30_39') }}"
+      - name: fg_made_40_49
+        description: "{{ doc('nflverse__player_stats__fg_made_40_49') }}"
+      - name: fg_made_50_59
+        description: "{{ doc('nflverse__player_stats__fg_made_50_59') }}"
+      - name: fg_made_60_
+        description: "{{ doc('nflverse__player_stats__fg_made_60_') }}"
+      - name: fg_missed_0_19
+        description: "{{ doc('nflverse__player_stats__fg_missed_0_19') }}"
+      - name: fg_missed_20_29
+        description: "{{ doc('nflverse__player_stats__fg_missed_20_29') }}"
+      - name: fg_missed_30_39
+        description: "{{ doc('nflverse__player_stats__fg_missed_30_39') }}"
+      - name: fg_missed_40_49
+        description: "{{ doc('nflverse__player_stats__fg_missed_40_49') }}"
+      - name: fg_missed_50_59
+        description: "{{ doc('nflverse__player_stats__fg_missed_50_59') }}"
+      - name: fg_missed_60_
+        description: "{{ doc('nflverse__player_stats__fg_missed_60_') }}"
+      - name: fg_made_list
+        description: "{{ doc('nflverse__player_stats__fg_made_list') }}"
+      - name: fg_missed_list
+        description: "{{ doc('nflverse__player_stats__fg_missed_list') }}"
+      - name: fg_blocked_list
+        description: "{{ doc('nflverse__player_stats__fg_blocked_list') }}"
+      - name: fg_made_distance
+        description: "{{ doc('nflverse__player_stats__fg_made_distance') }}"
+      - name: fg_missed_distance
+        description: "{{ doc('nflverse__player_stats__fg_missed_distance') }}"
+      - name: fg_blocked_distance
+        description: "{{ doc('nflverse__player_stats__fg_blocked_distance') }}"
+      - name: pat_made
+        description: "{{ doc('nflverse__player_stats__pat_made') }}"
+      - name: pat_att
+        description: "{{ doc('nflverse__player_stats__pat_att') }}"
+      - name: pat_missed
+        description: "{{ doc('nflverse__player_stats__pat_missed') }}"
+      - name: pat_blocked
+        description: "{{ doc('nflverse__player_stats__pat_blocked') }}"
+      - name: pat_pct
+        description: "{{ doc('nflverse__player_stats__pat_pct') }}"
+      - name: gwfg_made
+        description: "{{ doc('nflverse__player_stats__gwfg_made') }}"
+      - name: gwfg_att
+        description: "{{ doc('nflverse__player_stats__gwfg_att') }}"
+      - name: gwfg_missed
+        description: "{{ doc('nflverse__player_stats__gwfg_missed') }}"
+      - name: gwfg_blocked
+        description: "{{ doc('nflverse__player_stats__gwfg_blocked') }}"
+      - name: gwfg_distance
+        description: "{{ doc('nflverse__player_stats__gwfg_distance') }}"
+      - name: pt_att
+      - name: pt_blocked
+      - name: pt_long
+      - name: pt_yards
+      - name: pt_inside_20
+      - name: pt_out_of_bounds
+      - name: pt_downed
+      - name: pt_touchback
+      - name: pt_fair_caught
+      - name: pt_returned
+      - name: pt_return_yards
+      - name: pt_return_tds
+      - name: pt_net_yards
+      - name: fantasy_points
+        description: "{{ doc('nflverse__player_stats__fantasy_points') }}"
+      - name: fantasy_points_ppr
+        description: "{{ doc('nflverse__player_stats__fantasy_points_ppr') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__team_stats
+    description: >
+      Weekly team stats, 2012 on: one row per team, week and season type.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', season, week, season_type, team)"
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__team_stats__season') }}"
+        data_tests: [not_null]
+      - name: week
+        description: "{{ doc('nflverse__team_stats__week') }}"
+        data_tests: [not_null]
+      - name: team
+        description: "{{ doc('nflverse__team_stats__team') }}"
+        data_tests: [not_null]
+      - name: season_type
+        description: "{{ doc('nflverse__team_stats__season_type') }}"
+        data_tests: [not_null]
+      - name: game_id
+      - name: opponent_team
+        description: "{{ doc('nflverse__team_stats__opponent_team') }}"
+      - name: completions
+        description: "{{ doc('nflverse__team_stats__completions') }}"
+      - name: attempts
+        description: "{{ doc('nflverse__team_stats__attempts') }}"
+      - name: passing_yards
+        description: "{{ doc('nflverse__team_stats__passing_yards') }}"
+      - name: passing_tds
+        description: "{{ doc('nflverse__team_stats__passing_tds') }}"
+      - name: passing_interceptions
+        description: "{{ doc('nflverse__team_stats__passing_interceptions') }}"
+      - name: sacks_suffered
+        description: "{{ doc('nflverse__team_stats__sacks_suffered') }}"
+      - name: sack_yards_lost
+        description: "{{ doc('nflverse__team_stats__sack_yards_lost') }}"
+      - name: sack_fumbles
+        description: "{{ doc('nflverse__team_stats__sack_fumbles') }}"
+      - name: sack_fumbles_lost
+        description: "{{ doc('nflverse__team_stats__sack_fumbles_lost') }}"
+      - name: passing_air_yards
+        description: "{{ doc('nflverse__team_stats__passing_air_yards') }}"
+      - name: passing_yards_after_catch
+        description: "{{ doc('nflverse__team_stats__passing_yards_after_catch') }}"
+      - name: passing_first_downs
+        description: "{{ doc('nflverse__team_stats__passing_first_downs') }}"
+      - name: passing_epa
+        description: "{{ doc('nflverse__team_stats__passing_epa') }}"
+      - name: passing_cpoe
+        description: "{{ doc('nflverse__team_stats__passing_cpoe') }}"
+      - name: passing_2pt_conversions
+        description: "{{ doc('nflverse__team_stats__passing_2pt_conversions') }}"
+      - name: passing_10
+      - name: passing_16
+      - name: passing_20
+      - name: passing_40
+      - name: carries
+        description: "{{ doc('nflverse__team_stats__carries') }}"
+      - name: rushing_yards
+        description: "{{ doc('nflverse__team_stats__rushing_yards') }}"
+      - name: rushing_tds
+        description: "{{ doc('nflverse__team_stats__rushing_tds') }}"
+      - name: rushing_fumbles
+        description: "{{ doc('nflverse__team_stats__rushing_fumbles') }}"
+      - name: rushing_fumbles_lost
+        description: "{{ doc('nflverse__team_stats__rushing_fumbles_lost') }}"
+      - name: rushing_first_downs
+        description: "{{ doc('nflverse__team_stats__rushing_first_downs') }}"
+      - name: rushing_epa
+        description: "{{ doc('nflverse__team_stats__rushing_epa') }}"
+      - name: rushing_2pt_conversions
+        description: "{{ doc('nflverse__team_stats__rushing_2pt_conversions') }}"
+      - name: rushing_10
+      - name: rushing_12
+      - name: rushing_20
+      - name: rushing_40
+      - name: receptions
+        description: "{{ doc('nflverse__team_stats__receptions') }}"
+      - name: targets
+        description: "{{ doc('nflverse__team_stats__targets') }}"
+      - name: receiving_yards
+        description: "{{ doc('nflverse__team_stats__receiving_yards') }}"
+      - name: receiving_tds
+        description: "{{ doc('nflverse__team_stats__receiving_tds') }}"
+      - name: receiving_fumbles
+        description: "{{ doc('nflverse__team_stats__receiving_fumbles') }}"
+      - name: receiving_fumbles_lost
+        description: "{{ doc('nflverse__team_stats__receiving_fumbles_lost') }}"
+      - name: receiving_air_yards
+        description: "{{ doc('nflverse__team_stats__receiving_air_yards') }}"
+      - name: receiving_yards_after_catch
+        description: "{{ doc('nflverse__team_stats__receiving_yards_after_catch') }}"
+      - name: receiving_first_downs
+        description: "{{ doc('nflverse__team_stats__receiving_first_downs') }}"
+      - name: receiving_epa
+        description: "{{ doc('nflverse__team_stats__receiving_epa') }}"
+      - name: receiving_2pt_conversions
+        description: "{{ doc('nflverse__team_stats__receiving_2pt_conversions') }}"
+      - name: receiving_10
+      - name: receiving_16
+      - name: receiving_20
+      - name: receiving_40
+      - name: special_teams_tds
+        description: "{{ doc('nflverse__team_stats__special_teams_tds') }}"
+      - name: def_tackles_solo
+        description: "{{ doc('nflverse__team_stats__def_tackles_solo') }}"
+      - name: def_tackles_with_assist
+        description: "{{ doc('nflverse__team_stats__def_tackles_with_assist') }}"
+      - name: def_tackle_assists
+        description: "{{ doc('nflverse__team_stats__def_tackle_assists') }}"
+      - name: def_tackles_for_loss
+        description: "{{ doc('nflverse__team_stats__def_tackles_for_loss') }}"
+      - name: def_tackles_for_loss_yards
+        description: "{{ doc('nflverse__team_stats__def_tackles_for_loss_yards') }}"
+      - name: def_fumbles_forced
+        description: "{{ doc('nflverse__team_stats__def_fumbles_forced') }}"
+      - name: def_sacks
+        description: "{{ doc('nflverse__team_stats__def_sacks') }}"
+      - name: def_sack_yards
+        description: "{{ doc('nflverse__team_stats__def_sack_yards') }}"
+      - name: def_qb_hits
+        description: "{{ doc('nflverse__team_stats__def_qb_hits') }}"
+      - name: def_interceptions
+        description: "{{ doc('nflverse__team_stats__def_interceptions') }}"
+      - name: def_interception_yards
+        description: "{{ doc('nflverse__team_stats__def_interception_yards') }}"
+      - name: def_pass_defended
+        description: "{{ doc('nflverse__team_stats__def_pass_defended') }}"
+      - name: def_tds
+        description: "{{ doc('nflverse__team_stats__def_tds') }}"
+      - name: def_fumbles
+        description: "{{ doc('nflverse__team_stats__def_fumbles') }}"
+      - name: def_safeties
+        description: "{{ doc('nflverse__team_stats__def_safeties') }}"
+      - name: def_punt_blocks
+      - name: def_pat_blocks
+      - name: def_fg_blocks
+      - name: def_2pt_atts
+      - name: def_2pt_made
+      - name: misc_yards
+        description: "{{ doc('nflverse__team_stats__misc_yards') }}"
+      - name: fumble_recovery_own
+        description: "{{ doc('nflverse__team_stats__fumble_recovery_own') }}"
+      - name: fumble_recovery_yards_own
+        description: "{{ doc('nflverse__team_stats__fumble_recovery_yards_own') }}"
+      - name: fumble_recovery_opp
+        description: "{{ doc('nflverse__team_stats__fumble_recovery_opp') }}"
+      - name: fumble_recovery_yards_opp
+        description: "{{ doc('nflverse__team_stats__fumble_recovery_yards_opp') }}"
+      - name: fumble_recovery_tds
+        description: "{{ doc('nflverse__team_stats__fumble_recovery_tds') }}"
+      - name: penalties
+        description: "{{ doc('nflverse__team_stats__penalties') }}"
+      - name: penalty_yards
+        description: "{{ doc('nflverse__team_stats__penalty_yards') }}"
+      - name: timeouts
+        description: "{{ doc('nflverse__team_stats__timeouts') }}"
+      - name: fumbles_forced_by_opp
+      - name: fumbles_not_forced
+      - name: fumbles_out_of_bounds
+      - name: fumbles_total
+      - name: fumbles_lost_total
+      - name: punt_returns
+        description: "{{ doc('nflverse__team_stats__punt_returns') }}"
+      - name: punt_return_yards
+        description: "{{ doc('nflverse__team_stats__punt_return_yards') }}"
+      - name: kickoff_returns
+        description: "{{ doc('nflverse__team_stats__kickoff_returns') }}"
+      - name: kickoff_return_yards
+        description: "{{ doc('nflverse__team_stats__kickoff_return_yards') }}"
+      - name: fg_made
+        description: "{{ doc('nflverse__team_stats__fg_made') }}"
+      - name: fg_att
+        description: "{{ doc('nflverse__team_stats__fg_att') }}"
+      - name: fg_missed
+        description: "{{ doc('nflverse__team_stats__fg_missed') }}"
+      - name: fg_blocked
+        description: "{{ doc('nflverse__team_stats__fg_blocked') }}"
+      - name: fg_long
+        description: "{{ doc('nflverse__team_stats__fg_long') }}"
+      - name: fg_pct
+        description: "{{ doc('nflverse__team_stats__fg_pct') }}"
+      - name: fg_made_0_19
+        description: "{{ doc('nflverse__team_stats__fg_made_0_19') }}"
+      - name: fg_made_20_29
+        description: "{{ doc('nflverse__team_stats__fg_made_20_29') }}"
+      - name: fg_made_30_39
+        description: "{{ doc('nflverse__team_stats__fg_made_30_39') }}"
+      - name: fg_made_40_49
+        description: "{{ doc('nflverse__team_stats__fg_made_40_49') }}"
+      - name: fg_made_50_59
+        description: "{{ doc('nflverse__team_stats__fg_made_50_59') }}"
+      - name: fg_made_60_
+        description: "{{ doc('nflverse__team_stats__fg_made_60_') }}"
+      - name: fg_missed_0_19
+        description: "{{ doc('nflverse__team_stats__fg_missed_0_19') }}"
+      - name: fg_missed_20_29
+        description: "{{ doc('nflverse__team_stats__fg_missed_20_29') }}"
+      - name: fg_missed_30_39
+        description: "{{ doc('nflverse__team_stats__fg_missed_30_39') }}"
+      - name: fg_missed_40_49
+        description: "{{ doc('nflverse__team_stats__fg_missed_40_49') }}"
+      - name: fg_missed_50_59
+        description: "{{ doc('nflverse__team_stats__fg_missed_50_59') }}"
+      - name: fg_missed_60_
+        description: "{{ doc('nflverse__team_stats__fg_missed_60_') }}"
+      - name: fg_made_list
+        description: "{{ doc('nflverse__team_stats__fg_made_list') }}"
+      - name: fg_missed_list
+        description: "{{ doc('nflverse__team_stats__fg_missed_list') }}"
+      - name: fg_blocked_list
+        description: "{{ doc('nflverse__team_stats__fg_blocked_list') }}"
+      - name: fg_made_distance
+        description: "{{ doc('nflverse__team_stats__fg_made_distance') }}"
+      - name: fg_missed_distance
+        description: "{{ doc('nflverse__team_stats__fg_missed_distance') }}"
+      - name: fg_blocked_distance
+        description: "{{ doc('nflverse__team_stats__fg_blocked_distance') }}"
+      - name: pat_made
+        description: "{{ doc('nflverse__team_stats__pat_made') }}"
+      - name: pat_att
+        description: "{{ doc('nflverse__team_stats__pat_att') }}"
+      - name: pat_missed
+        description: "{{ doc('nflverse__team_stats__pat_missed') }}"
+      - name: pat_blocked
+        description: "{{ doc('nflverse__team_stats__pat_blocked') }}"
+      - name: pat_pct
+        description: "{{ doc('nflverse__team_stats__pat_pct') }}"
+      - name: gwfg_made
+        description: "{{ doc('nflverse__team_stats__gwfg_made') }}"
+      - name: gwfg_att
+        description: "{{ doc('nflverse__team_stats__gwfg_att') }}"
+      - name: gwfg_missed
+        description: "{{ doc('nflverse__team_stats__gwfg_missed') }}"
+      - name: gwfg_blocked
+        description: "{{ doc('nflverse__team_stats__gwfg_blocked') }}"
+      - name: gwfg_distance
+        description: "{{ doc('nflverse__team_stats__gwfg_distance') }}"
+      - name: pt_att
+      - name: pt_blocked
+      - name: pt_long
+      - name: pt_yards
+      - name: pt_inside_20
+      - name: pt_out_of_bounds
+      - name: pt_downed
+      - name: pt_touchback
+      - name: pt_fair_caught
+      - name: pt_returned
+      - name: pt_return_yards
+      - name: pt_return_tds
+      - name: pt_net_yards
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__snap_counts
+    description: >
+      Snap counts per player and game, 2012 on (the _new files, with gsis_id). snap_id is not unique in nflverse's files, so there is no unique test.
+    columns:
+      - name: game_id
+        description: "{{ doc('nflverse__snap_counts__game_id') }}"
+      - name: snap_id
+      - name: pfr_game_id
+        description: "{{ doc('nflverse__snap_counts__pfr_game_id') }}"
+      - name: season
+        description: "{{ doc('nflverse__snap_counts__season') }}"
+      - name: game_type
+        description: "{{ doc('nflverse__snap_counts__game_type') }}"
+      - name: week
+        description: "{{ doc('nflverse__snap_counts__week') }}"
+      - name: player
+        description: "{{ doc('nflverse__snap_counts__player') }}"
+      - name: pfr_player_id
+        description: "{{ doc('nflverse__snap_counts__pfr_player_id') }}"
+      - name: gsis_id
+      - name: position
+        description: "{{ doc('nflverse__snap_counts__position') }}"
+      - name: team
+        description: "{{ doc('nflverse__snap_counts__team') }}"
+      - name: opponent
+        description: "{{ doc('nflverse__snap_counts__opponent') }}"
+      - name: offense_snaps
+        description: "{{ doc('nflverse__snap_counts__offense_snaps') }}"
+      - name: offense_pct
+        description: "{{ doc('nflverse__snap_counts__offense_pct') }}"
+      - name: defense_snaps
+        description: "{{ doc('nflverse__snap_counts__defense_snaps') }}"
+      - name: defense_pct
+        description: "{{ doc('nflverse__snap_counts__defense_pct') }}"
+      - name: st_snaps
+        description: "{{ doc('nflverse__snap_counts__st_snaps') }}"
+      - name: st_pct
+        description: "{{ doc('nflverse__snap_counts__st_pct') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__rosters_weekly
+    description: >
+      Weekly rosters, 2012 on: one row per player, team and week. A few players appear twice in one team-week (and some have no gsis_id), so there is no unique test. jersey_number stays text: a few values are like '36D'.
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__rosters_weekly__season') }}"
+      - name: team
+        description: "{{ doc('nflverse__rosters_weekly__team') }}"
+      - name: position
+        description: "{{ doc('nflverse__rosters_weekly__position') }}"
+      - name: depth_chart_position
+        description: "{{ doc('nflverse__rosters_weekly__depth_chart_position') }}"
+      - name: jersey_number
+        description: "{{ doc('nflverse__rosters_weekly__jersey_number') }}"
+      - name: status
+        description: "{{ doc('nflverse__rosters_weekly__status') }}"
+      - name: full_name
+        description: "{{ doc('nflverse__rosters_weekly__full_name') }}"
+      - name: first_name
+        description: "{{ doc('nflverse__rosters_weekly__first_name') }}"
+      - name: last_name
+        description: "{{ doc('nflverse__rosters_weekly__last_name') }}"
+      - name: birth_date
+        description: "{{ doc('nflverse__rosters_weekly__birth_date') }}"
+      - name: height
+        description: "{{ doc('nflverse__rosters_weekly__height') }}"
+      - name: weight
+        description: "{{ doc('nflverse__rosters_weekly__weight') }}"
+      - name: college
+        description: "{{ doc('nflverse__rosters_weekly__college') }}"
+      - name: gsis_id
+        description: "{{ doc('nflverse__rosters_weekly__gsis_id') }}"
+      - name: espn_id
+        description: "{{ doc('nflverse__rosters_weekly__espn_id') }}"
+      - name: sportradar_id
+        description: "{{ doc('nflverse__rosters_weekly__sportradar_id') }}"
+      - name: yahoo_id
+        description: "{{ doc('nflverse__rosters_weekly__yahoo_id') }}"
+      - name: rotowire_id
+        description: "{{ doc('nflverse__rosters_weekly__rotowire_id') }}"
+      - name: pff_id
+        description: "{{ doc('nflverse__rosters_weekly__pff_id') }}"
+      - name: pfr_id
+        description: "{{ doc('nflverse__rosters_weekly__pfr_id') }}"
+      - name: fantasy_data_id
+        description: "{{ doc('nflverse__rosters_weekly__fantasy_data_id') }}"
+      - name: sleeper_id
+        description: "{{ doc('nflverse__rosters_weekly__sleeper_id') }}"
+      - name: years_exp
+        description: "{{ doc('nflverse__rosters_weekly__years_exp') }}"
+      - name: headshot_url
+        description: "{{ doc('nflverse__rosters_weekly__headshot_url') }}"
+      - name: ngs_position
+        description: "{{ doc('nflverse__rosters_weekly__ngs_position') }}"
+      - name: week
+        description: "{{ doc('nflverse__rosters_weekly__week') }}"
+      - name: game_type
+        description: "{{ doc('nflverse__rosters_weekly__game_type') }}"
+      - name: status_description_abbr
+        description: "{{ doc('nflverse__rosters_weekly__status_description_abbr') }}"
+      - name: football_name
+        description: "{{ doc('nflverse__rosters_weekly__football_name') }}"
+      - name: esb_id
+        description: "{{ doc('nflverse__rosters_weekly__esb_id') }}"
+      - name: gsis_it_id
+        description: "{{ doc('nflverse__rosters_weekly__gsis_it_id') }}"
+      - name: smart_id
+        description: "{{ doc('nflverse__rosters_weekly__smart_id') }}"
+      - name: entry_year
+        description: "{{ doc('nflverse__rosters_weekly__entry_year') }}"
+      - name: rookie_year
+        description: "{{ doc('nflverse__rosters_weekly__rookie_year') }}"
+      - name: draft_club
+        description: "{{ doc('nflverse__rosters_weekly__draft_club') }}"
+      - name: draft_number
+        description: "{{ doc('nflverse__rosters_weekly__draft_number') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__participation
+    description: >
+      Who was on the field and pre-snap details per play, 2016 to last season (published after the season ends). offense_names/positions/numbers and defense_* exist from 2023.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', nflverse_game_id, play_id)"
+    columns:
+      - name: nflverse_game_id
+        description: "{{ doc('nflverse__participation__nflverse_game_id') }}"
+        data_tests: [not_null]
+      - name: old_game_id
+        description: "{{ doc('nflverse__participation__old_game_id') }}"
+      - name: play_id
+        description: "{{ doc('nflverse__participation__play_id') }}"
+        data_tests: [not_null]
+      - name: possession_team
+        description: "{{ doc('nflverse__participation__possession_team') }}"
+      - name: offense_formation
+        description: "{{ doc('nflverse__participation__offense_formation') }}"
+      - name: offense_personnel
+        description: "{{ doc('nflverse__participation__offense_personnel') }}"
+      - name: defenders_in_box
+        description: "{{ doc('nflverse__participation__defenders_in_box') }}"
+      - name: defense_personnel
+        description: "{{ doc('nflverse__participation__defense_personnel') }}"
+      - name: number_of_pass_rushers
+        description: "{{ doc('nflverse__participation__number_of_pass_rushers') }}"
+      - name: players_on_play
+        description: "{{ doc('nflverse__participation__players_on_play') }}"
+      - name: offense_players
+        description: "{{ doc('nflverse__participation__offense_players') }}"
+      - name: defense_players
+        description: "{{ doc('nflverse__participation__defense_players') }}"
+      - name: n_offense
+        description: "{{ doc('nflverse__participation__n_offense') }}"
+      - name: n_defense
+        description: "{{ doc('nflverse__participation__n_defense') }}"
+      - name: ngs_air_yards
+        description: "{{ doc('nflverse__participation__ngs_air_yards') }}"
+      - name: time_to_throw
+        description: "{{ doc('nflverse__participation__time_to_throw') }}"
+      - name: was_pressure
+        description: "{{ doc('nflverse__participation__was_pressure') }}"
+      - name: route
+        description: "{{ doc('nflverse__participation__route') }}"
+      - name: defense_man_zone_type
+        description: "{{ doc('nflverse__participation__defense_man_zone_type') }}"
+      - name: defense_coverage_type
+        description: "{{ doc('nflverse__participation__defense_coverage_type') }}"
+      - name: offense_names
+        description: "{{ doc('nflverse__participation__offense_names') }}"
+      - name: defense_names
+        description: "{{ doc('nflverse__participation__defense_names') }}"
+      - name: offense_positions
+        description: "{{ doc('nflverse__participation__offense_positions') }}"
+      - name: defense_positions
+        description: "{{ doc('nflverse__participation__defense_positions') }}"
+      - name: offense_numbers
+        description: "{{ doc('nflverse__participation__offense_numbers') }}"
+      - name: defense_numbers
+        description: "{{ doc('nflverse__participation__defense_numbers') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__ftn_charting
+    description: >
+      FTN hand-charted play details (play action, RPO, drops...), 2022 on: one row per play.
+    columns:
+      - name: ftn_game_id
+        description: "{{ doc('nflverse__ftn_charting__ftn_game_id') }}"
+      - name: nflverse_game_id
+        description: "{{ doc('nflverse__ftn_charting__nflverse_game_id') }}"
+      - name: season
+        description: "{{ doc('nflverse__ftn_charting__season') }}"
+      - name: week
+        description: "{{ doc('nflverse__ftn_charting__week') }}"
+      - name: ftn_play_id
+        description: "{{ doc('nflverse__ftn_charting__ftn_play_id') }}"
+        data_tests: [not_null, unique]
+      - name: nflverse_play_id
+        description: "{{ doc('nflverse__ftn_charting__nflverse_play_id') }}"
+      - name: starting_hash
+        description: "{{ doc('nflverse__ftn_charting__starting_hash') }}"
+      - name: qb_location
+        description: "{{ doc('nflverse__ftn_charting__qb_location') }}"
+      - name: n_offense_backfield
+        description: "{{ doc('nflverse__ftn_charting__n_offense_backfield') }}"
+      - name: n_defense_box
+        description: "{{ doc('nflverse__ftn_charting__n_defense_box') }}"
+      - name: is_no_huddle
+        description: "{{ doc('nflverse__ftn_charting__is_no_huddle') }}"
+      - name: is_motion
+        description: "{{ doc('nflverse__ftn_charting__is_motion') }}"
+      - name: is_play_action
+        description: "{{ doc('nflverse__ftn_charting__is_play_action') }}"
+      - name: is_screen_pass
+        description: "{{ doc('nflverse__ftn_charting__is_screen_pass') }}"
+      - name: is_rpo
+        description: "{{ doc('nflverse__ftn_charting__is_rpo') }}"
+      - name: is_trick_play
+        description: "{{ doc('nflverse__ftn_charting__is_trick_play') }}"
+      - name: is_qb_out_of_pocket
+        description: "{{ doc('nflverse__ftn_charting__is_qb_out_of_pocket') }}"
+      - name: is_interception_worthy
+        description: "{{ doc('nflverse__ftn_charting__is_interception_worthy') }}"
+      - name: is_throw_away
+        description: "{{ doc('nflverse__ftn_charting__is_throw_away') }}"
+      - name: read_thrown
+        description: "{{ doc('nflverse__ftn_charting__read_thrown') }}"
+      - name: is_catchable_ball
+        description: "{{ doc('nflverse__ftn_charting__is_catchable_ball') }}"
+      - name: is_contested_ball
+        description: "{{ doc('nflverse__ftn_charting__is_contested_ball') }}"
+      - name: is_created_reception
+        description: "{{ doc('nflverse__ftn_charting__is_created_reception') }}"
+      - name: is_drop
+        description: "{{ doc('nflverse__ftn_charting__is_drop') }}"
+      - name: is_qb_sneak
+        description: "{{ doc('nflverse__ftn_charting__is_qb_sneak') }}"
+      - name: n_blitzers
+        description: "{{ doc('nflverse__ftn_charting__n_blitzers') }}"
+      - name: n_pass_rushers
+        description: "{{ doc('nflverse__ftn_charting__n_pass_rushers') }}"
+      - name: is_qb_fault_sack
+        description: "{{ doc('nflverse__ftn_charting__is_qb_fault_sack') }}"
+      - name: date_pulled
+        description: "{{ doc('nflverse__ftn_charting__date_pulled') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__pfr_advstats_pass
+    description: >
+      Pro-Football-Reference advanced passing per player and game, 2018 on. nflverse's pfr_passing dictionary describes the season file, so most columns here have no description.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', game_id, pfr_player_id)"
+    columns:
+      - name: game_id
+        data_tests: [not_null]
+      - name: pfr_game_id
+      - name: season
+        description: "{{ doc('nflverse__pfr_advstats_pass__season') }}"
+      - name: week
+      - name: game_type
+      - name: team
+        description: "{{ doc('nflverse__pfr_advstats_pass__team') }}"
+      - name: opponent
+      - name: pfr_player_name
+      - name: pfr_player_id
+        data_tests: [not_null]
+      - name: passing_drops
+      - name: passing_drop_pct
+      - name: receiving_drop
+      - name: receiving_drop_pct
+      - name: passing_bad_throws
+      - name: passing_bad_throw_pct
+      - name: times_sacked
+      - name: times_blitzed
+        description: "{{ doc('nflverse__pfr_advstats_pass__times_blitzed') }}"
+      - name: times_hurried
+        description: "{{ doc('nflverse__pfr_advstats_pass__times_hurried') }}"
+      - name: times_hit
+        description: "{{ doc('nflverse__pfr_advstats_pass__times_hit') }}"
+      - name: times_pressured
+        description: "{{ doc('nflverse__pfr_advstats_pass__times_pressured') }}"
+      - name: times_pressured_pct
+      - name: def_times_blitzed
+      - name: def_times_hurried
+      - name: def_times_hitqb
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__pfr_advstats_rush
+    description: >
+      Pro-Football-Reference advanced rushing per player and game, 2018 on. No nflverse dictionary.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', game_id, pfr_player_id)"
+    columns:
+      - name: game_id
+        data_tests: [not_null]
+      - name: pfr_game_id
+      - name: season
+      - name: week
+      - name: game_type
+      - name: team
+      - name: opponent
+      - name: pfr_player_name
+      - name: pfr_player_id
+        data_tests: [not_null]
+      - name: carries
+      - name: rushing_yards_before_contact
+      - name: rushing_yards_before_contact_avg
+      - name: rushing_yards_after_contact
+      - name: rushing_yards_after_contact_avg
+      - name: rushing_broken_tackles
+      - name: receiving_broken_tackles
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__pfr_advstats_rec
+    description: >
+      Pro-Football-Reference advanced receiving per player and game, 2018 on. No nflverse dictionary.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', game_id, pfr_player_id)"
+    columns:
+      - name: game_id
+        data_tests: [not_null]
+      - name: pfr_game_id
+      - name: season
+      - name: week
+      - name: game_type
+      - name: team
+      - name: opponent
+      - name: pfr_player_name
+      - name: pfr_player_id
+        data_tests: [not_null]
+      - name: rushing_broken_tackles
+      - name: receiving_broken_tackles
+      - name: passing_drops
+      - name: passing_drop_pct
+      - name: receiving_drop
+      - name: receiving_drop_pct
+      - name: receiving_int
+      - name: receiving_rat
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__pfr_advstats_def
+    description: >
+      Pro-Football-Reference advanced defense per player and game, 2018 on. No nflverse dictionary.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', game_id, pfr_player_id)"
+    columns:
+      - name: game_id
+        data_tests: [not_null]
+      - name: pfr_game_id
+      - name: season
+      - name: week
+      - name: game_type
+      - name: team
+      - name: opponent
+      - name: pfr_player_name
+      - name: pfr_player_id
+        data_tests: [not_null]
+      - name: def_ints
+      - name: def_targets
+      - name: def_completions_allowed
+      - name: def_completion_pct
+      - name: def_yards_allowed
+      - name: def_yards_allowed_per_cmp
+      - name: def_yards_allowed_per_tgt
+      - name: def_receiving_td_allowed
+      - name: def_passer_rating_allowed
+      - name: def_adot
+      - name: def_air_yards_completed
+      - name: def_yards_after_catch
+      - name: def_times_blitzed
+      - name: def_times_hurried
+      - name: def_times_hitqb
+      - name: def_sacks
+      - name: def_pressures
+      - name: def_tackles_combined
+      - name: def_missed_tackles
+      - name: def_missed_tackle_pct
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__ff_opportunity
+    description: >
+      ffopportunity expected fantasy points per player and game, 2012 on. Some rows have no player_id (team-level plays), so there is no unique test.
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__ff_opportunity__season') }}"
+      - name: posteam
+        description: "{{ doc('nflverse__ff_opportunity__posteam') }}"
+      - name: week
+        description: "{{ doc('nflverse__ff_opportunity__week') }}"
+      - name: game_id
+        description: "{{ doc('nflverse__ff_opportunity__game_id') }}"
+      - name: player_id
+        description: "{{ doc('nflverse__ff_opportunity__player_id') }}"
+      - name: full_name
+        description: "{{ doc('nflverse__ff_opportunity__full_name') }}"
+      - name: position
+        description: "{{ doc('nflverse__ff_opportunity__position') }}"
+      - name: pass_attempt
+        description: "{{ doc('nflverse__ff_opportunity__pass_attempt') }}"
+      - name: rec_attempt
+        description: "{{ doc('nflverse__ff_opportunity__rec_attempt') }}"
+      - name: rush_attempt
+        description: "{{ doc('nflverse__ff_opportunity__rush_attempt') }}"
+      - name: pass_air_yards
+        description: "{{ doc('nflverse__ff_opportunity__pass_air_yards') }}"
+      - name: rec_air_yards
+        description: "{{ doc('nflverse__ff_opportunity__rec_air_yards') }}"
+      - name: pass_completions
+        description: "{{ doc('nflverse__ff_opportunity__pass_completions') }}"
+      - name: receptions
+        description: "{{ doc('nflverse__ff_opportunity__receptions') }}"
+      - name: pass_completions_exp
+        description: "{{ doc('nflverse__ff_opportunity__pass_completions_exp') }}"
+      - name: receptions_exp
+        description: "{{ doc('nflverse__ff_opportunity__receptions_exp') }}"
+      - name: pass_yards_gained
+        description: "{{ doc('nflverse__ff_opportunity__pass_yards_gained') }}"
+      - name: rec_yards_gained
+        description: "{{ doc('nflverse__ff_opportunity__rec_yards_gained') }}"
+      - name: rush_yards_gained
+        description: "{{ doc('nflverse__ff_opportunity__rush_yards_gained') }}"
+      - name: pass_yards_gained_exp
+        description: "{{ doc('nflverse__ff_opportunity__pass_yards_gained_exp') }}"
+      - name: rec_yards_gained_exp
+        description: "{{ doc('nflverse__ff_opportunity__rec_yards_gained_exp') }}"
+      - name: rush_yards_gained_exp
+        description: "{{ doc('nflverse__ff_opportunity__rush_yards_gained_exp') }}"
+      - name: pass_touchdown
+        description: "{{ doc('nflverse__ff_opportunity__pass_touchdown') }}"
+      - name: rec_touchdown
+        description: "{{ doc('nflverse__ff_opportunity__rec_touchdown') }}"
+      - name: rush_touchdown
+        description: "{{ doc('nflverse__ff_opportunity__rush_touchdown') }}"
+      - name: pass_touchdown_exp
+        description: "{{ doc('nflverse__ff_opportunity__pass_touchdown_exp') }}"
+      - name: rec_touchdown_exp
+        description: "{{ doc('nflverse__ff_opportunity__rec_touchdown_exp') }}"
+      - name: rush_touchdown_exp
+        description: "{{ doc('nflverse__ff_opportunity__rush_touchdown_exp') }}"
+      - name: pass_two_point_conv
+        description: "{{ doc('nflverse__ff_opportunity__pass_two_point_conv') }}"
+      - name: rec_two_point_conv
+        description: "{{ doc('nflverse__ff_opportunity__rec_two_point_conv') }}"
+      - name: rush_two_point_conv
+        description: "{{ doc('nflverse__ff_opportunity__rush_two_point_conv') }}"
+      - name: pass_two_point_conv_exp
+        description: "{{ doc('nflverse__ff_opportunity__pass_two_point_conv_exp') }}"
+      - name: rec_two_point_conv_exp
+        description: "{{ doc('nflverse__ff_opportunity__rec_two_point_conv_exp') }}"
+      - name: rush_two_point_conv_exp
+        description: "{{ doc('nflverse__ff_opportunity__rush_two_point_conv_exp') }}"
+      - name: pass_first_down
+        description: "{{ doc('nflverse__ff_opportunity__pass_first_down') }}"
+      - name: rec_first_down
+        description: "{{ doc('nflverse__ff_opportunity__rec_first_down') }}"
+      - name: rush_first_down
+        description: "{{ doc('nflverse__ff_opportunity__rush_first_down') }}"
+      - name: pass_first_down_exp
+        description: "{{ doc('nflverse__ff_opportunity__pass_first_down_exp') }}"
+      - name: rec_first_down_exp
+        description: "{{ doc('nflverse__ff_opportunity__rec_first_down_exp') }}"
+      - name: rush_first_down_exp
+        description: "{{ doc('nflverse__ff_opportunity__rush_first_down_exp') }}"
+      - name: pass_interception
+        description: "{{ doc('nflverse__ff_opportunity__pass_interception') }}"
+      - name: rec_interception
+        description: "{{ doc('nflverse__ff_opportunity__rec_interception') }}"
+      - name: pass_interception_exp
+        description: "{{ doc('nflverse__ff_opportunity__pass_interception_exp') }}"
+      - name: rec_interception_exp
+        description: "{{ doc('nflverse__ff_opportunity__rec_interception_exp') }}"
+      - name: rec_fumble_lost
+        description: "{{ doc('nflverse__ff_opportunity__rec_fumble_lost') }}"
+      - name: rush_fumble_lost
+        description: "{{ doc('nflverse__ff_opportunity__rush_fumble_lost') }}"
+      - name: pass_fantasy_points_exp
+        description: "{{ doc('nflverse__ff_opportunity__pass_fantasy_points_exp') }}"
+      - name: rec_fantasy_points_exp
+        description: "{{ doc('nflverse__ff_opportunity__rec_fantasy_points_exp') }}"
+      - name: rush_fantasy_points_exp
+        description: "{{ doc('nflverse__ff_opportunity__rush_fantasy_points_exp') }}"
+      - name: pass_fantasy_points
+        description: "{{ doc('nflverse__ff_opportunity__pass_fantasy_points') }}"
+      - name: rec_fantasy_points
+        description: "{{ doc('nflverse__ff_opportunity__rec_fantasy_points') }}"
+      - name: rush_fantasy_points
+        description: "{{ doc('nflverse__ff_opportunity__rush_fantasy_points') }}"
+      - name: total_yards_gained
+        description: "{{ doc('nflverse__ff_opportunity__total_yards_gained') }}"
+      - name: total_yards_gained_exp
+        description: "{{ doc('nflverse__ff_opportunity__total_yards_gained_exp') }}"
+      - name: total_touchdown
+        description: "{{ doc('nflverse__ff_opportunity__total_touchdown') }}"
+      - name: total_touchdown_exp
+        description: "{{ doc('nflverse__ff_opportunity__total_touchdown_exp') }}"
+      - name: total_first_down
+        description: "{{ doc('nflverse__ff_opportunity__total_first_down') }}"
+      - name: total_first_down_exp
+        description: "{{ doc('nflverse__ff_opportunity__total_first_down_exp') }}"
+      - name: total_fantasy_points
+        description: "{{ doc('nflverse__ff_opportunity__total_fantasy_points') }}"
+      - name: total_fantasy_points_exp
+        description: "{{ doc('nflverse__ff_opportunity__total_fantasy_points_exp') }}"
+      - name: pass_completions_diff
+        description: "{{ doc('nflverse__ff_opportunity__pass_completions_diff') }}"
+      - name: receptions_diff
+        description: "{{ doc('nflverse__ff_opportunity__receptions_diff') }}"
+      - name: pass_yards_gained_diff
+        description: "{{ doc('nflverse__ff_opportunity__pass_yards_gained_diff') }}"
+      - name: rec_yards_gained_diff
+        description: "{{ doc('nflverse__ff_opportunity__rec_yards_gained_diff') }}"
+      - name: rush_yards_gained_diff
+        description: "{{ doc('nflverse__ff_opportunity__rush_yards_gained_diff') }}"
+      - name: pass_touchdown_diff
+        description: "{{ doc('nflverse__ff_opportunity__pass_touchdown_diff') }}"
+      - name: rec_touchdown_diff
+        description: "{{ doc('nflverse__ff_opportunity__rec_touchdown_diff') }}"
+      - name: rush_touchdown_diff
+        description: "{{ doc('nflverse__ff_opportunity__rush_touchdown_diff') }}"
+      - name: pass_two_point_conv_diff
+        description: "{{ doc('nflverse__ff_opportunity__pass_two_point_conv_diff') }}"
+      - name: rec_two_point_conv_diff
+        description: "{{ doc('nflverse__ff_opportunity__rec_two_point_conv_diff') }}"
+      - name: rush_two_point_conv_diff
+        description: "{{ doc('nflverse__ff_opportunity__rush_two_point_conv_diff') }}"
+      - name: pass_first_down_diff
+        description: "{{ doc('nflverse__ff_opportunity__pass_first_down_diff') }}"
+      - name: rec_first_down_diff
+        description: "{{ doc('nflverse__ff_opportunity__rec_first_down_diff') }}"
+      - name: rush_first_down_diff
+        description: "{{ doc('nflverse__ff_opportunity__rush_first_down_diff') }}"
+      - name: pass_interception_diff
+        description: "{{ doc('nflverse__ff_opportunity__pass_interception_diff') }}"
+      - name: rec_interception_diff
+        description: "{{ doc('nflverse__ff_opportunity__rec_interception_diff') }}"
+      - name: pass_fantasy_points_diff
+        description: "{{ doc('nflverse__ff_opportunity__pass_fantasy_points_diff') }}"
+      - name: rec_fantasy_points_diff
+        description: "{{ doc('nflverse__ff_opportunity__rec_fantasy_points_diff') }}"
+      - name: rush_fantasy_points_diff
+        description: "{{ doc('nflverse__ff_opportunity__rush_fantasy_points_diff') }}"
+      - name: total_yards_gained_diff
+        description: "{{ doc('nflverse__ff_opportunity__total_yards_gained_diff') }}"
+      - name: total_touchdown_diff
+        description: "{{ doc('nflverse__ff_opportunity__total_touchdown_diff') }}"
+      - name: total_first_down_diff
+        description: "{{ doc('nflverse__ff_opportunity__total_first_down_diff') }}"
+      - name: total_fantasy_points_diff
+        description: "{{ doc('nflverse__ff_opportunity__total_fantasy_points_diff') }}"
+      - name: pass_attempt_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_attempt_team') }}"
+      - name: rec_attempt_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_attempt_team') }}"
+      - name: rush_attempt_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_attempt_team') }}"
+      - name: pass_air_yards_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_air_yards_team') }}"
+      - name: rec_air_yards_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_air_yards_team') }}"
+      - name: pass_completions_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_completions_team') }}"
+      - name: receptions_team
+        description: "{{ doc('nflverse__ff_opportunity__receptions_team') }}"
+      - name: pass_completions_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_completions_exp_team') }}"
+      - name: receptions_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__receptions_exp_team') }}"
+      - name: pass_yards_gained_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_yards_gained_team') }}"
+      - name: rec_yards_gained_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_yards_gained_team') }}"
+      - name: rush_yards_gained_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_yards_gained_team') }}"
+      - name: pass_yards_gained_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_yards_gained_exp_team') }}"
+      - name: rec_yards_gained_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_yards_gained_exp_team') }}"
+      - name: rush_yards_gained_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_yards_gained_exp_team') }}"
+      - name: pass_touchdown_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_touchdown_team') }}"
+      - name: rec_touchdown_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_touchdown_team') }}"
+      - name: rush_touchdown_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_touchdown_team') }}"
+      - name: pass_touchdown_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_touchdown_exp_team') }}"
+      - name: rec_touchdown_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_touchdown_exp_team') }}"
+      - name: rush_touchdown_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_touchdown_exp_team') }}"
+      - name: pass_two_point_conv_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_two_point_conv_team') }}"
+      - name: rec_two_point_conv_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_two_point_conv_team') }}"
+      - name: rush_two_point_conv_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_two_point_conv_team') }}"
+      - name: pass_two_point_conv_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_two_point_conv_exp_team') }}"
+      - name: rec_two_point_conv_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_two_point_conv_exp_team') }}"
+      - name: rush_two_point_conv_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_two_point_conv_exp_team') }}"
+      - name: pass_first_down_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_first_down_team') }}"
+      - name: rec_first_down_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_first_down_team') }}"
+      - name: rush_first_down_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_first_down_team') }}"
+      - name: pass_first_down_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_first_down_exp_team') }}"
+      - name: rec_first_down_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_first_down_exp_team') }}"
+      - name: rush_first_down_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_first_down_exp_team') }}"
+      - name: pass_interception_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_interception_team') }}"
+      - name: rec_interception_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_interception_team') }}"
+      - name: pass_interception_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_interception_exp_team') }}"
+      - name: rec_interception_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_interception_exp_team') }}"
+      - name: rec_fumble_lost_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_fumble_lost_team') }}"
+      - name: rush_fumble_lost_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_fumble_lost_team') }}"
+      - name: pass_fantasy_points_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_fantasy_points_exp_team') }}"
+      - name: rec_fantasy_points_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_fantasy_points_exp_team') }}"
+      - name: rush_fantasy_points_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_fantasy_points_exp_team') }}"
+      - name: pass_fantasy_points_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_fantasy_points_team') }}"
+      - name: rec_fantasy_points_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_fantasy_points_team') }}"
+      - name: rush_fantasy_points_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_fantasy_points_team') }}"
+      - name: pass_completions_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_completions_diff_team') }}"
+      - name: receptions_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__receptions_diff_team') }}"
+      - name: pass_yards_gained_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_yards_gained_diff_team') }}"
+      - name: rec_yards_gained_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_yards_gained_diff_team') }}"
+      - name: rush_yards_gained_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_yards_gained_diff_team') }}"
+      - name: pass_touchdown_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_touchdown_diff_team') }}"
+      - name: rec_touchdown_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_touchdown_diff_team') }}"
+      - name: rush_touchdown_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_touchdown_diff_team') }}"
+      - name: pass_two_point_conv_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_two_point_conv_diff_team') }}"
+      - name: rec_two_point_conv_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_two_point_conv_diff_team') }}"
+      - name: rush_two_point_conv_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_two_point_conv_diff_team') }}"
+      - name: pass_first_down_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_first_down_diff_team') }}"
+      - name: rec_first_down_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_first_down_diff_team') }}"
+      - name: rush_first_down_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_first_down_diff_team') }}"
+      - name: pass_interception_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_interception_diff_team') }}"
+      - name: rec_interception_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_interception_diff_team') }}"
+      - name: pass_fantasy_points_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__pass_fantasy_points_diff_team') }}"
+      - name: rec_fantasy_points_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__rec_fantasy_points_diff_team') }}"
+      - name: rush_fantasy_points_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__rush_fantasy_points_diff_team') }}"
+      - name: total_yards_gained_team
+        description: "{{ doc('nflverse__ff_opportunity__total_yards_gained_team') }}"
+      - name: total_yards_gained_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__total_yards_gained_exp_team') }}"
+      - name: total_yards_gained_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__total_yards_gained_diff_team') }}"
+      - name: total_touchdown_team
+        description: "{{ doc('nflverse__ff_opportunity__total_touchdown_team') }}"
+      - name: total_touchdown_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__total_touchdown_exp_team') }}"
+      - name: total_touchdown_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__total_touchdown_diff_team') }}"
+      - name: total_first_down_team
+        description: "{{ doc('nflverse__ff_opportunity__total_first_down_team') }}"
+      - name: total_first_down_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__total_first_down_exp_team') }}"
+      - name: total_first_down_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__total_first_down_diff_team') }}"
+      - name: total_fantasy_points_team
+        description: "{{ doc('nflverse__ff_opportunity__total_fantasy_points_team') }}"
+      - name: total_fantasy_points_exp_team
+        description: "{{ doc('nflverse__ff_opportunity__total_fantasy_points_exp_team') }}"
+      - name: total_fantasy_points_diff_team
+        description: "{{ doc('nflverse__ff_opportunity__total_fantasy_points_diff_team') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__injuries
+    description: >
+      Injury reports, 2012 on. Snapshot: every changed version is kept under fetched_at, so filter to the latest per season for 'now'. A couple of rows repeat within one copy, so there is no unique test. 2025 on: season_type appears and date_modified disappears.
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__injuries__season') }}"
+      - name: game_type
+      - name: team
+        description: "{{ doc('nflverse__injuries__team') }}"
+      - name: week
+        description: "{{ doc('nflverse__injuries__week') }}"
+      - name: gsis_id
+        description: "{{ doc('nflverse__injuries__gsis_id') }}"
+      - name: position
+        description: "{{ doc('nflverse__injuries__position') }}"
+      - name: full_name
+        description: "{{ doc('nflverse__injuries__full_name') }}"
+      - name: first_name
+        description: "{{ doc('nflverse__injuries__first_name') }}"
+      - name: last_name
+        description: "{{ doc('nflverse__injuries__last_name') }}"
+      - name: report_primary_injury
+        description: "{{ doc('nflverse__injuries__report_primary_injury') }}"
+      - name: report_secondary_injury
+        description: "{{ doc('nflverse__injuries__report_secondary_injury') }}"
+      - name: report_status
+        description: "{{ doc('nflverse__injuries__report_status') }}"
+      - name: practice_primary_injury
+        description: "{{ doc('nflverse__injuries__practice_primary_injury') }}"
+      - name: practice_secondary_injury
+        description: "{{ doc('nflverse__injuries__practice_secondary_injury') }}"
+      - name: practice_status
+        description: "{{ doc('nflverse__injuries__practice_status') }}"
+      - name: date_modified
+        description: "{{ doc('nflverse__injuries__date_modified') }}"
+      - name: season_type
+        description: "{{ doc('nflverse__injuries__season_type') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_nflverse__depth_charts
+    description: >
+      Depth charts, 2012 on. Snapshot: every changed version is kept under fetched_at. nflverse changed the format in 2025 (ESPN-based): 2012-2024 rows fill club_code, depth_team, formation...; 2025 on fill dt, team, player_name, pos_*. Only gsis_id and season are shared. Silver merges the two.
+    columns:
+      - name: season
+      - name: club_code
+      - name: week
+      - name: game_type
+      - name: depth_team
+      - name: last_name
+      - name: first_name
+      - name: football_name
+      - name: formation
+      - name: gsis_id
+        description: "{{ doc('nflverse__depth_charts__gsis_id') }}"
+      - name: jersey_number
+      - name: position
+      - name: elias_id
+      - name: depth_position
+      - name: full_name
+      - name: dt
+        description: "{{ doc('nflverse__depth_charts__dt') }}"
+      - name: team
+        description: "{{ doc('nflverse__depth_charts__team') }}"
+      - name: player_name
+        description: "{{ doc('nflverse__depth_charts__player_name') }}"
+      - name: espn_id
+        description: "{{ doc('nflverse__depth_charts__espn_id') }}"
+      - name: pos_grp_id
+        description: "{{ doc('nflverse__depth_charts__pos_grp_id') }}"
+      - name: pos_grp
+        description: "{{ doc('nflverse__depth_charts__pos_grp') }}"
+      - name: pos_id
+        description: "{{ doc('nflverse__depth_charts__pos_id') }}"
+      - name: pos_name
+        description: "{{ doc('nflverse__depth_charts__pos_name') }}"
+      - name: pos_abb
+        description: "{{ doc('nflverse__depth_charts__pos_abb') }}"
+      - name: pos_slot
+        description: "{{ doc('nflverse__depth_charts__pos_slot') }}"
+      - name: pos_rank
+        description: "{{ doc('nflverse__depth_charts__pos_rank') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
