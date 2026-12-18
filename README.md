@@ -77,6 +77,9 @@ immediately with a date and move on. Don't organize it in the moment — that fr
 is what stops people capturing ideas at all. Sorting happens later, when you have
 several and can see the shape.
 
+**notes/open-items.md** is the short list of what's waiting on Jake's review and what's
+next. Read it at the start of a session; tick items off when done.
+
 **decisions/** is different: one file per real decision, numbered, never edited after
 the fact. When you change your mind you write a new one and mark the old as superseded.
 Six months from now the question you'll have is "why did I do it *that* way," and code

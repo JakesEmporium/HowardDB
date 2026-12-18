@@ -21,6 +21,9 @@ personal paths. The owner's first name, "Jake", is fine.
 
 ## Working in this repo
 
+Start each session by reading `notes/open-items.md`: what's waiting on Jake and what's
+next. Keep it current: add to it when something is left for later, tick it off when done.
+
 See README.md for the layout, CONTRIBUTING.md for the guardrails, and `decisions/`
 for why things are the way they are. Keep `guides/howarddb-map.html` updated when
 the structure changes.
