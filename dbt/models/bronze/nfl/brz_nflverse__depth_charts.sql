@@ -1,0 +1,32 @@
+-- Thin bronze model over nflverse depth_charts: every column, cast only where needed.
+-- Columns and casts from tools/bronze_schema.py, run on the Pi 2026-12-17.
+select
+    cast(season as integer)   as season,
+    club_code,
+    week,
+    game_type,
+    depth_team,
+    last_name,
+    first_name,
+    football_name,
+    formation,
+    gsis_id,
+    jersey_number,
+    "position",
+    elias_id,
+    depth_position,
+    full_name,
+    cast(dt as timestamptz)   as dt,
+    team,
+    player_name,
+    espn_id,
+    pos_grp_id,
+    pos_grp,
+    pos_id,
+    pos_name,
+    pos_abb,
+    pos_slot,
+    pos_rank,
+    {{ fetched_at_ts() }} as fetched_at,
+    filename as _source_file
+from {{ source('nflverse', 'depth_charts') }}

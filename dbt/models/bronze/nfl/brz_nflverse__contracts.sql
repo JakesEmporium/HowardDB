@@ -1,0 +1,31 @@
+-- Thin bronze model over nflverse contracts: every column, cast only where needed.
+-- Columns and casts from tools/bronze_schema.py, run on the Pi 2026-12-17.
+select
+    player,
+    "position",
+    team,
+    is_active,
+    year_signed,
+    years,
+    value,
+    apy,
+    guaranteed,
+    apy_cap_pct,
+    inflated_value,
+    inflated_apy,
+    inflated_guaranteed,
+    player_page,
+    otc_id,
+    gsis_id,
+    height,
+    weight,
+    college,
+    draft_year,
+    draft_round,
+    draft_overall,
+    draft_team,
+    date_of_birth,
+    season_history,
+    contract_history,
+    filename as _source_file
+from {{ source('nflverse', 'contracts') }}

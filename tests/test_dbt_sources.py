@@ -20,6 +20,11 @@ class DbtSourcesTests(unittest.TestCase):
         # The dictionaries come from their own fetcher and sit last in the list.
         self.assertEqual(names, [d.name for d in nflverse.DATASETS] + [nflverse_dictionaries.DATASET])
 
+    def test_every_nflverse_dataset_has_bronze_model(self):
+        models = {p.stem for p in SOURCES.parent.glob("brz_nflverse__*.sql")}
+        expected = {f"brz_nflverse__{d.name}" for d in nflverse.DATASETS}
+        self.assertEqual(expected - models, set())
+
     def test_sleeper_sources_match_fetcher(self):
         text = SLEEPER_SOURCES.read_text(encoding="utf-8")
         tables = text.split("tables:", 1)[1]
