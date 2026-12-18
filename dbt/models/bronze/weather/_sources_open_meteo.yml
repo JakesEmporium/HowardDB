@@ -1,0 +1,24 @@
+version: 2
+
+# Bronze sources: the raw Open-Meteo files, read in place by DuckDB (nothing is copied).
+# The list matches ingest/open_meteo.py DATASETS; tests/test_dbt_sources.py checks they agree.
+#
+# Both files are JSON lists (one element per place). maximum_depth = 1 keeps hourly and
+# hourly_units as raw JSON: their keys are <variable>_<model>, so guessed types would
+# change whenever a model or variable is added. Silver unpacks them.
+
+sources:
+  - name: open_meteo
+    description: Raw Open-Meteo forecasts for every current place, as downloaded by ingest/open_meteo.py. Data CC BY 4.0, "Weather data by Open-Meteo.com".
+    config:
+      external_location: "read_json('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/domain=weather/source=open_meteo/dataset={name}/**/*.json', format = 'array', maximum_depth = 1, union_by_name = true, filename = true, hive_partitioning = true, hive_types_autocast = false)"
+    tables:
+      - name: forecast
+        description: >
+          One multi-location forecast request per snapshot: every current place, models
+          best_match, GFS, ECMWF IFS and ICON, ten hourly variables, 16 days, UTC.
+        meta: {layout: "fetched_at=, forecast.json", url: "https://api.open-meteo.com/v1/forecast"}
+      - name: forecast_places
+        description: >
+          Which place each element of the forecast list is, saved with every snapshot.
+        meta: {layout: "fetched_at=, places.json", url: "none (written by the fetcher)"}

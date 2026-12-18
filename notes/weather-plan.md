@@ -120,7 +120,10 @@ those places. Start by walking through the open decisions below, one at a time.
    `slv_reference__places` / `slv_nfl__stadiums`, with the mapping test. Still to do:
    `team_home_stadium.csv`, and the per-game overrides (2026_05_PHI_JAX in London; the Bills'
    2026 move to the new Highmark Stadium, Q16251517).
-2. Decide 5–9, then write `ingest/open_meteo.py` on `ingest/common.py`, with tests.
+2. ~~Decide 5–9, then write `ingest/open_meteo.py` on `ingest/common.py`, with tests.~~
+   **Forecast snapshots done 2026-12-17** (53 current places, 4 models, ~240 calls a run by
+   the worst-case count; free tier is 10,000 a day). Still to write: historical (observed)
+   weather for every game, the Previous Runs backfill from 2024, and game-day polling.
 3. Run a snapshot and the backfill on the Pi, then add dbt sources and bronze models
    (`models/bronze/weather/`).
 4. Update the map (`guides/howarddb-map.html`), `notes/bronze-inventory.md`, and record the
