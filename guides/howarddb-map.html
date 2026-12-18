@@ -431,7 +431,7 @@ ol.phase-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px}
 </section>
 
 </div></main>
-<footer><div class="wrap">Sources: <code>README.md</code>, <code>decisions/0002</code>–<code>0008</code>, <code>notes/bronze-inventory.md</code>, <code>notes/ingest-common-spec.md</code>, <code>notes/pi-setup.md</code>, <code>notes/weather-plan.md</code>, <code>dbt/</code> and <code>ingest/</code> in JakesEmporium/HowardDB, 15 Dec 2026 (Sleeper bronze built; weather planned; build phases added, replacing the Dead Pi to Data Stack plan; 16 Dec: known-as-of moved from a platform rule to an analysis consideration; 17 Dec: a bronze model for every nflverse dataset, and the venue master from Wikidata). Lives in the repo at <code>guides/howarddb-map.html</code>; update it when a planned part gets built.</div></footer>
+<footer><div class="wrap">Sources: <code>README.md</code>, <code>decisions/0002</code>–<code>0008</code>, <code>notes/bronze-inventory.md</code>, <code>notes/ingest-common-spec.md</code>, <code>notes/pi-setup.md</code>, <code>notes/weather-plan.md</code>, <code>dbt/</code> and <code>ingest/</code> in JakesEmporium/HowardDB, 15 Dec 2026 (Sleeper bronze built; weather planned; build phases added, replacing the Dead Pi to Data Stack plan; 16 Dec: known-as-of moved from a platform rule to an analysis consideration; 17 Dec: a bronze model for every nflverse dataset, the venue master from Wikidata, and Open-Meteo forecast snapshots). Lives in the repo at <code>guides/howarddb-map.html</code>; update it when a planned part gets built.</div></footer>
 
 <script>
 {
@@ -451,7 +451,7 @@ const repo=[
    ['nflverse_dictionaries.py','The nflverse data dictionaries (what each column means), 23 of them from nflreadr. Saves each original .rda plus a CSV copy dbt reads, only when it changes. Commands: list, fetch (weekly).'],
    ['wikidata.py','The full Wikidata record of every place in the places seed (stadiums now), the properties those records use (what each field means), and the names of linked items. Commands: list, fetch (monthly).'],
    ['sleeper.py','Every league of yours, every past season (through previous_league_id): users, rosters, drafts and picks, matchups, transactions. Also players, trending adds and drops, and the undocumented projections endpoint from 2018. Commands: list, backfill, refresh.'],
-   ['open_meteo.py','Weather forecasts snapshotted daily, plus the 2024+ backfill. Next up: notes/weather-plan.md.',1]]],
+   ['open_meteo.py','Weather forecasts for every current place in one request: best_match, GFS, ECMWF IFS and ICON, ten hourly variables, 16 days, UTC, about 4 MB a snapshot. Coordinates from the saved Wikidata records. Commands: list, forecast (4x a day). Historical and previous-runs backfill next.']]],
   ['dbt/','The dbt Core project named howarddb: turns raw files into bronze, silver and gold.',0,[
    ['dbt_project.yml','Project settings. Bronze models default to views.'],
    ['profiles.yml','Where the database lives (/srv/data/db/howarddb.duckdb) and the Pi limits: 1500MB memory, 2 threads.'],
@@ -606,7 +606,7 @@ const phases=[
   ['One shared ending for every fetcher (<code>ingest/common.py</code>): path builder, atomic save, skip-if-unchanged, fetch log.','Raw laid out as <code>raw/domain=/source=/dataset=/…/fetched_at=</code>.','Snapshot anything perishable (projections, odds, forecasts, rankings); backfill what history exists.','A thin dbt view per dataset: rename, cast, stack. Never merge, dedupe or join.'],
   'You could delete the database and rebuild everything from <code>raw/</code> alone.',
   '<b>NFL:</b> nflverse (26 datasets) and Sleeper (8 leagues back to 2022, projections from 2018) are built, each with a thin bronze model (nflverse models 17 Dec). Odds API snapshots still to add. <b>Weather:</b> Open-Meteo is next (<code>notes/weather-plan.md</code>).',
-  {platform:['done','fetch log, common.py'],nfl:['now','nflverse + Sleeper built'],weather:['next','Open-Meteo'],nba:['planned',''],epl:['someday',''],social:['someday','Bluesky, YouTube']}],
+  {platform:['done','fetch log, common.py'],nfl:['now','nflverse + Sleeper built'],weather:['now','forecast snapshots built'],nba:['planned',''],epl:['someday',''],social:['someday','Bluesky, YouTube']}],
  ['2','Schedule','next','Each source runs on its own rhythm, unattended, and knows when it is dormant.',
   ['systemd timers before any orchestrator: logs, status and missed-run catch-up for free.','A cadence per source: daily snapshots, weekly refresh, game-day polling where it matters.','An offseason or dormant state, so a quiet source isn\'t treated as a failure.'],
   'A full week runs start to finish without you touching the server.',
