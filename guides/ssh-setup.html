@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How my machines trust each other</title>
-<meta name="claude:search" content="A one-page beginner's explainer of an SSH setup, drawn as a diagram. It shows a laptop and a desktop logging into a Raspberry Pi with key pairs, the Pi pulling code from GitHub with a deploy key, and how the second computer's public key was added. Key pairs are explained as a key and a lock, with notes on known_hosts, the ssh config alias, ssh-agent and home-network-only access.">
+<meta name="claude:search" content="Two versions: the current setup with Tailscale, and the original home-network-only version kept for history. A one-page beginner's explainer of an SSH setup, drawn as a diagram. It shows a laptop and a desktop logging into a Raspberry Pi with key pairs, the Pi pulling code from GitHub with a deploy key, and how the second computer's public key was added. Key pairs are explained as a key and a lock, with notes on known_hosts, the ssh config alias, ssh-agent and home-network-only access.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -38,25 +38,192 @@ figcaption{color:var(--mute);font-size:15px;margin-top:10px;max-width:80ch}
 .pair{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px}
 .pair svg{flex:none;width:52px;height:52px}
 .note{font-size:14px;color:var(--mute)}
+nav.vers{display:flex;gap:8px;flex-wrap:wrap;padding:14px max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+nav.vers a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav.vers a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav.vers a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </style>
 </head>
 <body>
-<header class="band">
-<div class="wrap">
-<span class="tab">HowardDB setup</span>
-<h1>Every connection is a key opening a lock that was put there on purpose</h1>
-<p class="lede">Each machine has its own key pair. You let a machine in by installing its lock (the public key) on the machine it wants to reach. No lock, no entry, and passwords are switched off on the Pi.</p>
-
-<figure>
-<div class="scroll">
-<svg class="map" viewBox="0 0 980 560" role="img" aria-label="The laptop and desktop each use their own private key to log into the Pi, whose authorized_keys file holds both of their locks. The Pi uses its own deploy key to pull from the HowardDB repo on GitHub. You merge pull requests with your normal GitHub login. Everything except GitHub is on the home network.">
-<defs>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
 <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--slate)"/></marker>
 <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker>
 <symbol id="lock" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4" y="11" width="16" height="11" rx="2" fill="currentColor"/><circle cx="12" cy="16.5" r="1.8" fill="var(--bg)"/></symbol>
 <symbol id="key" viewBox="0 0 24 24"><circle cx="7" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.5 12H22M18 12v4M21 12v3" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
 </defs>
+</svg>
+<nav class="vers" aria-label="Versions"><a href="#v2" id="t2">Now: with Tailscale</a><a href="#v1" id="t1">v1: home network only</a></nav>
+<div id="v2">
+<header class="band">
+<div class="wrap">
+<span class="tab">HowardDB setup · v2, with Tailscale</span>
+<h1>Tailscale lets the laptop reach the Pi from anywhere. The keys still decide who gets in.</h1>
+<p class="lede">Tailscale puts your machines on one private network, called a tailnet, that follows them wherever they are. It's a second lock in front of the first: Tailscale decides which devices can reach the Pi, and your SSH keys still decide who can log in.</p>
+
+<figure>
+<div class="scroll">
+<svg class="map" viewBox="0 0 980 600" role="img" aria-label="The laptop, desktop and Pi are all on your tailnet. The laptop can be away from home and still reach the Pi through an encrypted Tailscale tunnel, then logs in with its SSH key as before. Tailscale's coordination server only introduces the devices. The Pi still pulls from GitHub with its deploy key, and you still merge with your GitHub login.">
+
+<!-- tailnet -->
+<rect x="14" y="22" width="660" height="560" rx="18" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="10 6"/>
+<text x="34" y="50" font-size="14" font-weight="600" fill="var(--red)">Your tailnet</text>
+<text x="34" y="68" font-size="12.5" fill="var(--mute)">only your signed-in devices are on it, wherever they are</text>
+
+<!-- home -->
+<rect x="290" y="96" width="366" height="468" rx="14" fill="var(--panel)" stroke="var(--slate)" stroke-dasharray="7 6" stroke-width="1.5"/>
+<text x="308" y="122" font-size="14" font-weight="600" fill="var(--slate)">Home network</text>
+<text x="308" y="140" font-size="12" fill="var(--mute)">PI_HOST.local and PI_IP still work here</text>
+
+<!-- tailscale cloud -->
+<g transform="translate(720,22)">
+<rect width="240" height="96" rx="48" fill="var(--panel)" stroke="var(--rule)" stroke-width="1.5"/>
+<text x="120" y="42" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">Tailscale's server</text>
+<text x="120" y="62" text-anchor="middle" font-size="12" fill="var(--mute)">checks sign-ins, introduces devices</text>
+<text x="120" y="78" text-anchor="middle" font-size="12" fill="var(--mute)">never sees your SSH traffic</text>
+</g>
+<path d="M720 70 C 560 70, 300 90, 180 172" fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="2 5"/>
+<path d="M760 116 C 700 160, 640 170, 622 190" fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="2 5"/>
+
+<!-- laptop (away) -->
+<g transform="translate(40,180)">
+<rect width="220" height="150" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<rect x="18" y="16" width="56" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 56h72" stroke="currentColor" stroke-width="3"/>
+<text x="94" y="32" font-size="15" font-weight="600" fill="currentColor">Laptop</text>
+<text x="94" y="50" font-size="12" fill="var(--mute)">home, or anywhere</text>
+<use href="#key" x="16" y="70" width="22" height="22" color="var(--red)"/>
+<text x="44" y="86" font-size="12.5" fill="currentColor">private key (stays here)</text>
+<circle cx="27" cy="113" r="8" fill="var(--red)"/>
+<text x="44" y="118" font-size="12.5" fill="currentColor">Tailscale app, signed in</text>
+<text x="16" y="140" font-size="12" fill="var(--mute)">config: ssh pi → Pi's tailnet name</text>
+</g>
+<text x="40" y="358" font-size="12" fill="var(--mute)">e.g. at a coffee shop, on any Wi-Fi</text>
+
+<!-- desktop -->
+<g transform="translate(310,410)">
+<rect width="220" height="130" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<rect x="18" y="14" width="30" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="54" y="18" width="30" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="98" y="32" font-size="15" font-weight="600" fill="currentColor">Desktop</text>
+<text x="98" y="50" font-size="12" fill="var(--mute)">CachyOS Linux</text>
+<use href="#key" x="16" y="70" width="22" height="22" color="var(--slate)"/>
+<text x="44" y="86" font-size="12.5" fill="currentColor">private key (stays here)</text>
+<circle cx="27" cy="110" r="8" fill="var(--red)"/>
+<text x="44" y="115" font-size="12.5" fill="currentColor">Tailscale app, signed in</text>
+</g>
+
+<!-- pi -->
+<g transform="translate(410,170)">
+<rect width="230" height="210" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<rect x="16" y="16" width="44" height="30" rx="3" fill="var(--slate)"/><circle cx="26" cy="31" r="3" fill="var(--bg)"/>
+<text x="72" y="30" font-size="15" font-weight="600" fill="currentColor">Raspberry Pi "PI_HOST"</text>
+<text x="72" y="47" font-size="12" fill="var(--mute)">user ADMIN_USER · passwords off</text>
+<circle cx="27" cy="68" r="8" fill="var(--red)"/>
+<text x="44" y="73" font-size="12.5" fill="currentColor">tailnet name + 100.x address</text>
+<text x="16" y="100" font-size="12.5" font-weight="600" fill="currentColor">~/.ssh/authorized_keys</text>
+<rect x="16" y="108" width="198" height="62" rx="6" fill="var(--panel)"/>
+<use href="#lock" x="26" y="116" width="20" height="20" color="var(--slate)"/>
+<text x="54" y="131" font-size="12.5" fill="currentColor">desktop's lock</text>
+<use href="#lock" x="26" y="142" width="20" height="20" color="var(--red)"/>
+<text x="54" y="157" font-size="12.5" fill="currentColor">laptop's lock</text>
+<use href="#key" x="16" y="178" width="22" height="22" color="currentColor"/>
+<text x="44" y="194" font-size="12.5" fill="currentColor">its own deploy key</text>
+</g>
+
+<!-- github -->
+<g transform="translate(720,200)">
+<rect width="240" height="130" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<circle cx="32" cy="32" r="15" fill="currentColor"/>
+<text x="56" y="30" font-size="15" font-weight="600" fill="currentColor">GitHub</text>
+<text x="56" y="47" font-size="12" fill="var(--mute)">HowardDB repo</text>
+<rect x="16" y="66" width="208" height="34" rx="6" fill="var(--panel)"/>
+<use href="#lock" x="26" y="73" width="20" height="20" color="currentColor"/>
+<text x="54" y="88" font-size="12.5" fill="currentColor">Pi's lock, this repo only</text>
+<text x="16" y="120" font-size="12" fill="var(--mute)">not on the tailnet; unchanged</text>
+</g>
+
+<!-- you -->
+<g transform="translate(720,440)">
+<rect width="240" height="92" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="30" cy="34" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 66a16 14 0 0 1 32 0" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="58" y="36" font-size="15" font-weight="600" fill="currentColor">You, in a browser</text>
+<text x="58" y="54" font-size="12" fill="var(--mute)">normal GitHub sign-in</text>
+<text x="58" y="72" font-size="12" fill="var(--mute)">from any machine</text>
+</g>
+
+<!-- laptop -> pi tunnel -->
+<path d="M260 262 C 320 262, 350 262, 406 262" fill="none" stroke="var(--red)" stroke-width="9" stroke-opacity=".18" stroke-linecap="round"/>
+<path d="M260 262 C 320 262, 350 262, 406 262" fill="none" stroke="var(--red)" stroke-width="2.5" marker-end="url(#ahr)"/>
+<text x="268" y="240" font-size="12.5" font-weight="600" fill="var(--red)">ssh pi</text>
+<text x="268" y="284" font-size="11.5" fill="var(--mute)">encrypted tunnel</text>
+<text x="268" y="298" font-size="11.5" fill="var(--mute)">(WireGuard)</text>
+
+<!-- desktop -> pi -->
+<path d="M440 408 L 470 384" fill="none" stroke="var(--slate)" stroke-width="2.5" marker-end="url(#ahs)"/>
+<text x="482" y="402" font-size="12.5" font-weight="600" fill="var(--slate)">ssh</text>
+
+<!-- pi -> github -->
+<path d="M640 265 L 716 265" fill="none" stroke="currentColor" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="648" y="254" font-size="12.5" font-weight="600" fill="currentColor">git pull</text>
+
+<!-- you -> github -->
+<path d="M840 438 L 840 334" fill="none" stroke="currentColor" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="850" y="392" font-size="12.5" font-weight="600" fill="currentColor">merge PRs</text>
+</svg>
+</div>
+<figcaption>Red dashes mark your tailnet, which now wraps the laptop even when it's away from home. Dotted grey lines are Tailscale's sign-in and introductions only. Your SSH traffic goes straight from device to device, encrypted.</figcaption>
+</figure>
+</div>
+</header>
+
+<section class="band panel">
+<div class="wrap">
+<h2>Two locks, one behind the other</h2>
+<div class="steps">
+<div><span class="big">1</span><h3>Can this device reach the Pi?</h3><p>Tailscale answers this. Only devices signed in to your Tailscale account are on the tailnet. To everyone else on the internet, the Pi doesn't exist, and no router ports are open.</p></div>
+<div><span class="big">2</span><h3>Can this person log in?</h3><p>SSH answers this, exactly as in v1. The machine's private key has to open a lock in the Pi's <code>authorized_keys</code>. Passwords are still off.</p></div>
+<div><span class="big">3</span><h3>Both must say yes</h3><p>A stolen laptop that's still signed in to Tailscale can reach the Pi, but it still needs the key's passphrase. If you lose a device, remove it in the Tailscale admin page and delete its lock from <code>authorized_keys</code>.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>What changed, and what didn't</h2>
+<div class="grid">
+<div class="cell hot"><h3>New: the tailnet</h3><p>Each machine runs the Tailscale app, signed in to your one account. Together they form a private network that works over any internet connection.</p></div>
+<div class="cell hot"><h3>New: a second address for the Pi</h3><p>On the tailnet, the Pi gets a name (MagicDNS, usually its hostname in lower case) and a fixed <code>100.x.y.z</code> address. Both work from anywhere, unlike <code>PI_HOST.local</code>.</p></div>
+<div class="cell hot"><h3>New: <code>ssh pi</code> points at the tailnet name</h3><p>In <code>~/.ssh/config</code>, <code>HostName</code> is the Pi's Tailscale name instead of <code>PI_HOST.local</code>, so one command works at home and away.</p></div>
+<div class="cell hot"><h3>New: one more "Are you sure?"</h3><p>The first connection by the new name asks again, because <code>known_hosts</code> files fingerprints by name. It's the same Pi with the same fingerprint, so <code>yes</code> is safe that one time.</p></div>
+<div class="cell"><h3>Same: keys and locks</h3><p>No keys were made or moved. Both locks stay in the Pi's <code>authorized_keys</code>, and ssh-agent still holds your unlocked key.</p></div>
+<div class="cell"><h3>Same: GitHub</h3><p>GitHub isn't on your tailnet. The Pi still pulls with its deploy key, and you still merge with your normal sign-in.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band panel">
+<div class="wrap">
+<h2>The Tailscale pieces, in plain terms</h2>
+<div class="grid">
+<div class="cell"><h3>Tailnet</h3><p>Your private network. Only devices you've signed in with your account are on it.</p></div>
+<div class="cell"><h3>Coordination server</h3><p>Tailscale's own server. It checks your sign-in and tells your devices how to find each other, then gets out of the way.</p></div>
+<div class="cell"><h3>WireGuard</h3><p>The encryption under the hood. Devices connect directly when they can, and through a Tailscale relay when a network blocks that. Either way the traffic stays encrypted.</p></div>
+<div class="cell"><h3>MagicDNS</h3><p>Gives each device a name on the tailnet, so you type the Pi's name instead of its <code>100.x</code> address.</p></div>
+</div>
+<p class="note" style="margin-top:28px">When the UM790 mini PC arrives: install Tailscale and sign in, add the laptop's and desktop's locks to its <code>authorized_keys</code>, give it its own deploy key, then point <code>ssh pi</code> (or a new alias) at its tailnet name.</p>
+</div>
+</section>
+</div>
+<div id="v1" hidden>
+<header class="band">
+<div class="wrap">
+<span class="tab">HowardDB setup · v1, 14 Dec 2026, before Tailscale</span>
+<p class="note">Kept for history. This is how things worked when the machines could only reach each other on the home network.</p>
+<h1>Every connection is a key opening a lock that was put there on purpose</h1>
+<p class="lede">Each machine has its own key pair. You let a machine in by installing its lock (the public key) on the machine it wants to reach. No lock, no entry, and passwords are switched off on the Pi.</p>
+
+<figure>
+<div class="scroll">
+<svg class="map" viewBox="0 0 980 560" role="img" aria-label="The laptop and desktop each use their own private key to log into the Pi, whose authorized_keys file holds both of their locks. The Pi uses its own deploy key to pull from the HowardDB repo on GitHub. You merge pull requests with his normal GitHub login. Everything except GitHub is on the home network.">
 
 <!-- home network -->
 <rect x="14" y="22" width="636" height="523" rx="14" fill="var(--panel)" stroke="var(--slate)" stroke-dasharray="7 6" stroke-width="1.5"/>
@@ -114,7 +281,7 @@ figcaption{color:var(--mute);font-size:15px;margin-top:10px;max-width:80ch}
 <rect width="240" height="170" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
 <circle cx="32" cy="32" r="15" fill="currentColor"/>
 <text x="56" y="30" font-size="15" font-weight="600" fill="currentColor">GitHub</text>
-<text x="56" y="47" font-size="12" fill="var(--mute)">JakesEmporium/HowardDB repo</text>
+<text x="56" y="47" font-size="12" fill="var(--mute)">HowardDB repo</text>
 <text x="16" y="78" font-size="12.5" font-weight="600" fill="currentColor">Deploy keys</text>
 <rect x="16" y="86" width="208" height="34" rx="6" fill="var(--panel)"/>
 <use href="#lock" x="26" y="93" width="20" height="20" color="currentColor"/>
@@ -217,5 +384,10 @@ figcaption{color:var(--mute);font-size:15px;margin-top:10px;max-width:80ch}
 <p class="note" style="margin-top:28px">When the UM790 mini PC arrives, it works the same way: add the laptop's and desktop's locks to its <code>authorized_keys</code>, and give it its own deploy key for GitHub.</p>
 </div>
 </section>
+</div>
+<script>{
+const show=()=>{const v=location.hash==='#v1'?'v1':'v2';for(const id of ['v1','v2']){document.getElementById(id).hidden=id!==v;document.getElementById('t'+id[1]).toggleAttribute('aria-current',id===v);if(id===v)document.getElementById('t'+id[1]).setAttribute('aria-current','page')}};
+addEventListener('hashchange',show);show();
+}</script>
 </body>
 </html>

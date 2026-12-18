@@ -127,7 +127,9 @@ already let in can add another key. Laptop setup:
   on 2026-12-14 (a router reservation keeps it fixed).
 - Windows' built-in `ssh-agent` service set to start automatically, plus `ssh-add` once,
   so the passphrase is typed once rather than on every connect.
-- Home network only until Tailscale.
+- Tailscale (set up 2026-12-18) now reaches the Pi from anywhere: `ssh pi` points at the
+  Pi's tailnet name instead of `PI_HOST.local`. SSH keys are still required; Tailscale
+  only decides which devices can reach the Pi. Explained in `guides/ssh-setup.html`.
 
 ## Result (2026-12-13)
 
