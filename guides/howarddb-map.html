@@ -492,6 +492,7 @@ const repo=[
    ['tests/','Custom dbt tests.',0,[
     ['dictionary_sleeper_one_row_per_field.sql','No field listed twice in the Sleeper dictionary.'],
     ['stadium coverage','Every game\'s stadium is in the seed. Coming with the weather work.',1]]]]],
+  ['ops/systemd/','The server\'s services and timers, with placeholders instead of real names. <code>sudo sh ops/systemd/install.sh</code> fills them in, installs and enables them.',0,[['howarddb-open-meteo-forecast','4x a day, 30 min after the 00/06/12/18 UTC model runs.'],['howarddb-open-meteo-dictionary','Weekly, Monday.'],['howarddb-wikidata','Monthly, the 1st.']]],
   ['tools/','',0,[['bronze_overview.py','One-screen summary of what is on disk and what the fetch log says.'],['dictionary_docs.py','Rewrites the dbt doc blocks from the dictionaries. Run after nflverse changes one.'],['bronze_schema.py','The real columns and types of each nflverse dataset, flagged where files disagree or the dictionary is silent. Run it before changing a bronze model.']]],
   ['tests/','Python unit tests: python3 -m unittest -v',0,[
    ['test_common_paths.py','Path builder and fetched_at format.'],
@@ -611,7 +612,7 @@ const phases=[
   ['systemd timers before any orchestrator: logs, status and missed-run catch-up for free.','A cadence per source: daily snapshots, weekly refresh, game-day polling where it matters.','An offseason or dormant state, so a quiet source isn\'t treated as a failure.'],
   'A full week runs start to finish without you touching the server.',
   'NFL\'s week is irregular: news Tuesday to Saturday, games Sunday, Monday closes the book. Weather runs every day of the year.',
-  {platform:['next','after weather bronze']}],
+  {platform:['now','first timers: weather, Wikidata']}],
  ['3','Silver: one truth (MDM)','planned','Each domain cleaned and keyed once. Master data decides who and what every thing is.',
   ['<b>Master IDs and crosswalks:</b> every system\'s ID maps to one master key, with a versioned override table for the misses and a test that fails on anything unmapped.','<b>A shared venue master:</b> one <code>venue_id</code> per place (lat, lon, time zone, elevation, roof, surface). Each sport\'s stadium IDs map to it; weather keys off the same place.','<b>Time:</b> UTC timestamps, and history with valid-from and valid-to for things that change (rosters, depth charts, injury status).','Conformed dimensions are built here and reused by gold. Each domain\'s silver stands on its own (decision 0008).'],
   'Every player on every roster resolves to exactly one identity, and you can ask what something looked like in any past week.',
