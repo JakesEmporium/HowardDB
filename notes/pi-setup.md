@@ -113,8 +113,8 @@ sudo -u PIPELINE_USER git -C /var/lib/PIPELINE_USER/howarddb pull
 - The deploy key belongs to the repo, not its name, so it keeps working.
 - The venv sits beside the checkout (`/var/lib/PIPELINE_USER/venv`), not inside it, so the
   move doesn't touch it.
-- No timers exist yet; once they do, the move also means updating their
-  `WorkingDirectory=`.
+- Timers (2026-12-17 on) come from `ops/systemd/`: after a move, rerun
+  `sudo sh ops/systemd/install.sh` from the new checkout and it fills in the new paths.
 
 ## 8. Windows laptop access (2026-12-14)
 

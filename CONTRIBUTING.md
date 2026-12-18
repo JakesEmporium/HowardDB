@@ -44,6 +44,17 @@ git config user.email "<id>+<username>@users.noreply.github.com"
 The exact address is under GitHub > Settings > Emails, with "Keep my email address
 private" and "Block command line pushes that expose my email" turned on.
 
+## Every column gets a description
+
+- **Bronze brings the source's own descriptions.** Every new bronze source also fetches
+  whatever descriptions the source publishes, as bronze, store-on-change: nflverse's
+  dictionaries, Wikidata's property definitions, the tables on Open-Meteo's docs page.
+  Where a source publishes only prose (Sleeper), they go in a hand-written seed taken from
+  its docs. Bronze column descriptions point at them where they exist.
+- **Past bronze, Jake defines.** A column used in a silver or gold model needs a
+  description before it is used. Where the source has none, Jake writes it. Known gaps are
+  listed in `notes/inbox.md` ("Data dictionary gaps").
+
 ## Set up the guardrails
 
 Two checks run [gitleaks](https://github.com/gitleaks/gitleaks) with the same rules:

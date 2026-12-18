@@ -8,6 +8,13 @@ Writes raw/domain=weather/source=open_meteo/dataset=.../fetched_at=.../ using in
     forecast_places/places.json  which place each element is (index, place_id, the
                                latitude/longitude sent). Saved with every forecast, since
                                Open-Meteo's reply only gives the grid point it used.
+    dictionary/docs.html       Open-Meteo's forecast API docs page, byte for byte: the only
+                               place it publishes what each variable means. Plus a CSV of
+                               each table on it (hourly_variables.csv, daily_variables.csv,
+                               response_fields.csv, weather_codes.csv, models.csv), headers
+                               and cells as published. Store-on-change, like the nflverse
+                               dictionaries: every bronze source keeps its published
+                               descriptions (Jake, 2026-12-17).
 
 Weather plan decisions (notes/weather-plan.md): places from the places seed (3), with
 coordinates from their saved Wikidata records (2), forecast 4x a day (5), best_match plus
@@ -22,6 +29,7 @@ Usage, on the server as the pipeline user:
 
     python3 -m ingest.open_meteo list              # the places and the request it would send
     python3 -m ingest.open_meteo forecast          # one snapshot (4x a day by timer)
+    python3 -m ingest.open_meteo dictionary        # the docs page and its tables (weekly)
 
 Free tier (checked 2026-12-17): non-commercial, 10,000 calls/day, 5,000/hour, 600/minute.
 A call over 10 variables or 2 weeks counts extra (16 days = ~1.14). Assuming every place
@@ -33,6 +41,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import html
+import io
+import re
 import json
 import sys
 import time
@@ -48,7 +59,7 @@ DOMAIN = "weather"
 SOURCE = "open_meteo"
 #: Every dataset= folder this module writes. dbt/models/bronze/weather/_sources_open_meteo.yml
 #: must list the same names (tests/test_dbt_sources.py).
-DATASETS = ["forecast", "forecast_places"]
+DATASETS = ["forecast", "forecast_places", "dictionary"]
 
 FORECAST_API = "https://api.open-meteo.com/v1/forecast"
 VARIABLES = [
@@ -58,6 +69,17 @@ VARIABLES = [
 ]
 MODELS = ["best_match", "gfs_seamless", "ecmwf_ifs025", "icon_seamless"]
 FORECAST_DAYS = 16
+DOCS_URL = "https://open-meteo.com/en/docs"
+#: Which docs table becomes which CSV: its header row, and (for two tables that share a
+#: header) a variable that only that table lists. Checked against the page 2026-12-17.
+DOCS_TABLES = {
+    "hourly_variables": (["Variable", "Valid time", "Unit", "Description"], "temperature_2m"),
+    "daily_variables": (["Variable", "Unit", "Description"], "temperature_2m_max"),
+    "response_fields": (["Parameter", "Format", "Description"], None),
+    "weather_codes": (["Code", "Description"], None),
+    "models": (["Weather Model", "Region", "National Weather Provider", "Origin Country",
+                "Resolution", "Forecast Length", "Update frequency"], None),
+}
 MAX_RETRIES = 5
 
 
@@ -176,12 +198,84 @@ def forecast(places: list[dict]) -> int:
     return 0
 
 
+# --- Dictionary ------------------------------------------------------------------
+
+def _cell_text(cell_html: str) -> str:
+    """A table cell as plain text. Separate elements (several variable names in one cell)
+    become separate words, not run together."""
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", cell_html)).split())
+
+
+def html_tables(page: str) -> list[list[list[str]]]:
+    """Every <table> on the page as rows of cell texts (header row first)."""
+    tables = []
+    for table in re.findall(r"<table.*?</table>", page, flags=re.S):
+        rows = []
+        for row in re.findall(r"<tr.*?</tr>", table, flags=re.S):
+            cells = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, flags=re.S)
+            if cells:
+                rows.append([_cell_text(c) for c in cells])
+        if rows:
+            tables.append(rows)
+    return tables
+
+
+def docs_csvs(page: str) -> dict[str, tuple[bytes, int]]:
+    """name -> (CSV bytes, row count) for each table in DOCS_TABLES found on the page.
+    A table that has gone missing or changed its header is simply absent."""
+    out = {}
+    for name, (header, must_list) in DOCS_TABLES.items():
+        for rows in html_tables(page):
+            if rows[0] != header:
+                continue
+            if must_list and not any(must_list in r[0].split() for r in rows[1:]):
+                continue
+            buffer = io.StringIO()
+            writer = csv.writer(buffer, lineterminator="\n")
+            writer.writerows(r for r in rows if len(r) == len(header))
+            out[name] = (buffer.getvalue().encode("utf-8"), len(rows) - 1)
+            break
+    return out
+
+
+def dictionary() -> int:
+    """Save the docs page and a CSV of each known table. Returns failures."""
+    fetched_at = common.utc_now()
+    page_target = common.Target(DOMAIN, SOURCE, "dictionary", "docs.html", snapshot=True, fetched_at=fetched_at)
+    try:
+        content = download(DOCS_URL)
+    except Exception as exc:
+        code = exc.code if isinstance(exc, urllib.error.HTTPError) else None
+        common.log_failure(page_target, url=DOCS_URL, error=f"{type(exc).__name__}: {exc}", http_status=code)
+        print(f"FAILED docs page: {exc}", file=sys.stderr)
+        return 1
+    row = common.save_bytes(content, page_target, url=DOCS_URL, http_status=200)
+    print(f"{row['status']:<18} docs.html {row['bytes']:,} bytes")
+    found = docs_csvs(content.decode("utf-8", errors="replace"))
+    failures = 0
+    for name in DOCS_TABLES:
+        target = common.Target(DOMAIN, SOURCE, "dictionary", f"{name}.csv", snapshot=True, fetched_at=fetched_at)
+        if name not in found:
+            failures += 1
+            common.log_failure(target, url=DOCS_URL, error="table not found on the docs page (layout changed?)")
+            print(f"FAILED {name}: table not found", file=sys.stderr)
+            continue
+        csv_bytes, rows = found[name]
+        row = common.save_bytes(csv_bytes, target, url=DOCS_URL, http_status=None, row_count=rows,
+                                extra={"converted_from": "docs.html"})
+        print(f"{row['status']:<18} {name}.csv {rows} rows")
+    return failures
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python3 -m ingest.open_meteo", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("mode", choices=["list", "forecast"])
+    parser.add_argument("mode", choices=["list", "forecast", "dictionary"])
     args = parser.parse_args(argv)
 
+    if args.mode == "dictionary":
+        common.start()
+        return 1 if dictionary() else 0
     places, skipped = load_places()
     if args.mode == "list":
         for p in places:
