@@ -416,9 +416,9 @@ that's the point. Sort into `notes/` proper or promote to a decision later.
   - The nflverse dictionaries lag the data: player_stats/team_stats `passing_10`, `pt_*`,
     `fumbles_*` etc. and most of the per-game pfr_advstats_pass columns have no description.
 
-- **TODO on the Pi (needs sudo, as `PIPELINE_USER`):**
-  - [ ] `git pull` once the PR is merged, then `dbt build` so the views exist in the real database.
-  - [ ] Install `requirements.txt` into the pipeline venv: `rdata` was missing, so
+- **TODO on the Pi (as `PIPELINE_USER`; all done 2026-12-17, dbt build 137/137):**
+  - [x] `git pull` once the PR is merged, then `dbt build` so the views exist in the real database.
+  - [x] Install `requirements.txt` into the pipeline venv: `rdata` was missing, so
         `ingest/nflverse_dictionaries.py` has never saved into `/srv/data` and
         `brz_nflverse__dictionaries` / `slv_nfl__field_dictionary` are empty there.
-  - [ ] Then `python -m ingest.nflverse_dictionaries fetch`.
+  - [x] Then `python -m ingest.nflverse_dictionaries fetch`.

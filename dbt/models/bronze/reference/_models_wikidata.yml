@@ -1,0 +1,73 @@
+version: 2
+
+# Wikidata bronze models. Every file is a snapshot: rows repeat once per saved copy, so
+# filter to the latest fetched_at per ID for "now". Silver does that.
+
+models:
+  - name: brz_wikidata__entities
+    description: The full Wikidata record of each place, one row per place per saved copy.
+    columns:
+      - name: requested_id
+        description: The Wikidata ID asked for (the file name), as listed in the places seed.
+        data_tests: [not_null]
+      - name: wikidata_id
+        description: The ID Wikidata answered with. Differs from requested_id only if the item was merged into another.
+        data_tests: [not_null]
+      - name: label_en
+        description: Wikidata's English name for the place.
+      - name: description_en
+        description: Wikidata's one-line English description of the place.
+      - name: last_revision_id
+        description: Wikidata's revision number of this record when it was fetched.
+      - name: modified_at
+        description: When the record was last edited on Wikidata (UTC).
+      - name: entity
+        description: The whole record as JSON (claims, labels, descriptions, aliases, sitelinks). Claims are unpacked in silver_reference.slv_reference__wikidata_statements.
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+        data_tests: [not_null]
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_wikidata__properties
+    description: The Wikidata properties the places use, one row per property per saved copy. What each field means.
+    columns:
+      - name: requested_id
+        description: The property ID asked for (the file name).
+        data_tests: [not_null]
+      - name: property_id
+        description: Wikidata property ID (P-number), e.g. P625 coordinate location.
+        data_tests: [not_null]
+      - name: label_en
+        description: The property's English name.
+      - name: description_en
+        description: Wikidata's English description of the property, i.e. what the field means.
+      - name: datatype
+        description: The kind of value the property holds (wikibase-item, quantity, time, globe-coordinate, string...).
+      - name: modified_at
+        description: When the property was last edited on Wikidata (UTC).
+      - name: entity
+        description: The whole property record as JSON (labels and descriptions in every language, constraints).
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+        data_tests: [not_null]
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_wikidata__linked_labels
+    description: English names of the items the places point to (city, country, surface, owner...), one row per item per saved copy.
+    columns:
+      - name: wikidata_id
+        description: The linked item's Wikidata ID.
+        data_tests: [not_null]
+      - name: label_en
+        description: The item's English name.
+      - name: description_en
+        description: The item's one-line English description.
+      - name: missing
+        description: True when Wikidata reports the item as deleted.
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+        data_tests: [not_null]
+      - name: _source_file
+        description: "{{ doc('source_file') }}"

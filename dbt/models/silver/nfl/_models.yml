@@ -31,3 +31,52 @@ models:
         description: ff_opportunity only. Which of its files the field is in.
       - name: as_of
         description: When this nflverse dictionary was saved (UTC). Null for the Sleeper seed.
+
+  - name: slv_nfl__stadiums
+    description: >
+      One row per nflverse stadium_id: how nflverse names and uses it, joined to its place
+      (coordinates, roof, surface, capacity). Several stadium IDs can share one place. Known
+      per-game tagging errors are listed in the places seed notes, not corrected here.
+    columns:
+      - name: stadium_id
+        description: "{{ doc('nflverse__schedules__stadium_id') }}"
+        data_tests: [not_null, unique]
+      - name: stadium_name
+        description: The stadium's name in nflverse's most recent game there.
+      - name: names_used
+        description: Every name nflverse has used for this stadium ID, sorted, separated by " / ".
+      - name: first_season
+        description: First season with a game at this stadium ID (schedules start in 1999).
+      - name: last_season
+        description: Latest season with a game at this stadium ID, including scheduled games.
+      - name: games
+        description: Games in schedules at this stadium ID, played or scheduled.
+      - name: place_id
+        description: The place this stadium ID refers to (silver_reference.slv_reference__places).
+        data_tests: [not_null]
+      - name: wikidata_id
+        description: The place's Wikidata item.
+      - name: place_name
+        description: Wikidata's current English name for the place.
+      - name: latitude
+        description: Latitude in degrees (WGS84), 3 decimals, from Wikidata.
+        data_tests: [not_null]
+      - name: longitude
+        description: Longitude in degrees (WGS84), 3 decimals, from Wikidata.
+        data_tests: [not_null]
+      - name: roof_type
+        description: outdoor, dome or retractable, hand-checked. Use this, not nflverse's per-game roof, for the stadium.
+      - name: surface
+        description: Playing surface per Wikidata (lawn means natural grass). Often missing or out of date; for games use nflverse's per-game surface in schedules.
+      - name: capacity
+        description: Maximum capacity per Wikidata, preferred or most recent value. The odd value is wrong (Riverfront Stadium shows 2000).
+      - name: opened_on
+        description: Opening date per Wikidata (official opening, else inception). A year-only date shows as 1 January.
+      - name: closed_on
+        description: Official closure date per Wikidata, if closed.
+      - name: demolished_on
+        description: Demolition (or abolition) date per Wikidata, if gone.
+      - name: located_in
+        description: Administrative area per Wikidata, e.g. city or county.
+      - name: country
+        description: Country per Wikidata.

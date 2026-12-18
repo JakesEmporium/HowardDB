@@ -5,10 +5,11 @@ import re
 import unittest
 from pathlib import Path
 
-from ingest import nflverse, nflverse_dictionaries, sleeper
+from ingest import nflverse, nflverse_dictionaries, sleeper, wikidata
 
 SOURCES = Path(__file__).resolve().parents[1] / "dbt" / "models" / "bronze" / "nfl" / "_sources_nflverse.yml"
 SLEEPER_SOURCES = SOURCES.with_name("_sources_sleeper.yml")
+WIKIDATA_SOURCES = SOURCES.parents[1] / "reference" / "_sources_wikidata.yml"
 SLEEPER_DICTIONARY = SOURCES.parents[3] / "seeds" / "bronze" / "nfl" / "dictionary_sleeper.csv"
 
 
@@ -24,6 +25,12 @@ class DbtSourcesTests(unittest.TestCase):
         models = {p.stem for p in SOURCES.parent.glob("brz_nflverse__*.sql")}
         expected = {f"brz_nflverse__{d.name}" for d in nflverse.DATASETS}
         self.assertEqual(expected - models, set())
+
+    def test_wikidata_sources_match_fetcher(self):
+        text = WIKIDATA_SOURCES.read_text(encoding="utf-8")
+        tables = text.split("tables:", 1)[1]
+        names = re.findall(r"^      - name: (\w+)$", tables, flags=re.MULTILINE)
+        self.assertEqual(names, wikidata.DATASETS)
 
     def test_sleeper_sources_match_fetcher(self):
         text = SLEEPER_SOURCES.read_text(encoding="utf-8")

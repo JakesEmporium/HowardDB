@@ -1,0 +1,33 @@
+version: 2
+
+# Bronze sources: the raw Wikidata JSON files, read in place by DuckDB (nothing is copied).
+# The list matches ingest/wikidata.py DATASETS; tests/test_dbt_sources.py checks they agree.
+#
+# Every file is one JSON object ({"entities": {...}}), read whole with read_json_objects:
+# Wikidata records are deeply nested and differ from item to item, so guessed column types
+# would break as soon as a new place arrived. The models pull out IDs and labels; claims
+# stay JSON for silver. Folder keys (fetched_at) stay text (hive_types_autocast = false).
+# A stadium's full record is up to a few MB, hence maximum_object_size.
+
+sources:
+  - name: wikidata
+    description: Raw Wikidata files for the places in dbt/seeds/silver/reference/places.csv, as downloaded by ingest/wikidata.py. Wikidata content is CC0.
+    config:
+      external_location: "read_json_objects('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/domain=reference/source=wikidata/dataset={name}/**/*.json', format = 'auto', maximum_object_size = 67108864, filename = true, hive_partitioning = true, hive_types_autocast = false)"
+    tables:
+      - name: entities
+        description: >
+          The full Wikidata record of each place (claims, labels in every language, sitelinks),
+          one file per place per changed version, from Special:EntityData.
+        meta: {layout: "fetched_at=, one file per QID", url: "https://www.wikidata.org/wiki/Special:EntityData/<QID>.json"}
+      - name: properties
+        description: >
+          The Wikidata properties the places use (P625 coordinate location, P1083 maximum
+          capacity...), one file per property: their labels and descriptions say what each
+          field means, like the nflverse dictionaries.
+        meta: {layout: "fetched_at=, one file per PID", url: "https://www.wikidata.org/wiki/Special:EntityData/<PID>.json"}
+      - name: linked_labels
+        description: >
+          English labels and descriptions of the items the places point to (city, country,
+          surface, owner...), up to 50 items per file.
+        meta: {layout: "fetched_at=, items_<n>.json", url: "https://www.wikidata.org/w/api.php?action=wbgetentities&props=labels|descriptions&languages=en"}
