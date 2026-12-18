@@ -50,3 +50,47 @@ models:
         data_tests: [not_null]
       - name: _source_file
         description: "{{ doc('source_file') }}"
+
+  - name: brz_open_meteo__dictionary
+    description: >
+      Open-Meteo's own descriptions of its fields, one row per table row per saved copy.
+      Columns are the union of every table's headers; doc_table says which table a row is
+      from, and the others are null. A variable cell can list several names (e.g.
+      wind_speed_10m wind_speed_80m ...). Filter to the latest fetched_at for "now".
+    columns:
+      - name: doc_table
+        description: Which docs table the row is from (hourly_variables, daily_variables, response_fields, weather_codes, models).
+        data_tests: [not_null]
+      - name: variable
+        description: Variable name(s) as the API spells them; several names separated by spaces.
+      - name: valid_time
+        description: Whether the value is instant or covers the preceding hour (sum, max or mean). hourly_variables only.
+      - name: unit
+        description: The unit (default first, alternatives in brackets).
+      - name: description
+        description: Open-Meteo's description, as published.
+      - name: parameter
+        description: response_fields only. The field name(s) in the API reply.
+      - name: format
+        description: response_fields only. The field's format.
+      - name: code
+        description: weather_codes only. WMO weather code (may list several, e.g. "1, 2, 3").
+      - name: weather_model
+        description: models only. Model name.
+      - name: region
+        description: models only. Area the model covers.
+      - name: national_weather_provider
+        description: models only. Who runs the model.
+      - name: origin_country
+        description: models only.
+      - name: resolution
+        description: models only. Grid spacing.
+      - name: forecast_length
+        description: models only.
+      - name: update_frequency
+        description: models only. How often the model reruns.
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+        data_tests: [not_null]
+      - name: _source_file
+        description: "{{ doc('source_file') }}"

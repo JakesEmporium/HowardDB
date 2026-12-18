@@ -81,5 +81,27 @@ class RequestTests(unittest.TestCase):
             open_meteo.check_reply({"error": True, "reason": "bad"}, 1)
 
 
+class DictionaryTests(unittest.TestCase):
+    PAGE = """<h2>x</h2><table><tr><th>Variable</th><th>Valid time</th><th>Unit</th><th>Description</th></tr>
+      <tr><td><span>temperature_2m</span></td><td>Instant</td><td>&deg;C</td><td>Air temperature</td></tr>
+      <tr><td><span>wind_speed_10m</span><br><span>wind_speed_80m</span></td><td>Instant</td><td>km/h</td><td>Wind
+          speed</td></tr></table>
+      <table><tr><th>Code</th><th>Description</th></tr><tr><td>0</td><td>Clear sky</td></tr></table>"""
+
+    def test_tables_become_csvs_with_published_headers(self):
+        got = open_meteo.docs_csvs(self.PAGE)
+        self.assertEqual(sorted(got), ["hourly_variables", "weather_codes"])
+        text, rows = got["hourly_variables"]
+        self.assertEqual(rows, 2)
+        lines = text.decode("utf-8").splitlines()
+        self.assertEqual(lines[0], "Variable,Valid time,Unit,Description")
+        self.assertEqual(lines[1], "temperature_2m,Instant,\u00b0C,Air temperature")
+        self.assertEqual(lines[2], "wind_speed_10m wind_speed_80m,Instant,km/h,Wind speed")
+
+    def test_header_match_needs_the_identifying_variable(self):
+        page = self.PAGE.replace("temperature_2m<", "temperature_1000hPa<")
+        self.assertNotIn("hourly_variables", open_meteo.docs_csvs(page))
+
+
 if __name__ == "__main__":
     unittest.main()

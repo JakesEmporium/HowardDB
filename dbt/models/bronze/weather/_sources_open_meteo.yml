@@ -22,3 +22,11 @@ sources:
         description: >
           Which place each element of the forecast list is, saved with every snapshot.
         meta: {layout: "fetched_at=, places.json", url: "none (written by the fetcher)"}
+      - name: dictionary
+        description: >
+          What Open-Meteo's fields mean: a CSV of each table on its docs page (hourly and
+          daily variables, response fields, WMO weather codes, models), headers and cells
+          as published. The page itself (docs.html) sits beside them, byte for byte.
+        config:
+          external_location: "read_csv('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/domain=weather/source=open_meteo/dataset=dictionary/**/*.csv', header = true, all_varchar = true, union_by_name = true, filename = true, hive_partitioning = true, hive_types_autocast = false)"
+        meta: {layout: "fetched_at=, docs.html + <table>.csv", url: "https://open-meteo.com/en/docs"}
