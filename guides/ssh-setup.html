@@ -58,12 +58,12 @@ nav.vers a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <header class="band">
 <div class="wrap">
 <span class="tab">HowardDB setup · v2, with Tailscale</span>
-<h1>Tailscale lets the laptop reach the Pi from anywhere. The keys still decide who gets in.</h1>
+<h1>Tailscale lets your devices reach the Pi from anywhere. The keys still decide who gets in.</h1>
 <p class="lede">Tailscale puts your machines on one private network, called a tailnet, that follows them wherever they are. It's a second lock in front of the first: Tailscale decides which devices can reach the Pi, and your SSH keys still decide who can log in.</p>
 
 <figure>
 <div class="scroll">
-<svg class="map" viewBox="0 0 980 600" role="img" aria-label="The laptop, desktop and Pi are all on your tailnet. The laptop can be away from home and still reach the Pi through an encrypted Tailscale tunnel, then logs in with its SSH key as before. Tailscale's coordination server only introduces the devices. The Pi still pulls from GitHub with its deploy key, and you still merge with your GitHub login.">
+<svg class="map" viewBox="0 0 980 600" role="img" aria-label="The laptop, desktop, iPhone and Pi are all on your tailnet. The iPhone can reach the Pi but has no SSH key yet, so it cannot log in. The laptop can be away from home and still reach the Pi through an encrypted Tailscale tunnel, then logs in with its SSH key as before. Tailscale's coordination server only introduces the devices. The Pi still pulls from GitHub with its deploy key, and you still merge with your GitHub login.">
 
 <!-- tailnet -->
 <rect x="14" y="22" width="660" height="560" rx="18" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="10 6"/>
@@ -97,7 +97,21 @@ nav.vers a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <text x="44" y="118" font-size="12.5" fill="currentColor">Tailscale app, signed in</text>
 <text x="16" y="140" font-size="12" fill="var(--mute)">config: ssh pi → Pi's tailnet name</text>
 </g>
-<text x="40" y="358" font-size="12" fill="var(--mute)">e.g. at a coffee shop, on any Wi-Fi</text>
+<text x="40" y="354" font-size="12" fill="var(--mute)">e.g. at a coffee shop, on any Wi-Fi</text>
+
+<!-- iphone -->
+<g transform="translate(40,400)">
+<rect width="220" height="150" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<rect x="20" y="14" width="26" height="46" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M29 54h8" stroke="currentColor" stroke-width="2"/>
+<text x="62" y="32" font-size="15" font-weight="600" fill="currentColor">iPhone</text>
+<text x="62" y="50" font-size="12" fill="var(--mute)">home, or anywhere</text>
+<circle cx="27" cy="82" r="8" fill="var(--red)"/>
+<text x="44" y="87" font-size="12.5" fill="currentColor">Tailscale app, signed in</text>
+<use href="#key" x="16" y="100" width="22" height="22" color="var(--rule)"/>
+<text x="44" y="116" font-size="12.5" fill="var(--mute)">no SSH key yet</text>
+<text x="16" y="140" font-size="12" fill="var(--mute)">can reach the Pi, can't log in</text>
+</g>
+<path d="M260 470 C 340 470, 380 420, 440 384" fill="none" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="3 5"/>
 
 <!-- desktop -->
 <g transform="translate(310,410)">
@@ -116,7 +130,7 @@ nav.vers a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <rect width="230" height="210" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
 <rect x="16" y="16" width="44" height="30" rx="3" fill="var(--slate)"/><circle cx="26" cy="31" r="3" fill="var(--bg)"/>
 <text x="72" y="30" font-size="15" font-weight="600" fill="currentColor">Raspberry Pi "PI_HOST"</text>
-<text x="72" y="47" font-size="12" fill="var(--mute)">user ADMIN_USER · passwords off</text>
+<text x="72" y="47" font-size="12" fill="var(--mute)">ADMIN_USER · no passwords</text>
 <circle cx="27" cy="68" r="8" fill="var(--red)"/>
 <text x="44" y="73" font-size="12.5" fill="currentColor">tailnet name + 100.x address</text>
 <text x="16" y="100" font-size="12.5" font-weight="600" fill="currentColor">~/.ssh/authorized_keys</text>
@@ -153,7 +167,7 @@ nav.vers a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <!-- laptop -> pi tunnel -->
 <path d="M260 262 C 320 262, 350 262, 406 262" fill="none" stroke="var(--red)" stroke-width="9" stroke-opacity=".18" stroke-linecap="round"/>
 <path d="M260 262 C 320 262, 350 262, 406 262" fill="none" stroke="var(--red)" stroke-width="2.5" marker-end="url(#ahr)"/>
-<text x="268" y="240" font-size="12.5" font-weight="600" fill="var(--red)">ssh pi</text>
+<text x="268" y="232" font-size="12.5" font-weight="600" fill="var(--red)">ssh pi</text>
 <text x="268" y="284" font-size="11.5" fill="var(--mute)">encrypted tunnel</text>
 <text x="268" y="298" font-size="11.5" fill="var(--mute)">(WireGuard)</text>
 
@@ -195,6 +209,7 @@ nav.vers a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <div class="cell hot"><h3>New: <code>ssh pi</code> points at the tailnet name</h3><p>In <code>~/.ssh/config</code>, <code>HostName</code> is the Pi's Tailscale name instead of <code>PI_HOST.local</code>, so one command works at home and away.</p></div>
 <div class="cell hot"><h3>New: one more "Are you sure?"</h3><p>The first connection by the new name asks again, because <code>known_hosts</code> files fingerprints by name. It's the same Pi with the same fingerprint, so <code>yes</code> is safe that one time.</p></div>
 <div class="cell"><h3>Same: keys and locks</h3><p>No keys were made or moved. Both locks stay in the Pi's <code>authorized_keys</code>, and ssh-agent still holds your unlocked key.</p></div>
+<div class="cell hot"><h3>New: the iPhone</h3><p>It's on the tailnet, so it can reach the Pi from anywhere. It can't log in yet, though, because it has no SSH key and no lock on the Pi. That's the two locks at work. To use it, an SSH app on the phone would make its own key pair, and the desktop or laptop would add that lock to <code>authorized_keys</code>, just like the laptop in v1.</p></div>
 <div class="cell"><h3>Same: GitHub</h3><p>GitHub isn't on your tailnet. The Pi still pulls with its deploy key, and you still merge with your normal sign-in.</p></div>
 </div>
 </div>
@@ -257,7 +272,7 @@ nav.vers a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <rect width="230" height="200" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
 <rect x="16" y="16" width="44" height="30" rx="3" fill="var(--slate)"/><circle cx="26" cy="31" r="3" fill="var(--bg)"/>
 <text x="72" y="30" font-size="15" font-weight="600" fill="currentColor">Raspberry Pi "PI_HOST"</text>
-<text x="72" y="47" font-size="12" fill="var(--mute)">user ADMIN_USER · passwords off</text>
+<text x="72" y="47" font-size="12" fill="var(--mute)">ADMIN_USER · no passwords</text>
 <text x="16" y="76" font-size="12.5" font-weight="600" fill="currentColor">~/.ssh/authorized_keys</text>
 <rect x="16" y="84" width="198" height="62" rx="6" fill="var(--panel)"/>
 <use href="#lock" x="26" y="92" width="20" height="20" color="var(--slate)"/>
