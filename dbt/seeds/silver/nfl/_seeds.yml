@@ -1,0 +1,22 @@
+version: 2
+
+seeds:
+  - name: nfl_stadium_places
+    description: >
+      Hand-checked map from every nflverse stadium_id (schedules since 1999) to its place.
+      Mapped 2026-12-17 via Wikidata search, every match checked by hand. Add a row when
+      nflverse adds a stadium; tests/schedules_stadium_mapped.sql fails until you do.
+    config:
+      column_types: {stadium_id: varchar, place_id: varchar}
+    columns:
+      - name: stadium_id
+        description: "{{ doc('nflverse__schedules__stadium_id') }}"
+        data_tests: [not_null, unique]
+      - name: place_id
+        description: The place (silver_reference.places) this stadium ID refers to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('places')
+                field: place_id

@@ -1,0 +1,37 @@
+version: 2
+
+seeds:
+  - name: places
+    description: >
+      Hand-checked master list of places HowardDB keeps data for (decision 0008; weather plan
+      decision 3). One row per place. Venues are keyed by their Wikidata item, mapped by hand
+      2026-12-17; ingest/wikidata.py fetches every wikidata_id here. Later kinds: home
+      (local only, never committed), grid (coarse global weather grid, on the UM790).
+    config:
+      column_types: {place_id: varchar, kind: varchar, wikidata_id: varchar, name: varchar, roof_type: varchar, notes: varchar}
+    columns:
+      - name: place_id
+        description: Our key for the place. For a venue, its Wikidata ID.
+        data_tests: [not_null, unique]
+      - name: kind
+        description: What sort of place it is. venue now; home and grid later.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [venue]
+      - name: wikidata_id
+        description: The Wikidata item (Q-number) the place's facts come from. The per-row source of its coordinates.
+      - name: name
+        description: A readable name, for people reading the seed. Silver prefers Wikidata's current English label.
+      - name: roof_type
+        description: >
+          outdoor, dome (fixed roof) or retractable. Set by hand 2026-12-17 (Wikidata has no
+          clean roof field; nflverse's per-game roof is wrong for some 2026 international
+          games). A roof over the stands only counts as outdoor.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [outdoor, dome, retractable]
+      - name: notes
+        description: Anything a user of the place should know, e.g. known nflverse tagging errors.
