@@ -1,0 +1,12 @@
+# Installed by ops/systemd/install.sh.
+[Unit]
+Description=HowardDB: nflverse data dictionaries, monthly on the 2nd
+
+[Timer]
+OnCalendar=*-*-02 04:00:00 UTC
+# A run missed while the server was off happens at the next boot.
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target
