@@ -278,10 +278,10 @@ ol.phase-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px}
       <text class="pl" x="364" y="387">Samba share, read-only · planned</text>
       <!-- um790 -->
       <rect class="box" x="330" y="450" width="320" height="96" rx="10"/>
-      <text class="t" x="350" y="478">Raspberry Pi 4 · PI_HOST · retired 19 Dec</text>
+      <text class="t" x="350" y="478">Raspberry Pi 4 · PI_HOST · off HowardDB</text>
       <text class="s" x="350" y="500">4 GB · ran the pipeline 12–19 Dec</text>
-      <text class="s" x="350" y="520">timers off, kept a week as a fallback</text>
-      <text class="s" x="350" y="538">next role open</text>
+      <text class="s" x="350" y="520">HowardDB removed 19 Dec, deploy key revoked</text>
+      <text class="s" x="350" y="538">now runs the nba-live-feeds Bluesky feed</text>
       <!-- desktop -->
       <rect class="box" x="770" y="20" width="210" height="150" rx="8"/>
       <text class="t" x="786" y="48">Linux desktop</text>
@@ -317,11 +317,11 @@ ol.phase-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px}
       <path class="ar p" d="M490 410V446" marker-end="url(#ahp)"/>
       <text class="lab" x="500" y="434">replaces</text>
     </svg>
-    <figcaption>Arrows show which way data moves. The laptop and desktop also SSH into the server to run commands as <code>ADMIN_USER</code>; that is how you administer it, not how data flows. You can also query the database on the Pi directly, read-only, from a DuckDB terminal. Since 18 Dec, Tailscale puts the laptop, desktop, Pi and iPhone on one private network (the UM790 joined 19 Dec), so <code>ssh pi</code> works from anywhere; SSH keys still decide who logs in, so the iPhone can reach the Pi but has no key to log in yet (<code>guides/ssh-setup.html</code>).</figcaption>
+    <figcaption>Arrows show which way data moves. The laptop and desktop also SSH into the server to run commands as <code>ADMIN_USER</code>; that is how you administer it, not how data flows. You can also query the database on the server directly, read-only, from a DuckDB terminal. Since 18 Dec, Tailscale puts the laptop, desktop, Pi and iPhone on one private network (the UM790 joined 19 Dec), so SSH works from anywhere by each machine's tailnet name; SSH keys still decide who logs in, so the iPhone can reach the machines but has no key to log in yet (<code>guides/ssh-setup.html</code>).</figcaption>
   </figure></div>
 
   <div class="layers">
-    <div class="layer"><h3>Pi · PI_HOST</h3><p>Fetchers, raw files, DuckDB and dbt all run here as <code>PIPELINE_USER</code>, a system user with no login and no sudo. A bad dependency can only reach pipeline files.</p></div>
+    <div class="layer"><h3>UM790 · the server</h3><p>Fetchers, raw files, DuckDB and dbt all run here as <code>PIPELINE_USER</code>, a system user with no login and no sudo. A bad dependency can only reach pipeline files. The Pi ran this row 12–19 Dec; it now holds no HowardDB files and runs only the nba-live-feeds Bluesky feed, whose data HowardDB will ingest later.</p></div>
     <div class="layer"><h3>Linux desktop</h3><p>Pulls a fresh copy of <code>/srv/data</code> before each work session. It has the power for model training; trained models get copied back to the Pi for weekly scoring.</p></div>
     <div class="layer"><h3>Windows laptop</h3><p>Power BI runs only on Windows. It will read gold parquet files from a read-only Samba share. If the dashboard tool ever changes, only this row changes.</p></div>
   </div>
@@ -433,7 +433,7 @@ ol.phase-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px}
 </section>
 
 </div></main>
-<footer><div class="wrap">Sources: <code>README.md</code>, <code>decisions/0002</code>–<code>0008</code>, <code>notes/bronze-inventory.md</code>, <code>notes/ingest-common-spec.md</code>, <code>notes/pi-setup.md</code>, <code>notes/weather-plan.md</code>, <code>dbt/</code> and <code>ingest/</code> in JakesEmporium/HowardDB, 15 Dec 2026 (Sleeper bronze built; weather planned; build phases added, replacing the Dead Pi to Data Stack plan; 16 Dec: known-as-of moved from a platform rule to an analysis consideration; 17 Dec: a bronze model for every nflverse dataset, the venue master from Wikidata, and Open-Meteo forecast snapshots, the first systemd timers and notes/open-items.md; 18 Dec: artifact and repo copy synced, Schedule status per domain, Tailscale; 19 Dec: social became the bluesky domain, decision 0009; the UM790 came online with Debian 13 and a 5 TB drive at /srv/bulk, HowardDB not moved yet; the to-do list moved to GitHub Issues). Lives in the repo at <code>guides/howarddb-map.html</code>; update it when a planned part gets built.</div></footer>
+<footer><div class="wrap">Sources: <code>README.md</code>, <code>decisions/0002</code>–<code>0008</code>, <code>notes/bronze-inventory.md</code>, <code>notes/ingest-common-spec.md</code>, <code>notes/pi-setup.md</code>, <code>notes/weather-plan.md</code>, <code>dbt/</code> and <code>ingest/</code> in JakesEmporium/HowardDB, 15 Dec 2026 (Sleeper bronze built; weather planned; build phases added, replacing the Dead Pi to Data Stack plan; 16 Dec: known-as-of moved from a platform rule to an analysis consideration; 17 Dec: a bronze model for every nflverse dataset, the venue master from Wikidata, and Open-Meteo forecast snapshots, the first systemd timers and notes/open-items.md; 18 Dec: artifact and repo copy synced, Schedule status per domain, Tailscale; 19 Dec: social became the bluesky domain, decision 0009; the UM790 came online with Debian 13 and a 5 TB drive at /srv/bulk, HowardDB not moved yet; the to-do list moved to GitHub Issues; 19 Dec late: HowardDB removed from the Pi, its deploy key revoked, the Pi left running the nba-live-feeds Bluesky feed). Lives in the repo at <code>guides/howarddb-map.html</code>; update it when a planned part gets built.</div></footer>
 
 <script>
 {
@@ -628,8 +628,8 @@ const phases=[
  ['0','Server','done','A box that runs on its own, survives a reboot and can be rebuilt from the repo.',
   ['Headless Linux, key-only SSH, UTC, a pipeline user that owns <code>/srv/data</code>.','<code>notes/pi-setup.md</code> records every step; <code>setup.sh</code> is written from it.','Moved to the UM790 on 19 Dec: <code>setup.sh</code>, <code>/srv/data</code> relayed through the desktop, Pi-sized limits raised, all eight timers installed (issue #12).','Tailscale for access from anywhere: set up 18 Dec. SSH keys are still required.'],
   'You can SSH in by key with no monitor, and it comes back on its own after a reboot.',
-  'The UM790 (Ryzen 9, 32GB) has run the pipeline since 19 Dec; the Pi ran it 12–19 Dec and its next role is open.',
-  {platform:['done','UM790 since 19 Dec · Pi retired']}],
+  'The UM790 (Ryzen 9, 32GB) has run the pipeline since 19 Dec; the Pi ran it 12–19 Dec and, with HowardDB removed, now runs only the nba-live-feeds Bluesky feed.',
+  {platform:['done','UM790 since 19 Dec · Pi off HowardDB']}],
  ['1','Bronze: capture everything','now','Raw files exactly as the source returned them, saved safely, logged every time, with thin views on top.',
   ['One shared ending for every fetcher (<code>ingest/common.py</code>): path builder, atomic save, skip-if-unchanged, fetch log.','Raw laid out as <code>raw/domain=/source=/dataset=/…/fetched_at=</code>.','Snapshot anything perishable (projections, odds, forecasts, rankings); backfill what history exists.','A thin dbt view per dataset: rename, cast, stack. Never merge, dedupe or join.'],
   'You could delete the database and rebuild everything from <code>raw/</code> alone.',
