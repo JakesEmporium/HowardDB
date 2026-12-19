@@ -193,14 +193,14 @@ do there: updates and the sudo rule (both added to `setup.sh` afterwards, steps 
 fetch at once. The move is tracked in issue #12; its steps are in "Moving to a new server"
 below.
 
-## When moving to the mini PC: raise the Pi limits (decided 2026-12-14)
+## When moving to the mini PC: raise the Pi limits (decided 2026-12-14, raised 2026-12-19)
 
-Limits set for the Pi's 4 GB that should go up on the UM790 Pro:
+Limits set for the Pi's 4 GB, raised for the UM790 Pro (32 GB, about 25 usable; 16 cores):
 
-| Setting | Where | Pi value | Why it's low |
-|---|---|---|---|
-| DuckDB `memory_limit` | `dbt/profiles.yml` | `1500MB` | Leaves room for the OS and fetchers on 4 GB |
-| dbt / DuckDB `threads` | `dbt/profiles.yml` | `2` | Fewer parallel queries, less memory at once |
+| Setting | Where | Pi value | UM790 value | Why the Pi's was low |
+|---|---|---|---|---|
+| DuckDB `memory_limit` | `dbt/profiles.yml` | `1500MB` | `12GB` | Leaves room for the OS and fetchers on 4 GB |
+| dbt / DuckDB `threads` | `dbt/profiles.yml` | `2` | `8` | Fewer parallel queries, less memory at once |
 
 Add a row here whenever another Pi-sized limit goes in.
 
