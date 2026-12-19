@@ -1,0 +1,46 @@
+# The public HowardDB website (decision 0011). Built on the server by ops/site/build.sh:
+# site/export.py writes the public extracts, then `quarto render` turns these pages into
+# plain HTML files, which Tailscale Funnel serves. Nothing here touches the database while
+# someone is reading the site.
+#
+# PUBLIC: everything in this folder ends up on the open internet. Pages read only the
+# extracts that export.py writes, and export.py is the one place that decides what is
+# public. Never put a league, a league member or a machine detail on a page (CLAUDE.md).
+project:
+  type: website
+  # Only the pages: export.py and _data.py are build code, not pages.
+  render:
+    - "*.qmd"
+    - "**/*.qmd"
+  # Pages run their Python with the site venv; the data folder comes from the build.
+  execute-dir: project
+
+website:
+  title: "HowardDB"
+  description: "Sports and weather data, collected and modelled at home."
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - text: NFL
+        menu:
+          - href: nfl/fantasy-leaders.qmd
+            text: Fantasy points leaders
+      - href: about.qmd
+        text: About
+  page-footer:
+    left: "Built nightly from HowardDB."
+    right: "NFL data: [nflverse](https://github.com/nflverse/nflverse-data)"
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: false
+
+execute:
+  # A page that fails to run fails the build: better an old site than a broken one.
+  error: false
+  warning: false
+  echo: false

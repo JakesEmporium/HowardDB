@@ -1,0 +1,16 @@
+# The public website (decision 0011), in its own venv on the server:
+# /var/lib/PIPELINE_USER/site-venv. Installed and updated by ops/site/install.sh.
+# Kept apart from the pipeline venv so Jupyter's packages never move dbt's pins.
+#
+# Quarto itself comes from PyPI: the quarto-cli package carries the Quarto binary, so the
+# server needs no .deb and the version is pinned here like everything else.
+quarto-cli>=1.9,<2
+# Same DuckDB major as the pipeline venv (requirements.txt): it reads howarddb.duckdb.
+duckdb>=2.0,<3
+pandas>=3,<4
+plotly>=6,<8
+# Quarto runs the pages' Python through a Jupyter kernel.
+ipykernel>=7,<8
+nbclient>=0.10,<1
+nbformat>=5,<6
+PyYAML>=6,<7

@@ -70,4 +70,5 @@ done
 sleep 5
 systemctl --no-pager --lines=0 status howarddb-dagster-webserver.service howarddb-dagster-daemon.service
 echo
-echo "UI on this machine: http://127.0.0.1:3000. For the tailnet, once: sudo tailscale serve --bg 3000"
+echo "UI on this machine: http://127.0.0.1:3000. For the tailnet, once: sudo tailscale serve --bg --https=8443 3000"
+echo "(port 8443: 443 is the public website, decision 0011)"

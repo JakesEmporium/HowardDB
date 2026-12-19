@@ -159,7 +159,7 @@ After the timers are installed, from the checkout, as `ADMIN_USER`:
 ```
 sudo -u PIPELINE_USER git -C /var/lib/PIPELINE_USER/howarddb pull
 sudo sh /var/lib/PIPELINE_USER/howarddb/ops/dagster/install.sh
-sudo tailscale serve --bg 3000          # once: the UI on the tailnet
+sudo tailscale serve --bg --https=8443 3000   # once: the UI on the tailnet (8443: see step 12)
 ```
 
 - `install.sh` makes Dagster's own venv (`/var/lib/PIPELINE_USER/dagster-venv`), puts
@@ -167,13 +167,49 @@ sudo tailscale serve --bg 3000          # once: the UI on the tailnet
   the code loads, then installs and restarts `howarddb-dagster-webserver` and
   `howarddb-dagster-daemon`. Rerun it after every pull that changes `dbt/`, `orchestrate/`
   or `requirements-dagster.txt`.
-- The UI listens on `127.0.0.1:3000` only. `tailscale serve --bg 3000` publishes it to
-  the tailnet as `https://PI_HOST.<tailnet>.ts.net` and stays on across reboots; the
+- The UI listens on `127.0.0.1:3000` only. `tailscale serve --bg --https=8443 3000` publishes
+  it to the tailnet as `https://PI_HOST.<tailnet>.ts.net:8443` and stays on across reboots
+  (it was on port 443 until step 12 gave 443 to the public website); the
   first time, it may print a link to turn on HTTPS certificates for the tailnet. Undo
   with `sudo tailscale serve reset`. Without it: `ssh -L 3000:localhost:3000 PI_HOST`,
   then http://localhost:3000, or let VS Code Remote-SSH forward port 3000.
 - Logs: `journalctl -u howarddb-dagster-webserver -u howarddb-dagster-daemon -f`.
 - Nothing is scheduled in Dagster yet; the timers keep fetching (issue #35).
+
+## 12. Public website (2026-12-19, decision 0011)
+
+The site is plain files built each night from `site/` and served to the internet by
+Tailscale Funnel. Only `/srv/data/site/www` is public; Dagster, SSH and the database stay
+on the tailnet. From the checkout, as `ADMIN_USER`:
+
+```
+sudo -u PIPELINE_USER git -C /var/lib/PIPELINE_USER/howarddb pull
+sudo sh /var/lib/PIPELINE_USER/howarddb/ops/site/install.sh
+sudo systemctl start howarddb-site          # first build, about a minute
+journalctl -u howarddb-site -n 30           # ends with "published N pages"
+```
+
+Then once, to move Dagster off port 443 and publish the site there:
+
+```
+sudo tailscale serve --https=443 off               # Dagster's old address
+sudo tailscale serve --bg --https=8443 3000        # Dagster again, tailnet only
+sudo tailscale funnel --bg /srv/data/site/www      # the site, public, on 443
+sudo tailscale funnel status                       # 443 "(Funnel on)", 8443 "(tailnet only)"
+```
+
+- The first `tailscale funnel` may print a link to turn Funnel on for the tailnet (an
+  admin-console setting that lets this machine use it). Open it, approve, rerun the command.
+- The public address is `https://PI_HOST.<tailnet>.ts.net`. Check it from a phone with
+  Wi-Fi and Tailscale off: that is what a visitor sees. Dagster is now
+  `https://PI_HOST.<tailnet>.ts.net:8443`, on the tailnet only.
+- Take the site offline: `sudo tailscale funnel --https=443 off`. The nightly build keeps
+  running harmlessly.
+- A change to a page in `site/` needs only a pull: the next build picks it up (or
+  `sudo systemctl start howarddb-site` to see it now). Rerun `install.sh` after a pull
+  that changes `requirements-site.txt` or `ops/site/`.
+- Builds land in `/srv/data/site/www` (files 640, owned by `PIPELINE_USER`); tailscaled
+  runs as root, so it can read them.
 
 ## Result (2026-12-13)
 

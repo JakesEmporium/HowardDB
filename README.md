@@ -22,6 +22,8 @@ started on (`notes/pi-setup.md`).
   cleaned in its own silver, and domains meet in gold (decision 0008).
 - Projects that only *use* the data (analyses, R charts, Power BI) may live in their
   own repos and read the shared silver and gold.
+- **Public website:** Quarto pages in `site/`, rebuilt nightly from public extracts and
+  served by Tailscale Funnel (decision 0011). Only public sources, never league data.
 
 ## Start here: the build plan and map
 
@@ -67,6 +69,8 @@ setup.sh       turns a fresh Debian box into the server (notes/pi-setup.md expla
 ops/systemd/   the server's services and timers (placeholders; install.sh fills them in)
 ops/dagster/   Dagster on the server: its services and install.sh (decision 0010)
 orchestrate/   Dagster code: dbt models as assets (requirements-dagster.txt, own venv)
+site/          the public website: Quarto pages + export.py, the list of what is public (decision 0011)
+ops/site/      the site's nightly build and install.sh (requirements-site.txt, own venv)
 tests/         python3 -m unittest -v
 config/        settings the fetchers read (leagues.example.yml; the real leagues.yml is local only)
 guides/        explainers and diagrams for people: the build plan + map, SSH setup

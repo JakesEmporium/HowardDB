@@ -1,0 +1,102 @@
+---
+title: "NFL fantasy points leaders"
+format: dashboard
+---
+
+```{python}
+import plotly.express as px
+
+from _data import built_at, extract
+
+season = extract("nfl_fantasy_season")
+weekly = extract("nfl_fantasy_weekly")
+year = int(season["season"].max())
+top = season.sort_values("points_ppr", ascending=False)
+weeks = int(weekly["week"].max())
+
+POSITIONS = ["QB", "RB", "WR", "TE"]
+# One colour per position, the same on every chart.
+COLOURS = {"QB": "#4C78A8", "RB": "#F58518", "WR": "#54A24B", "TE": "#B279A2"}
+
+
+def leaders_chart(frame, n=20):
+    # Position goes in the label, not a legend: Plotly legends overlap in dashboard cards.
+    frame = frame.head(n).iloc[::-1].assign(label=lambda d: d["player"] + " · " + d["position"])
+    fig = px.bar(
+        frame, x="points_ppr", y="label", color="position", orientation="h",
+        color_discrete_map=COLOURS, hover_data=["team", "games", "ppr_per_game"],
+        labels={"points_ppr": "PPR points", "label": "", "position": "Position"},
+    )
+    fig.update_layout(margin=dict(l=0, r=0, t=10, b=0), showlegend=False,
+                      yaxis_categoryorder="total ascending")
+    return fig
+
+
+def weekly_chart(position, n=5):
+    names = top[top["position"] == position].head(n)["player_id"]
+    frame = weekly[weekly["player_id"].isin(names)].sort_values("week")
+    fig = px.line(
+        frame, x="week", y="points_ppr", color="player", markers=True,
+        labels={"points_ppr": "PPR points", "week": "Week", "player": ""},
+    )
+    # Names at the end of each line instead of a legend (see leaders_chart).
+    last = frame.groupby("player").tail(1)
+    for trace in fig.data:
+        row = last[last["player"] == trace.name].iloc[0]
+        fig.add_annotation(x=row["week"], y=row["points_ppr"], text=trace.name,
+                           showarrow=False, xanchor="left", xshift=6,
+                           font=dict(color=trace.line.color))
+    fig.update_layout(margin=dict(l=0, r=120, t=10, b=0), showlegend=False)
+    return fig
+```
+
+## Row {height=20%}
+
+```{python}
+#| content: valuebox
+#| title: "Season"
+dict(icon="calendar", color="primary", value=str(year))
+```
+
+```{python}
+#| content: valuebox
+#| title: "Weeks played"
+dict(icon="list-ol", color="success", value=str(weeks))
+```
+
+```{python}
+#| content: valuebox
+#| title: "Data as of"
+dict(icon="clock", color="light", value=built_at())
+```
+
+## Row {height=80%}
+
+### Column {width=50%}
+
+```{python}
+#| title: "Top 20, all positions (PPR)"
+leaders_chart(top)
+```
+
+### Column {.tabset title="Top 5 by position, week by week (PPR)"}
+
+```{python}
+#| title: "QB"
+weekly_chart("QB")
+```
+
+```{python}
+#| title: "RB"
+weekly_chart("RB")
+```
+
+```{python}
+#| title: "WR"
+weekly_chart("WR")
+```
+
+```{python}
+#| title: "TE"
+weekly_chart("TE")
+```
