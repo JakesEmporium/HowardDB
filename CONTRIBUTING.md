@@ -55,6 +55,17 @@ private" and "Block command line pushes that expose my email" turned on.
   description before it is used. Where the source has none, Jake writes it. Known gaps are
   listed in `notes/inbox.md` ("Data dictionary gaps").
 
+## Issues and the project board
+
+The to-do list lives in GitHub Issues, one label each: `story`, `improvement`,
+`documentation`, `bug`, `chore`. The issue forms under `.github/ISSUE_TEMPLATE/` set the
+label. Close an issue from the PR that finishes it (`Closes #N` in the description).
+
+**Issues, comments and the project board are public, and their edit history is kept.**
+Everything under "No personal data in the repo" applies to them, and the gitleaks checks
+don't scan them, so check by eye before posting. Logs and error output pasted into an
+issue use the README placeholders. Anything personal stays out of GitHub entirely.
+
 ## Set up the guardrails
 
 Two checks run [gitleaks](https://github.com/gitleaks/gitleaks) with the same rules:

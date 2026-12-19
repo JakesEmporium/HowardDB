@@ -79,8 +79,9 @@ immediately with a date and move on. Don't organize it in the moment — that fr
 is what stops people capturing ideas at all. Sorting happens later, when you have
 several and can see the shape.
 
-**notes/open-items.md** is the short list of what's waiting on Jake's review and what's
-next. Read it at the start of a session; tick items off when done.
+**GitHub Issues** hold the to-do list: what's waiting on Jake's review and what's next,
+one label each (story, improvement, documentation, bug, chore), shown on a project board.
+`notes/open-items.md` points there.
 
 **decisions/** is different: one file per real decision, numbered, never edited after
 the fact. When you change your mind you write a new one and mark the old as superseded.
