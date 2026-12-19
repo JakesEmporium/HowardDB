@@ -2,7 +2,7 @@
 
 A personal database: one place that collects, keeps and transforms data for
 every interest. **Fantasy football (NFL) is the first portion being built**; NBA,
-Premier League, weather, social media and more follow, each as its own domain.
+Premier League, weather, Bluesky and more follow, each as its own domain.
 A hobby project for learning data engineering end to end. See
 `decisions/0006-howarddb-personal-data-platform.md` for the scope.
 
@@ -15,7 +15,8 @@ Runs on a Raspberry Pi 4 for now, a MINISFORUM UM790 Pro later (`notes/pi-setup.
 - **Database:** one DuckDB file, `/srv/data/db/howarddb.duckdb`, built by dbt (`dbt/`).
   Schemas are `<layer>_<domain>`: `bronze_nfl`, `silver_nfl`, `gold_nfl`, later
   `bronze_weather` and so on, set by the folder a model sits in.
-- **Domains:** `nfl` now; `nba`, `epl`, `weather`, `social` planned. Weather is
+- **Domains:** `nfl` now; `nba`, `epl`, `weather`, `bluesky` planned (`bluesky` replaced
+  `social`, decision 0009). Weather is
   keyed by place and time, not by game, so any domain can use it. Each domain is
   cleaned in its own silver, and domains meet in gold (decision 0008).
 - Projects that only *use* the data (analyses, R charts, Power BI) may live in their
