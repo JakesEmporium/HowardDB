@@ -25,6 +25,14 @@ and history stay in `notes/inbox.md`.
       for the next 17:00 UTC run: `sudo systemctl start howarddb-sleeper` and check with
       `journalctl -u howarddb-sleeper --since today --no-pager` (ends "done: 0 failed").
 
+## In progress: move to the UM790 (`notes/pi-setup.md`, "Moving to a new server")
+
+- [x] UM790 has Debian 13, Tailscale, and the desktop's key for `ADMIN_USER` (checked 2026-12-19).
+- [x] `setup.sh` run on it (2026-12-19): UTC, keys-only SSH, pipeline user, `/srv/data`,
+      deploy key, clone, venv. Note: it got dbt-duckdb 1.12.0 (Pi has 1.11.1; unpinned).
+- [ ] Cutover: stop the Pi's timers, copy `/srv/data` and `config/leagues.yml`, raise the
+      Pi limits, run `install.sh`, repoint `ssh pi` and the desktop pull.
+
 ## Check
 
 - [ ] **First scheduled run of each new timer**: `systemctl list-timers 'howarddb-*'` (LAST

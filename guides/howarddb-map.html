@@ -447,7 +447,7 @@ const repo=[
   ['.gitignore','Keeps data files, .duckdb databases, .env secrets and the real local config files out of git.'],
   ['.gitleaks.toml, .pre-commit-config.yaml','The no-personal-data scan: gitleaks runs before every commit. Real values to look for sit in a gitignored .gitleaks.local.toml (example committed beside it).'],
   ['.github/workflows/pii-scan.yml','The same scan on GitHub for every push and pull request.'],
-  ['setup.sh','One script that turns a fresh box into the server, written from notes/pi-setup.md. Makes the mini PC move repeatable.',1],
+  ['setup.sh','One script that turns a fresh box into the server, written from notes/pi-setup.md. Makes the mini PC move repeatable. Run as: sudo sh setup.sh PIPELINE_USER. Stops before /srv/data and the timers, which move at cutover.'],
   ['config/','Settings the fetchers read.',0,[
    ['leagues.example.yml','The format, with fake IDs. Copy it to leagues.yml.'],
    ['leagues.yml','Your 8 Sleeper leagues (one marked primary), kept in a local file git ignores. One ID each; earlier seasons are found through previous_league_id.']]],
