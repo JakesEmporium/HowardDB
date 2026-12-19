@@ -18,6 +18,8 @@ Decided 2026-12-13: **`sport=` is the top level** (`sport=nfl` now; NBA and Prem
 League later), so other sports sit beside NFL without renaming anything.
 **Changed 2026-12-14: the top level is `domain=`**, not `sport=`, so non-sport
 subjects get their own folder too: `domain=nfl`, `nba`, `epl`, `weather`, `social`.
+**Changed 2026-12-19 (decision 0009): `social` became `bluesky`**, organized by topic at
+the `source=` level (`source=nba_feed` first).
 Weather is keyed by place and time, not by game, so other projects can use it; silver
 joins it to games. `fetched_at` in
 paths is compact UTC (`20261213T183000Z`), not full ISO; see `ingest-common-spec.md`.

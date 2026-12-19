@@ -35,6 +35,11 @@ and history stay in `notes/inbox.md`.
       column) and `journalctl -u howarddb-open-meteo-forecast --since today --no-pager`
       (should end "saved forecast 53 places").
 
+## Planned: Bluesky (`nba_feed`, decision 0009)
+
+- [ ] Ingest the nba-live-feeds tables into `bronze_bluesky` once that project's schema is
+      final (its step 4b). Open: how deleted posts carry through.
+
 ## Next up: weather (`notes/weather-plan.md`)
 
 - [ ] Observed weather for every game: Open-Meteo historical, hourly; 15-minute where
