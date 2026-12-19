@@ -432,7 +432,7 @@ ol.phase-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px}
 </section>
 
 </div></main>
-<footer><div class="wrap">Sources: <code>README.md</code>, <code>decisions/0002</code>–<code>0008</code>, <code>notes/bronze-inventory.md</code>, <code>notes/ingest-common-spec.md</code>, <code>notes/pi-setup.md</code>, <code>notes/weather-plan.md</code>, <code>dbt/</code> and <code>ingest/</code> in JakesEmporium/HowardDB, 15 Dec 2026 (Sleeper bronze built; weather planned; build phases added, replacing the Dead Pi to Data Stack plan; 16 Dec: known-as-of moved from a platform rule to an analysis consideration; 17 Dec: a bronze model for every nflverse dataset, the venue master from Wikidata, and Open-Meteo forecast snapshots, the first systemd timers and notes/open-items.md; 18 Dec: artifact and repo copy synced, Schedule status per domain, Tailscale; 19 Dec: social became the bluesky domain, decision 0009). Lives in the repo at <code>guides/howarddb-map.html</code>; update it when a planned part gets built.</div></footer>
+<footer><div class="wrap">Sources: <code>README.md</code>, <code>decisions/0002</code>–<code>0008</code>, <code>notes/bronze-inventory.md</code>, <code>notes/ingest-common-spec.md</code>, <code>notes/pi-setup.md</code>, <code>notes/weather-plan.md</code>, <code>dbt/</code> and <code>ingest/</code> in JakesEmporium/HowardDB, 15 Dec 2026 (Sleeper bronze built; weather planned; build phases added, replacing the Dead Pi to Data Stack plan; 16 Dec: known-as-of moved from a platform rule to an analysis consideration; 17 Dec: a bronze model for every nflverse dataset, the venue master from Wikidata, and Open-Meteo forecast snapshots, the first systemd timers and notes/open-items.md; 18 Dec: artifact and repo copy synced, Schedule status per domain, Tailscale; 19 Dec: social became the bluesky domain, decision 0009; the to-do list moved to GitHub Issues). Lives in the repo at <code>guides/howarddb-map.html</code>; update it when a planned part gets built.</div></footer>
 
 <script>
 {
@@ -442,7 +442,7 @@ const repo=[
  ['howarddb/','',0,[
   ['README.md','Start here: what HowardDB is and how the folders work.'],
   ['requirements.txt','Python packages for the server venv: dbt-core (pinned below 1.14), dbt-duckdb, duckdb, rdata (reads the nflverse dictionaries).'],
-  ['CLAUDE.md','Standing rules for Claude sessions: no personal data, ever; read notes/open-items.md first; keep this map updated.'],
+  ['CLAUDE.md','Standing rules for Claude sessions: no personal data, ever; read the open GitHub issues first; keep this map updated.'],
   ['CONTRIBUTING.md','The guardrails: no personal data, real values only in gitignored local files, noreply commits, and every column gets a description.'],
   ['.gitignore','Keeps data files, .duckdb databases, .env secrets and the real local config files out of git.'],
   ['.gitleaks.toml, .pre-commit-config.yaml','The no-personal-data scan: gitleaks runs before every commit. Real values to look for sit in a gitignored .gitleaks.local.toml (example committed beside it).'],
@@ -520,7 +520,7 @@ const repo=[
    ['howarddb-map.html','This page.']]],
   ['notes/','Thinking in progress.',0,[
    ['inbox.md','Quick capture: dump ideas with a date, sort later.'],
-   ['open-items.md','The short list: what is waiting on Jake\'s review and what is next. Read it first each session.'],
+   ['open-items.md','Points to GitHub Issues, which hold the to-do list since 19 Dec 2026.'],
    ['weather-plan.md','The weather decisions and what comes next: observed weather, past forecasts from 2024, game-day polling, silver weather.'],
    ['pi-setup.md','Every server setup command, in order, with gotchas. Source for setup.sh.'],
    ['bronze-inventory.md','Every source and dataset, how often it is fetched, and the path rules.'],
