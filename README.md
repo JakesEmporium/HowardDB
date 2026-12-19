@@ -6,7 +6,8 @@ Premier League, weather, Bluesky and more follow, each as its own domain.
 A hobby project for learning data engineering end to end. See
 `decisions/0006-howarddb-personal-data-platform.md` for the scope.
 
-Runs on a Raspberry Pi 4 for now, a MINISFORUM UM790 Pro later (`notes/pi-setup.md`).
+Runs on a Raspberry Pi 4 for now. A MINISFORUM UM790 Pro (Debian 13) is online and takes over
+next (`notes/pi-setup.md`).
 
 ## How the data is laid out
 
@@ -79,8 +80,9 @@ immediately with a date and move on. Don't organize it in the moment — that fr
 is what stops people capturing ideas at all. Sorting happens later, when you have
 several and can see the shape.
 
-**notes/open-items.md** is the short list of what's waiting on Jake's review and what's
-next. Read it at the start of a session; tick items off when done.
+**GitHub Issues** hold the to-do list: what's waiting on Jake's review and what's next,
+one label each (story, improvement, documentation, bug, chore), shown on a project board.
+`notes/open-items.md` points there.
 
 **decisions/** is different: one file per real decision, numbered, never edited after
 the fact. When you change your mind you write a new one and mark the old as superseded.
