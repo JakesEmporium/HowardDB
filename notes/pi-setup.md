@@ -147,6 +147,29 @@ already let in can add another key. Laptop setup:
 - systemd units and timers (`UMask=0027`)
 - Samba read-only share for gold exports (0005)
 
+## The UM790 (2026-12-19)
+
+The UM790 Pro replaces the Pi. Installed so far:
+
+- Debian 13 amd64 netinst from a USB stick (a 5 TB USB hard drive was too slow to boot the
+  installer). Root password left blank, so root is locked and `ADMIN_USER` has sudo.
+- Guided partitioning, whole NVMe, LVM, one partition: LVM lets a second NVMe join later or
+  become its own volume for `/srv/data`.
+- Software: SSH server and standard system utilities only (headless).
+- BIOS: power on after AC loss, so a power cut doesn't leave it off.
+- Tailscale, with key expiry off for this machine.
+- The 5 TB USB drive: ext4, label `bulk`, mounted at `/srv/bulk`. In `/etc/fstab` by label,
+  never `/dev/sdX` (USB names change between boots), with `nofail` so a missing drive
+  doesn't stop boot:
+
+  ```
+  LABEL=bulk /srv/bulk ext4 defaults,nofail 0 2
+  ```
+
+Still to do there: key-only SSH, updates, UTC, then steps 1-6 above with its own deploy key
+(not the Pi's), and the sudo rule. Timers only after the Pi's are stopped, so the two never
+fetch at once. The move itself is in `notes/open-items.md`.
+
 ## When moving to the mini PC: raise the Pi limits (decided 2026-12-14)
 
 Limits set for the Pi's 4 GB that should go up on the UM790 Pro:
