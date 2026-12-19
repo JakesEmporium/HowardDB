@@ -1,0 +1,15 @@
+---
+title: "HowardDB"
+---
+
+HowardDB is a personal data platform: it collects sports and weather data every day,
+keeps the history, and models it into tables for analysis. This site shows some of what
+it holds. It is rebuilt every night from the latest data.
+
+## Dashboards
+
+- [NFL fantasy points leaders](nfl/fantasy-leaders.qmd): who scored the most fantasy
+  points this season, by position and by week.
+
+More pages arrive as the platform grows: NFL first, then NBA, the Premier League and
+weather.

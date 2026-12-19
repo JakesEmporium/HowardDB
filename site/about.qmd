@@ -1,0 +1,21 @@
+---
+title: "About"
+---
+
+HowardDB is a hobby project for learning data engineering end to end: fetching raw data
+on a schedule, keeping every version, and modelling it with dbt into bronze, silver and
+gold layers in DuckDB. The code is public on GitHub.
+
+## How this site is built
+
+Every night a job on the server writes small, public extracts of the data, then
+[Quarto](https://quarto.org) turns pages like this one into plain HTML files. The site is
+only files: no database or app is reachable from the internet.
+
+## Data sources
+
+- NFL statistics: [nflverse](https://github.com/nflverse/nflverse-data). Thanks to the
+  nflverse team for keeping this data open.
+
+Numbers here may lag the real world by a day, and early-season numbers change as games
+are corrected.

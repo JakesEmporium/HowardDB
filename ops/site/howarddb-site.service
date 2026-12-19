@@ -1,0 +1,20 @@
+# Installed by ops/site/install.sh, which fills in the @...@ values on the server.
+[Unit]
+Description=HowardDB: build the public website (decision 0011)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@PIPELINE_USER@
+Group=@PIPELINE_USER@
+WorkingDirectory=@REPO@
+Environment=PIPELINE_DATA_ROOT=@DATA_ROOT@
+Environment=HOWARDDB_REPO=@REPO@
+Environment=SITE_VENV=@SITE_VENV@
+# Files 640, folders 750. tailscaled runs as root, so it can still serve them.
+UMask=0027
+ExecStart=/bin/sh @REPO@/ops/site/build.sh
+Nice=10
+# export.py waits up to 20 minutes for dbt to release the database.
+TimeoutStartSec=45min

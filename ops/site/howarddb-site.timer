@@ -1,0 +1,11 @@
+# Installed by ops/site/install.sh.
+[Unit]
+Description=HowardDB: rebuild the public website daily, after the 10:00 UTC nflverse refresh
+
+[Timer]
+OnCalendar=*-*-* 11:00:00 UTC
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

@@ -29,3 +29,8 @@ config/leagues.yml
 .gitleaks.local.toml
 # Rule of thumb: real values go in a gitignored file; a committed *.example.* file
 # next to it shows the format. See CONTRIBUTING.md.
+
+# Quarto (the public website, site/): its cache; builds go to /srv/data/site
+site/.quarto/
+site/_site/
+site/data/
