@@ -224,7 +224,7 @@ nav.vers a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <div class="cell"><h3>WireGuard</h3><p>The encryption under the hood. Devices connect directly when they can, and through a Tailscale relay when a network blocks that. Either way the traffic stays encrypted.</p></div>
 <div class="cell"><h3>MagicDNS</h3><p>Gives each device a name on the tailnet, so you type the Pi's name instead of its <code>100.x</code> address.</p></div>
 </div>
-<p class="note" style="margin-top:28px">When the UM790 mini PC arrives: install Tailscale and sign in, add the laptop's and desktop's locks to its <code>authorized_keys</code>, give it its own deploy key, then point <code>ssh pi</code> (or a new alias) at its tailnet name.</p>
+<p class="note" style="margin-top:28px">The UM790 mini PC has been the server since 19 Dec, set up this way: Tailscale, the desktop's lock in its <code>authorized_keys</code>, its own deploy key. Add the laptop's lock from the desktop, and point the laptop's <code>ssh pi</code> (or a new alias) at the UM790's tailnet name.</p>
 </div>
 </section>
 </div>
@@ -284,9 +284,9 @@ nav.vers a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </g>
 
 <!-- future mini pc -->
-<g transform="translate(390,420)" opacity=".45">
+<g transform="translate(390,420)" opacity=".8">
 <rect width="230" height="92" rx="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5"/>
-<text x="16" y="30" font-size="14" font-weight="600" fill="currentColor">UM790 mini PC (coming)</text>
+<text x="16" y="30" font-size="14" font-weight="600" fill="currentColor">UM790 mini PC (the server since 19 Dec)</text>
 <text x="16" y="52" font-size="12" fill="currentColor">Replaces the Pi. Same recipe:</text>
 <text x="16" y="70" font-size="12" fill="currentColor">add both locks, give it a deploy key</text>
 </g>
@@ -396,7 +396,7 @@ nav.vers a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <div class="cell"><h3>ssh-agent</h3><p>Holds your unlocked key in memory, so you type the passphrase once per login session instead of on every connection.</p></div>
 <div class="cell"><h3><code>PI_HOST.local</code> and <code>PI_IP</code></h3><p>The first is your network's way of finding the Pi by name; the second is its actual address. Both only work at home until Tailscale is set up.</p></div>
 </div>
-<p class="note" style="margin-top:28px">When the UM790 mini PC arrives, it works the same way: add the laptop's and desktop's locks to its <code>authorized_keys</code>, and give it its own deploy key for GitHub.</p>
+<p class="note" style="margin-top:28px">The UM790 mini PC (the server since 19 Dec) works the same way: the laptop's and desktop's locks in its <code>authorized_keys</code>, and its own deploy key for GitHub.</p>
 </div>
 </section>
 </div>

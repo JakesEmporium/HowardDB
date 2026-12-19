@@ -170,7 +170,7 @@ ADMIN_USER ALL=(PIPELINE_USER) NOPASSWD: ALL      # /etc/sudoers.d/howarddb, mod
 
 ## The UM790 (2026-12-19)
 
-The UM790 Pro replaces the Pi. Installed so far:
+The UM790 Pro replaced the Pi on 2026-12-19 (cutover below). Installed first:
 
 - Debian 13 amd64 netinst from a USB stick (a 5 TB USB hard drive was too slow to boot the
   installer). Root password left blank, so root is locked and `ADMIN_USER` has sudo.
@@ -189,9 +189,16 @@ The UM790 Pro replaces the Pi. Installed so far:
 
 `setup.sh` run on it (later the same day): key-only SSH, UTC, steps 1-6 with its own deploy
 key (not the Pi's). It got dbt-duckdb 1.12.0 (the Pi has 1.11.1; it isn't pinned). Still to
-do there: updates and the sudo rule (both added to `setup.sh` afterwards, steps 9 and 10). Timers only after the Pi's are stopped, so the two never
-fetch at once. The move is tracked in issue #12; its steps are in "Moving to a new server"
-below.
+do there: updates and the sudo rule (both added to `setup.sh` afterwards, steps 9 and 10). Then the move (issue #12), by the steps in "Moving to a new server" below:
+
+- First copy: 1.8 GB, 1,569 files, relayed through the desktop, checksums identical;
+  `config/leagues.yml` copied (no `.env` existed).
+- Cutover, 21:25-21:30 UTC: the Pi's 3 timers disabled; final pass had nothing new; limits
+  raised (PR #34); `dbt build` 187/187; `install.sh` installed all 8 timers (the Sleeper and
+  nflverse ones were never on the Pi, #16); `howarddb-sleeper` smoke test: 56 saved,
+  21 unchanged, 0 failed.
+- Left: the Pi stays untouched until about 2026-12-26, then its HowardDB copy and deploy key
+  go (#12). No `ssh pi` alias existed on the desktop; the laptop's, if any, needs repointing.
 
 ## When moving to the mini PC: raise the Pi limits (decided 2026-12-14, raised 2026-12-19)
 

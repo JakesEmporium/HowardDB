@@ -23,6 +23,9 @@ machine should open the Pi's live DuckDB file over the network.
 
 The Pi is the only machine that writes pipeline data. The others read copies or exports.
 
+Amended 2026-12-19: the server is now the MINISFORUM UM790 Pro, not the Pi. The Pi's row
+moved to it unchanged (`notes/pi-setup.md`, "The UM790"). Read "Pi" below as "the server".
+
 ## Consequences
 
 - ~~The nightly backup to the desktop doubles as the analysis copy.~~ Amended 2026-12-13:
