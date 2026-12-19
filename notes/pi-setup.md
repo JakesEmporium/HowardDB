@@ -197,8 +197,13 @@ do there: updates and the sudo rule (both added to `setup.sh` afterwards, steps 
   raised (PR #34); `dbt build` 187/187; `install.sh` installed all 8 timers (the Sleeper and
   nflverse ones were never on the Pi, #16); `howarddb-sleeper` smoke test: 56 saved,
   21 unchanged, 0 failed.
-- Left: the Pi stays untouched until about 2026-12-26, then its HowardDB copy and deploy key
-  go (#12). No `ssh pi` alias existed on the desktop; the laptop's, if any, needs repointing.
+- Pi cleanup, 2026-12-19 (brought forward from about 2026-12-26 by Jake, #12): the HowardDB
+  timer units, `/srv/data/raw` and `/srv/data/db`, the clone, the venv and the deploy key
+  files removed from the Pi; the Pi's deploy key deleted on GitHub. Left on the Pi: an empty
+  `/srv/data`, `PIPELINE_USER` and its sudo rule, and the nba-live-feeds Bluesky feed
+  (`nba-feed-listener`, `nba-feed-server`), whose data moves when HowardDB ingests it
+  (decision 0009). The desktop reaches the Pi by an alias named for the feed, not `pi`; the
+  laptop's `pi` alias, if any, still points at the Pi.
 
 ## When moving to the mini PC: raise the Pi limits (decided 2026-12-14, raised 2026-12-19)
 
