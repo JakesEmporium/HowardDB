@@ -1,0 +1,9 @@
+# Dagster, in its own venv on the server (decision 0010): /var/lib/PIPELINE_USER/dagster-venv.
+# Kept apart from requirements.txt on purpose: installing Dagster into the pipeline venv
+# upgrades protobuf past what dbt allows (dbt-common wants protobuf<7). Dagster runs dbt
+# through the pipeline venv's own `dbt`, so the two never share packages.
+# Installed and updated by ops/dagster/install.sh. dagster and dagster-webserver release
+# together, and dagster-dbt 0.29.x goes with dagster 1.13.x.
+dagster>=1.13,<1.14
+dagster-webserver>=1.13,<1.14
+dagster-dbt>=0.29,<0.30

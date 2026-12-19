@@ -65,6 +65,8 @@ dbt/           dbt Core project: bronze/silver/gold models by domain
 tools/         small helpers, e.g. bronze_overview.py, pii_scan.sh
 setup.sh       turns a fresh Debian box into the server (notes/pi-setup.md explains it)
 ops/systemd/   the server's services and timers (placeholders; install.sh fills them in)
+ops/dagster/   Dagster on the server: its services and install.sh (decision 0010)
+orchestrate/   Dagster code: dbt models as assets (requirements-dagster.txt, own venv)
 tests/         python3 -m unittest -v
 config/        settings the fetchers read (leagues.example.yml; the real leagues.yml is local only)
 guides/        explainers and diagrams for people: the build plan + map, SSH setup

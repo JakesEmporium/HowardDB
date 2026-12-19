@@ -152,6 +152,29 @@ ADMIN_USER ALL=(PIPELINE_USER) NOPASSWD: ALL      # /etc/sudoers.d/howarddb, mod
   can lock out sudo entirely.
 - Not on the Pi.
 
+## 11. Dagster (2026-12-19, decision 0010)
+
+After the timers are installed, from the checkout, as `ADMIN_USER`:
+
+```
+sudo -u PIPELINE_USER git -C /var/lib/PIPELINE_USER/howarddb pull
+sudo sh /var/lib/PIPELINE_USER/howarddb/ops/dagster/install.sh
+sudo tailscale serve --bg 3000          # once: the UI on the tailnet
+```
+
+- `install.sh` makes Dagster's own venv (`/var/lib/PIPELINE_USER/dagster-venv`), puts
+  `dagster.yaml` in `/srv/data/dagster`, runs `dbt parse` into `dbt/target/dagster/`, checks
+  the code loads, then installs and restarts `howarddb-dagster-webserver` and
+  `howarddb-dagster-daemon`. Rerun it after every pull that changes `dbt/`, `orchestrate/`
+  or `requirements-dagster.txt`.
+- The UI listens on `127.0.0.1:3000` only. `tailscale serve --bg 3000` publishes it to
+  the tailnet as `https://PI_HOST.<tailnet>.ts.net` and stays on across reboots; the
+  first time, it may print a link to turn on HTTPS certificates for the tailnet. Undo
+  with `sudo tailscale serve reset`. Without it: `ssh -L 3000:localhost:3000 PI_HOST`,
+  then http://localhost:3000, or let VS Code Remote-SSH forward port 3000.
+- Logs: `journalctl -u howarddb-dagster-webserver -u howarddb-dagster-daemon -f`.
+- Nothing is scheduled in Dagster yet; the timers keep fetching (issue #35).
+
 ## Result (2026-12-13)
 
 | Path | Owner | Mode |
@@ -165,7 +188,7 @@ ADMIN_USER ALL=(PIPELINE_USER) NOPASSWD: ALL      # /etc/sudoers.d/howarddb, mod
 ## Still to add when they exist
 
 - `.env` (600) for secrets
-- systemd units and timers (`UMask=0027`)
+- systemd units and timers (`UMask=0027`): done 2026-12-17, `ops/systemd/`
 - Samba read-only share for gold exports (0005)
 
 ## The UM790 (2026-12-19)
@@ -244,6 +267,9 @@ Add a row here whenever another Pi-sized limit goes in.
    - Merge the PR raising the Pi limits (table below), `git pull` on the new box.
    - New box: `sudo sh /var/lib/PIPELINE_USER/howarddb/ops/systemd/install.sh`, then
      `sudo systemctl start howarddb-sleeper` as a smoke test, and a `dbt build`.
+   - Dagster (from 2026-12-19): old server `sudo systemctl disable --now 'howarddb-dagster-*'`;
+     new box `sudo sh /var/lib/PIPELINE_USER/howarddb/ops/dagster/install.sh` (step 11).
+     Its run history came over with `/srv/data/dagster`.
    - Repoint `ssh pi` (desktop, laptop) and the desktop's `/srv/data` pull at the new host.
 4. **Keep the old server untouched for a week**, then delete its HowardDB copy and remove
    its deploy key.

@@ -1,0 +1,22 @@
+# Installed by ops/dagster/install.sh, which fills in the @...@ values on the server.
+[Unit]
+Description=HowardDB: Dagster daemon: starts queued runs, schedules and sensors (decision 0010)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=@PIPELINE_USER@
+Group=@PIPELINE_USER@
+WorkingDirectory=@REPO@
+Environment=DAGSTER_HOME=@DAGSTER_HOME@
+Environment=PIPELINE_DATA_ROOT=@DATA_ROOT@
+Environment=HOWARDDB_VENV=@VENV@
+# Files 640, folders 750, as the timers: readable by the admin user's group.
+UMask=0027
+ExecStart=@DAGSTER_VENV@/bin/dagster-daemon run -m orchestrate.definitions -d @REPO@
+Nice=10
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+# Installed by ops/dagster/install.sh, which fills in the @...@ values on the server.
+[Unit]
+Description=HowardDB: Dagster web UI, on localhost only; reached over Tailscale (decision 0010)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=@PIPELINE_USER@
+Group=@PIPELINE_USER@
+WorkingDirectory=@REPO@
+Environment=DAGSTER_HOME=@DAGSTER_HOME@
+Environment=PIPELINE_DATA_ROOT=@DATA_ROOT@
+Environment=HOWARDDB_VENV=@VENV@
+UMask=0027
+# 127.0.0.1: nothing on the home network can reach it, only this machine. `tailscale serve`
+# passes it on to devices on the tailnet (notes/pi-setup.md, "Dagster").
+ExecStart=@DAGSTER_VENV@/bin/dagster-webserver -h 127.0.0.1 -p 3000 -m orchestrate.definitions -d @REPO@
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
