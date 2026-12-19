@@ -1,0 +1,79 @@
+"""Everything Dagster knows about HowardDB, loaded by the webserver and the daemon.
+
+For now: every dbt model, seed and snapshot as an asset, with dbt tests as asset checks,
+via dagster-dbt. The fetchers come next, one source at a time (issue #35); until then the
+systemd timers in ops/systemd/ keep fetching, and nothing here is on a schedule.
+
+Two venvs (decision 0010): this file runs in Dagster's venv, which has no dbt. dbt runs
+from the pipeline venv, the same `dbt` you run by hand, found through HOWARDDB_VENV.
+
+The dbt manifest is made by ops/dagster/install.sh (`dbt parse`), not here, so the
+webserver and the daemon never both write it at once. Rerun install.sh after a pull that
+changes dbt/ or orchestrate/.
+"""
+
+import os
+import shutil
+import time
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from dagster import AssetExecutionContext, Definitions
+from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
+
+REPO = Path(__file__).resolve().parent.parent
+DBT_DIR = REPO / "dbt"
+# The pipeline venv, which has dbt-core and dbt-duckdb (requirements.txt).
+PIPELINE_VENV = Path(os.environ.get("HOWARDDB_VENV", REPO / ".venv"))
+
+# Dagster's own target folder, apart from target/ that hand-run dbt uses, so a manual
+# `dbt build` never swaps the manifest under a running webserver.
+project = DbtProject(project_dir=DBT_DIR, profiles_dir=DBT_DIR, target_path="target/dagster")
+# Each run's dbt files and dbt.log (about 6 MB) go here, kept 30 days for debugging.
+RUNS_DIR = DBT_DIR / "target" / "dagster" / "runs"
+KEEP_RUNS_DAYS = 30
+
+
+def prune_old_runs() -> None:
+    cutoff = time.time() - KEEP_RUNS_DAYS * 86400
+    if RUNS_DIR.is_dir():
+        for run in RUNS_DIR.iterdir():
+            if run.is_dir() and run.stat().st_mtime < cutoff:
+                shutil.rmtree(run, ignore_errors=True)
+
+
+class HowardDbTranslator(DagsterDbtTranslator):
+    """Groups match the DuckDB schemas: models/<layer>/<domain>/ -> bronze_nfl, silver_nfl..."""
+
+    def get_group_name(self, dbt_resource_props: Mapping[str, Any]) -> str | None:
+        fqn = dbt_resource_props.get("fqn", [])
+        # fqn is [project, layer, domain, ..., name]: seeds and models alike.
+        if len(fqn) >= 4:
+            return f"{fqn[1]}_{fqn[2]}"
+        return super().get_group_name(dbt_resource_props)
+
+
+# pool="duckdb": DuckDB allows one writer, and the instance limits that pool to 1
+# (ops/dagster/dagster.yaml), so two dbt runs queue instead of colliding.
+@dbt_assets(
+    manifest=project.manifest_path,
+    project=project,
+    dagster_dbt_translator=HowardDbTranslator(),
+    pool="duckdb",
+)
+def howarddb_dbt(context: AssetExecutionContext, dbt: DbtCliResource):
+    prune_old_runs()
+    target = RUNS_DIR / context.run.run_id
+    yield from dbt.cli(["build"], context=context, target_path=target).stream()
+
+
+defs = Definitions(
+    assets=[howarddb_dbt],
+    resources={
+        "dbt": DbtCliResource(
+            project_dir=project,
+            dbt_executable=str(PIPELINE_VENV / "bin" / "dbt"),
+        ),
+    },
+)

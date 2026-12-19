@@ -1,0 +1,27 @@
+# Dagster instance settings. ops/dagster/install.sh copies this to DAGSTER_HOME
+# (@DATA_ROOT@/dagster on the server, decision 0010). Run history, schedules' state and
+# logs live there, in SQLite files: no database server to run.
+
+# No usage stats sent to Dagster Labs from the server (same as dbt's flag).
+telemetry:
+  enabled: false
+
+concurrency:
+  runs:
+    # Runs queue in the daemon and start up to this many at once.
+    max_concurrent_runs: 4
+  pools:
+    # Every pool allows one step at a time. The only pool so far is "duckdb": DuckDB
+    # allows one writer, so dbt runs (and later anything else that writes the .duckdb
+    # file) wait their turn instead of failing on the lock.
+    default_limit: 1
+
+# Keep a year of run history; the daemon deletes older runs.
+retention:
+  schedule:
+    purge_after_days: 365
+  sensor:
+    purge_after_days:
+      skipped: 7
+      failure: 365
+      success: 30
