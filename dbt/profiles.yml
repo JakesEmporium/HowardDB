@@ -12,9 +12,10 @@ howarddb:
       # "main", so the catalog becomes main_db and dbt rebuilds fail ("already exists").
       # Only one process may write to it at a time; fetchers never touch it.
       path: "{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/db/howarddb.duckdb"
-      threads: 2  # raise on the mini PC: notes/pi-setup.md
+      threads: 8  # UM790 (16 cores); was 2 on the Pi: notes/pi-setup.md
       settings:
-        # The Pi has 4 GB. Leave room for the OS and the fetchers.
-        memory_limit: "1500MB"  # raise on the mini PC: notes/pi-setup.md
+        # The UM790 has 32 GB (about 25 usable). About half, leaving room for the OS,
+        # the fetchers and later work. Was 1500MB on the Pi's 4 GB: notes/pi-setup.md
+        memory_limit: "12GB"
         # Spill big sorts/joins to disk instead of failing.
         temp_directory: "{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/db/tmp"

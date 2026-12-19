@@ -193,14 +193,14 @@ do there: updates and the sudo rule (both added to `setup.sh` afterwards, steps 
 fetch at once. The move is tracked in issue #12; its steps are in "Moving to a new server"
 below.
 
-## When moving to the mini PC: raise the Pi limits (decided 2026-12-14)
+## When moving to the mini PC: raise the Pi limits (decided 2026-12-14, raised 2026-12-19)
 
-Limits set for the Pi's 4 GB that should go up on the UM790 Pro:
+Limits set for the Pi's 4 GB, raised for the UM790 Pro (32 GB, about 25 usable; 16 cores):
 
-| Setting | Where | Pi value | Why it's low |
-|---|---|---|---|
-| DuckDB `memory_limit` | `dbt/profiles.yml` | `1500MB` | Leaves room for the OS and fetchers on 4 GB |
-| dbt / DuckDB `threads` | `dbt/profiles.yml` | `2` | Fewer parallel queries, less memory at once |
+| Setting | Where | Pi value | UM790 value | Why the Pi's was low |
+|---|---|---|---|---|
+| DuckDB `memory_limit` | `dbt/profiles.yml` | `1500MB` | `12GB` | Leaves room for the OS and fetchers on 4 GB |
+| dbt / DuckDB `threads` | `dbt/profiles.yml` | `2` | `8` | Fewer parallel queries, less memory at once |
 
 Add a row here whenever another Pi-sized limit goes in.
 
@@ -212,7 +212,18 @@ Add a row here whenever another Pi-sized limit goes in.
    once to have you register the new deploy key (repo Settings → Deploy keys, read-only);
    rerun it after. Then log out and back in.
 2. **First copy, any time:** rsync `/srv/data` from the old server to the new one, keeping
-   modes, owner = pipeline user. Also copy the gitignored `config/leagues.yml` (and any
+   modes, owner = pipeline user. The new box can't log into the old one, so relay through
+   the desktop (done 2026-12-19 for the UM790: 1.8 GB, about 3 minutes each way):
+
+   ```
+   rsync -a --delete OLD_HOST:/srv/data/ RELAY/data/
+   rsync -rlt --chmod=D2750,F640 --rsync-path="sudo -n -u PIPELINE_USER rsync" \
+     RELAY/data/ NEW_HOST:/srv/data/
+   ```
+
+   The second command writes as the pipeline user through the sudo rule (step 10), so the
+   files get the right owner without root. Check with the same second command plus `-cn
+   --itemize-changes`: no output means identical. Also copy the gitignored `config/leagues.yml` (and any
    `.env`) into the new checkout (`640`, owned by the pipeline user). They aren't in git, so
    `setup.sh` can't bring them.
 3. **Cutover** (one sitting, so only one server fetches at a time):
