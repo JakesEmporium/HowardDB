@@ -448,7 +448,7 @@ const repo=[
   ['.gitignore','Keeps data files, .duckdb databases, .env secrets and the real local config files out of git.'],
   ['.gitleaks.toml, .pre-commit-config.yaml','The no-personal-data scan: gitleaks runs before every commit. Real values to look for sit in a gitignored .gitleaks.local.toml (example committed beside it).'],
   ['.github/workflows/pii-scan.yml','The same scan on GitHub for every push and pull request.'],
-  ['setup.sh','One script that turns a fresh box into the server, written from notes/pi-setup.md. Makes the mini PC move repeatable.',1],
+  ['setup.sh','One script that turns a fresh box into the server, written from notes/pi-setup.md. Makes the mini PC move repeatable. Run as: sudo sh setup.sh PIPELINE_USER. Stops before /srv/data and the timers, which move at cutover.'],
   ['config/','Settings the fetchers read.',0,[
    ['leagues.example.yml','The format, with fake IDs. Copy it to leagues.yml.'],
    ['leagues.yml','Your 8 Sleeper leagues (one marked primary), kept in a local file git ignores. One ID each; earlier seasons are found through previous_league_id.']]],
@@ -626,7 +626,7 @@ document.getElementById('st-legend').innerHTML=['done','now','next','planned','s
 // [num, title, status, principle, [what], done when, NFL example, {domain: [status, note]}]
 const phases=[
  ['0','Server','done','A box that runs on its own, survives a reboot and can be rebuilt from the repo.',
-  ['Headless Linux, key-only SSH, UTC, a pipeline user that owns <code>/srv/data</code>.','<code>notes/pi-setup.md</code> records every step; <code>setup.sh</code> is written from it.','UM790 online 19 Dec: Debian 13, Tailscale, a 5 TB drive at <code>/srv/bulk</code>. Next: the setup steps, rsync <code>/srv/data</code>, raise every Pi-sized limit (list in <code>notes/pi-setup.md</code>), then move the timers.','Tailscale for access from anywhere: set up 18 Dec. SSH keys are still required.'],
+  ['Headless Linux, key-only SSH, UTC, a pipeline user that owns <code>/srv/data</code>.','<code>notes/pi-setup.md</code> records every step; <code>setup.sh</code> is written from it.','UM790 online 19 Dec: Debian 13, Tailscale, a 5 TB drive at <code>/srv/bulk</code>. <code>setup.sh</code> run the same day. Next: rsync <code>/srv/data</code>, raise every Pi-sized limit (list in <code>notes/pi-setup.md</code>), then move the timers.','Tailscale for access from anywhere: set up 18 Dec. SSH keys are still required.'],
   'You can SSH in by key with no monitor, and it comes back on its own after a reboot.',
   'Pi <code>PI_HOST</code> has run the pipeline since 12 Dec. The UM790 (Ryzen 9, 32GB) is online and replaces it next; what the Pi does after that is open.',
   {platform:['done','Pi PI_HOST · UM790 online, move next']}],

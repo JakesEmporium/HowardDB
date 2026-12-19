@@ -1,8 +1,8 @@
 # Pi server setup, as run by hand (source for `setup.sh`)
 
 Everything that makes a box the pipeline server, in order, with the gotchas hit along the
-way. `setup.sh` gets written from this, so the mini PC migration is: run setup, rsync
-`/srv/data`, repoint the hostname (see `notes/inbox.md`, 2026-12-13).
+way. `setup.sh` (repo root, 2026-12-19) runs steps 1–6 plus UTC and key-only SSH; this file
+explains them. Moving servers: see "Moving to a new server" at the end.
 
 Run as `ADMIN_USER` (a sudo user) over SSH. Paths assume Debian 13. `PI_HOST`, `PI_IP`,
 `ADMIN_USER` and `PIPELINE_USER` are placeholders: see the README's "Placeholders" table.
@@ -166,9 +166,11 @@ The UM790 Pro replaces the Pi. Installed so far:
   LABEL=bulk /srv/bulk ext4 defaults,nofail 0 2
   ```
 
-Still to do there: key-only SSH, updates, UTC, then steps 1-6 above with its own deploy key
-(not the Pi's), and the sudo rule. Timers only after the Pi's are stopped, so the two never
-fetch at once. The move itself is in `notes/open-items.md`.
+`setup.sh` run on it (later the same day): key-only SSH, UTC, steps 1-6 with its own deploy
+key (not the Pi's). It got dbt-duckdb 1.12.0 (the Pi has 1.11.1; it isn't pinned). Still to
+do there: updates and the sudo rule. Timers only after the Pi's are stopped, so the two never
+fetch at once. The move is tracked in issue #12; its steps are in "Moving to a new server"
+below.
 
 ## When moving to the mini PC: raise the Pi limits (decided 2026-12-14)
 
@@ -180,3 +182,24 @@ Limits set for the Pi's 4 GB that should go up on the UM790 Pro:
 | dbt / DuckDB `threads` | `dbt/profiles.yml` | `2` | Fewer parallel queries, less memory at once |
 
 Add a row here whenever another Pi-sized limit goes in.
+
+## Moving to a new server (written 2026-12-19, for the Pi → UM790 move)
+
+1. **New box, any time** (nothing changes on the old one). Copy `setup.sh` over and run it
+   as `ADMIN_USER`: `scp setup.sh NEW_HOST:` then on the new box
+   `sudo sh setup.sh PIPELINE_USER` (the same pipeline user name as the old server). It stops
+   once to have you register the new deploy key (repo Settings → Deploy keys, read-only);
+   rerun it after. Then log out and back in.
+2. **First copy, any time:** rsync `/srv/data` from the old server to the new one, keeping
+   modes, owner = pipeline user. Also copy the gitignored `config/leagues.yml` (and any
+   `.env`) into the new checkout (`640`, owned by the pipeline user). They aren't in git, so
+   `setup.sh` can't bring them.
+3. **Cutover** (one sitting, so only one server fetches at a time):
+   - Old server: `sudo systemctl disable --now 'howarddb-*.timer'`.
+   - A second rsync pass, which only copies what changed since the first.
+   - Merge the PR raising the Pi limits (table below), `git pull` on the new box.
+   - New box: `sudo sh /var/lib/PIPELINE_USER/howarddb/ops/systemd/install.sh`, then
+     `sudo systemctl start howarddb-sleeper` as a smoke test, and a `dbt build`.
+   - Repoint `ssh pi` (desktop, laptop) and the desktop's `/srv/data` pull at the new host.
+4. **Keep the old server untouched for a week**, then delete its HowardDB copy and remove
+   its deploy key.

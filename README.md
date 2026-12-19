@@ -63,6 +63,7 @@ format. A gitleaks pre-commit hook and a `pii-scan` GitHub Actions check enforce
 ingest/        fetchers: download raw files, save safely, log every fetch
 dbt/           dbt Core project: bronze/silver/gold models by domain
 tools/         small helpers, e.g. bronze_overview.py, pii_scan.sh
+setup.sh       turns a fresh Debian box into the server (notes/pi-setup.md explains it)
 ops/systemd/   the server's services and timers (placeholders; install.sh fills them in)
 tests/         python3 -m unittest -v
 config/        settings the fetchers read (leagues.example.yml; the real leagues.yml is local only)
