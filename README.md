@@ -6,8 +6,8 @@ Premier League, weather, Bluesky and more follow, each as its own domain.
 A hobby project for learning data engineering end to end. See
 `decisions/0006-howarddb-personal-data-platform.md` for the scope.
 
-Runs on a Raspberry Pi 4 for now. A MINISFORUM UM790 Pro (Debian 13) is online and takes over
-next (`notes/pi-setup.md`).
+Runs on a MINISFORUM UM790 Pro (Debian 13) since 2026-12-19, replacing the Raspberry Pi 4 it
+started on (`notes/pi-setup.md`).
 
 ## How the data is laid out
 
