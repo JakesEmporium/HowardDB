@@ -16,6 +16,21 @@ and history stay in `notes/inbox.md`.
       datasets with none at all. List in `notes/inbox.md` ("Data dictionary gaps",
       2026-12-15). Jake writes these before any of them is used in silver or gold.
 
+## Now: move HowardDB to the UM790
+
+The UM790 is online (19 Dec): Debian 13 amd64, admin user, on Tailscale, the 5 TB USB drive
+mounted at `/srv/bulk` (ext4, by label, `nofail`). HowardDB still runs on the Pi. In order:
+
+- [ ] Key-only SSH, updates, UTC (`notes/pi-setup.md`, "The UM790").
+- [ ] Steps 1-6 of `notes/pi-setup.md` on the UM790, with its own deploy key, plus the
+      `ADMIN_USER` → `PIPELINE_USER` sudo rule.
+- [ ] Copy `/srv/data` from the Pi (two rsync passes), plus `config/leagues.yml` and any `.env`.
+- [ ] Stop the Pi's timers, final rsync, raise the Pi-sized limits in `dbt/profiles.yml`,
+      install the timers on the UM790, `dbt build`.
+- [ ] A week later: delete the Pi's HowardDB copy, remove its deploy key. The Pi's next role
+      is open.
+- [ ] Bluesky live-feed data: copy to `/srv/bulk` separately (where inside it, decided then).
+
 ## For Jake to do on the server
 
 - [ ] **Install the new timers** (Sleeper, nflverse, ID crosswalk, dictionaries; PR adding
