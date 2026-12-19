@@ -1,7 +1,7 @@
 # Pi server setup, as run by hand (source for `setup.sh`)
 
 Everything that makes a box the pipeline server, in order, with the gotchas hit along the
-way. `setup.sh` (repo root, 2026-12-19) runs steps 1–6 plus UTC and key-only SSH; this file
+way. `setup.sh` (repo root, 2026-12-19) runs steps 1–6, 9 and 10, plus UTC and key-only SSH; this file
 explains them. Moving servers: see "Moving to a new server" at the end.
 
 Run as `ADMIN_USER` (a sudo user) over SSH. Paths assume Debian 13. `PI_HOST`, `PI_IP`,
@@ -131,6 +131,27 @@ already let in can add another key. Laptop setup:
   Pi's tailnet name instead of `PI_HOST.local`. SSH keys are still required; Tailscale
   only decides which devices can reach the Pi. Explained in `guides/ssh-setup.html`.
 
+## 9. Automatic security updates (in `setup.sh` 2026-12-19)
+
+`unattended-upgrades`, with Debian's defaults: security updates only, daily, no automatic
+reboot. Kernel updates wait for a manual reboot (`/run/reboot-required` exists when one is
+due). Turned on by hand on the Pi on 2026-12-12 (`notes/inbox.md`).
+
+## 10. Sudo rule (decided 2026-12-19, in `setup.sh`)
+
+```
+ADMIN_USER ALL=(PIPELINE_USER) NOPASSWD: ALL      # /etc/sudoers.d/howarddb, mode 440
+```
+
+- `ADMIN_USER` can run anything **as `PIPELINE_USER`** without a password, so `git pull`,
+  `dbt` and test runs work over SSH non-interactively (including from Claude). Anything as
+  root still asks for the password.
+- Trade-off accepted: whoever is in `ADMIN_USER`'s session can change the pipeline's code
+  and data without a password. They can't get root from it: `PIPELINE_USER` has no sudo.
+- `setup.sh` checks the file with `visudo -c` before installing it: a broken sudoers file
+  can lock out sudo entirely.
+- Not on the Pi.
+
 ## Result (2026-12-13)
 
 | Path | Owner | Mode |
@@ -168,7 +189,7 @@ The UM790 Pro replaces the Pi. Installed so far:
 
 `setup.sh` run on it (later the same day): key-only SSH, UTC, steps 1-6 with its own deploy
 key (not the Pi's). It got dbt-duckdb 1.12.0 (the Pi has 1.11.1; it isn't pinned). Still to
-do there: updates and the sudo rule. Timers only after the Pi's are stopped, so the two never
+do there: updates and the sudo rule (both added to `setup.sh` afterwards, steps 9 and 10). Timers only after the Pi's are stopped, so the two never
 fetch at once. The move is tracked in issue #12; its steps are in "Moving to a new server"
 below.
 
