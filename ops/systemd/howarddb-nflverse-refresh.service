@@ -1,0 +1,17 @@
+# Installed by ops/systemd/install.sh, which fills in the @...@ values on the server.
+[Unit]
+Description=HowardDB: nflverse weekly refresh: current season and single files
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@PIPELINE_USER@
+Group=@PIPELINE_USER@
+WorkingDirectory=@REPO@
+Environment=PIPELINE_DATA_ROOT=@DATA_ROOT@
+# Files 640, folders 750: readable by the admin user's group, writable only by the pipeline.
+UMask=0027
+ExecStart=@VENV@/bin/python -m ingest.nflverse refresh
+Nice=10
+TimeoutStartSec=90min

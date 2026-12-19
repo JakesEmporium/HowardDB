@@ -16,7 +16,19 @@ and history stay in `notes/inbox.md`.
       datasets with none at all. List in `notes/inbox.md` ("Data dictionary gaps",
       2026-12-15). Jake writes these before any of them is used in silver or gold.
 
+## For Jake to do on the server
+
+- [ ] **Install the new timers** (Sleeper, nflverse, ID crosswalk, dictionaries; PR adding
+      `howarddb-sleeper` etc.). After merging, on the server:
+      `cd` to the pipeline's checkout, `git pull` as the pipeline user, then
+      `sudo sh ops/systemd/install.sh`. To get today's Sleeper projections without waiting
+      for the next 17:00 UTC run: `sudo systemctl start howarddb-sleeper` and check with
+      `journalctl -u howarddb-sleeper --since today --no-pager` (ends "done: 0 failed").
+
 ## Check
+
+- [ ] **First scheduled run of each new timer**: `systemctl list-timers 'howarddb-*'` (LAST
+      column), and `journalctl -u <unit> --since today --no-pager` for any that failed.
 
 - [ ] **First scheduled forecast run** (timer installed 2026-12-17; first run Fri
       2026-12-18 06:30 UTC). On the server: `systemctl list-timers 'howarddb-*'` (LAST
@@ -34,3 +46,18 @@ and history stay in `notes/inbox.md`.
 - [ ] `team_home_stadium.csv`, and per-game stadium overrides (e.g. `2026_05_PHI_JAX` was
       played at Tottenham but nflverse tags it `JAX00`; the Bills' 2026 games are at the new
       Highmark Stadium, Q16251517, but tagged `BUF00`).
+
+## Later: timers (left out of the first Sleeper/nflverse timers, 2026-12-18)
+
+- [ ] **Offseason pause** for the nflverse weekly refresh and the Sleeper refresh (decided
+      2026-12-13; how offseason is defined is still open). Until then they run all year;
+      unchanged files are skipped, so it costs only requests.
+- [ ] **Sleeper playoff projections**: `ingest/sleeper.py` asks for `season_type=regular`
+      only, so NFL playoff weeks aren't snapshotted. Check what Sleeper serves for them
+      before January.
+- [ ] **Extra game-day projection runs** (e.g. before Thursday, Saturday and Monday night
+      kickoffs), if one daily snapshot proves too coarse.
+- [ ] **Failure alerts** (ntfy, `OnFailure=`) so a broken timer isn't found by chance.
+- [ ] **Nightly `dbt build`**: `brz_sleeper__projections` is a table, so new snapshots
+      only show up in DuckDB after a rebuild.
+- [ ] **Backups** of the snapshot folders to Google Drive (`notes/inbox.md`, 2026-12-13).
