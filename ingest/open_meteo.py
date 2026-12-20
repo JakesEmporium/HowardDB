@@ -50,6 +50,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import fcntl
 import html
 import io
 import re
@@ -103,6 +104,9 @@ DOCS_TABLES = {
                 "Resolution", "Forecast Length", "Update frequency"], None),
 }
 MAX_RETRIES = 5
+#: Wait out a limit this long at most. Longer is the daily limit: fail, and let a later run
+#: carry on.
+MAX_WAIT = 900
 
 
 # --- Places -------------------------------------------------------------------
@@ -185,6 +189,8 @@ def download(url: str) -> bytes:
             if exc.code != 429 or attempt == MAX_RETRIES - 1:
                 raise
             wait = int(exc.headers.get("Retry-After") or 60) + 1
+            if wait > MAX_WAIT:
+                raise
             print(f"  rate-limited, waiting {wait}s", file=sys.stderr)
             time.sleep(wait)
     raise RuntimeError("unreachable")
@@ -330,6 +336,18 @@ def due_game_days(wanted: set[GameDay], saved: set[GameDay], today: dt.date) -> 
 
 
 def run_observed() -> int:
+    """One run at a time: on 2026-12-20 a scheduled run overlapped the first big one, fetched
+    the same games again and used up the daily limit."""
+    with open(common.data_root() / ".open_meteo_observed.lock", "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)  # freed when the process ends
+        except BlockingIOError:
+            print("FAILED observed: another run is still fetching", file=sys.stderr)
+            return 1
+        return _run_observed()
+
+
+def _run_observed() -> int:
     from ingest import nflverse
     schedules = nflverse.Job(nflverse.BY_NAME["schedules"], None).target().path
     due = due_game_days(game_days(schedules), saved_game_days(), common.utc_now().date())

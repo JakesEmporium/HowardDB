@@ -56,7 +56,8 @@ models:
       Observed weather (Open-Meteo's historical reanalysis, not station readings), one row
       per place per NFL game day since 1999, domes included. Same columns as
       brz_open_meteo__forecast. For studying what happened, never for pre-game features.
-      Find a game's place with slv_nfl__game_places. Join to
+      Find a game's place with slv_nfl__game_places. Some game days were fetched twice on
+      2026-12-20: use the latest fetched_at per place and day. Join to
       brz_open_meteo__observed_places on fetched_at and location_index for the place.
     data_tests:
       - unique:
