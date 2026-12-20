@@ -6,6 +6,7 @@
 #
 # Rerun it after every `git pull` that changes dbt/, orchestrate/ or requirements-dagster.txt:
 # it re-parses dbt and restarts Dagster so the UI shows the new code. Safe to rerun.
+# ops/dagster/deploy.sh does the pull and then this, so the two can't drift apart.
 #
 # The unit files hold placeholders, never real names (CLAUDE.md), filled in from the server:
 #   @REPO@          this repo's folder
