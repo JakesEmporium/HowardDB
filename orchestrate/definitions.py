@@ -4,6 +4,7 @@ Every dbt model and seed as an asset, with dbt tests as asset checks, via dagste
 all rebuilt daily by the dbt_nightly schedule (issue #28).
 Every fetcher is listed in orchestrate/fetch_jobs.py, each with its schedule; they replaced
 the systemd timers (issue #35).
+Alerts for failed runs and stale data are in orchestrate/health.py (issue #27).
 
 Two venvs (decision 0010): this file runs in Dagster's venv, which has no dbt. dbt runs
 from the pipeline venv, the same `dbt` you run by hand, found through HOWARDDB_VENV.
@@ -32,6 +33,7 @@ from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_as
 
 from orchestrate.fetch_jobs import FETCHES
 from orchestrate.fetchers import dataset_key, fetch_assets, fetch_schedules
+from orchestrate.health import alert_on_failure, check_freshness, freshness_daily
 
 REPO = Path(__file__).resolve().parent.parent
 DBT_DIR = REPO / "dbt"
@@ -118,8 +120,9 @@ update_now_jobs = [build_update_now_job(topic, names) for topic, names in UPDATE
 
 defs = Definitions(
     assets=[howarddb_dbt, *fetch_assets],
-    jobs=update_now_jobs,
-    schedules=[*fetch_schedules, dbt_nightly],
+    jobs=[*update_now_jobs, check_freshness],
+    schedules=[*fetch_schedules, dbt_nightly, freshness_daily],
+    sensors=[alert_on_failure],
     resources={
         "dbt": DbtCliResource(
             project_dir=project,

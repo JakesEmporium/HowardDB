@@ -71,7 +71,7 @@ orchestrate/   Dagster code: fetchers and their schedules, dbt models (requireme
 site/          the public website: Quarto pages + export.py, the list of what is public (decision 0011)
 ops/site/      the site's nightly build and install.sh (requirements-site.txt, own venv)
 tests/         python3 -m unittest -v
-config/        settings the fetchers read (leagues.example.yml; the real leagues.yml is local only)
+config/        settings the fetchers read (*.example.yml; the real leagues.yml and alerts.yml are local only)
 guides/        explainers and diagrams for people: the build plan + map, SSH setup
 notes/         ideas, in progress
   inbox.md       quick capture — dump anything here, sort later

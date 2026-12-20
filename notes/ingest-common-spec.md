@@ -86,4 +86,4 @@ only does its own part: calling its API.
 Helper is complete. Fetchers built on it: `ingest/nflverse.py` (2026-12-14) and
 `ingest/sleeper.py` (2026-12-15, decision 0007), with dbt bronze models for every nflverse
 and Sleeper dataset (nflverse completed 2026-12-17). Next: weather and the stadium reference (`notes/weather-plan.md`),
-then systemd timers (including the offseason pause).
+then the offseason pause (#24). Scheduling is Dagster's (decision 0010).

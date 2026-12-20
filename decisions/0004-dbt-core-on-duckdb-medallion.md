@@ -42,7 +42,7 @@ dbt model folders are named `bronze/`, `silver/`, `gold/` to match the work voca
 | Lakehouse / Warehouse tables (Delta) | DuckDB file under `/srv/data` |
 | Python / PySpark notebooks for ingestion | Python fetcher modules (notebooks on the desktop for exploration only) |
 | dbt job on Fabric | dbt Core + dbt-duckdb |
-| Data Factory pipelines and schedules | systemd timers now, Dagster later |
+| Data Factory pipelines and schedules | Dagster (0010; systemd timers until 2026-12-19) |
 | Power BI semantic model | MetricFlow metrics |
 | Power BI reports | Evidence.dev (or Streamlit) |
 | Purview | dbt docs now, OpenMetadata later (0002) |
