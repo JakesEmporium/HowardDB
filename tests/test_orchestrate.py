@@ -44,18 +44,37 @@ class FetchJobsTests(unittest.TestCase):
         for f in FETCHES:
             with self.subTest(f.name):
                 mod = import_module(f.module)
-                written = set(getattr(mod, "DATASETS", None) or [mod.DATASET])
+                written = {getattr(d, "name", d) for d in getattr(mod, "DATASETS", None) or [mod.DATASET]}
                 self.assertTrue(set(f.datasets) <= written)
                 self.assertEqual(mod.DOMAIN, f.domain)
 
-    def test_cron_has_five_fields(self):
+    def test_reads_are_fetched_datasets(self):
+        fetched = {(f.dbt_source, d) for f in FETCHES for d in f.datasets}
         for f in FETCHES:
-            self.assertEqual(len(f.cron.split()), 5, f.name)
+            for r in f.reads:
+                self.assertIn(r, fetched, f.name)
+
+    def test_nflverse_lists_every_dataset(self):
+        from ingest import nflverse
+        f = next(f for f in FETCHES if f.module == "ingest.nflverse")
+        self.assertEqual(f.datasets, tuple(d.name for d in nflverse.DATASETS))
+
+    def test_schedules(self):
+        names = [s.name for f in FETCHES for s in f.schedules]
+        self.assertEqual(len(names), len(set(names)))
+        for f in FETCHES:
+            for s in f.schedules:
+                with self.subTest(s.name):
+                    self.assertEqual(len(s.cron.split()), 5)
+                    if s.datasets:
+                        self.assertIsNotNone(f.subset_flag, "a subset schedule needs subset_flag")
+                        self.assertTrue(set(s.datasets) <= set(f.datasets))
 
     def test_moved_timers_are_gone_from_ops_systemd(self):
         for f in FETCHES:
-            unit = REPO / "ops" / "systemd" / f.replaces_timer
-            self.assertFalse(unit.exists(), f"{unit.name} still in ops/systemd/; Dagster runs {f.name} now")
+            for s in f.schedules:
+                unit = REPO / "ops" / "systemd" / s.replaces_timer
+                self.assertFalse(unit.exists(), f"{unit.name} still in ops/systemd/; Dagster runs it now")
 
 
 if __name__ == "__main__":
