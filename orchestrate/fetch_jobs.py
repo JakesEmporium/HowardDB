@@ -17,7 +17,7 @@ from dataclasses import dataclass
 class Schedule:
     name: str
     cron: str                              # UTC, the same times as the timer it replaces
-    replaces_timer: str                    # the systemd timer Dagster took over from
+    replaces_timer: str                    # the systemd timer Dagster took over from ("" if none)
     description: str
     # Older than this, check_freshness alerts (orchestrate/health.py): the longest normal gap
     # between runs, plus some slack.
@@ -124,6 +124,17 @@ FETCHES: tuple[Fetch, ...] = (
         timeout_minutes=15,
         reads=(("wikidata", "entities"),),
         description="Forecasts for every current place: four models, ten hourly variables, 16 days. Places and coordinates come from the saved Wikidata records.",
+    ),
+    Fetch(
+        name="open_meteo_observed",
+        module="ingest.open_meteo", args=("observed",),
+        domain="weather", dbt_source="open_meteo",
+        datasets=("observed", "observed_places"),
+        schedules=(Schedule("open_meteo_observed_weekly", "0 6 * * 0", "",
+                            "Weekly, Sundays 06:00 UTC: last week's games, Monday night included, are 6 days old by then.",
+                            stale_after_hours=8 * 24),),
+        reads=(("wikidata", "entities"), ("nflverse", "schedules")),
+        description="What the weather was at every NFL game since 1999: hourly, the day before to the day after. Fetches only the game days not saved yet.",
     ),
     Fetch(
         name="sleeper",

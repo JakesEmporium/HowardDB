@@ -72,7 +72,7 @@ class StaleTests(unittest.TestCase):
         gap = {"sleeper_daily": 24, "nflverse_daily_player_ids": 24, "open_meteo_forecast_4x_daily": 6,
                "nflverse_daily_snapshot": 4 * 24, "nflverse_weekly_refresh": 7 * 24,
                "open_meteo_dictionary_weekly": 7 * 24, "wikidata_monthly": 31 * 24,
-               "nflverse_dictionaries_monthly": 31 * 24}
+               "nflverse_dictionaries_monthly": 31 * 24, "open_meteo_observed_weekly": 7 * 24}
         limits = {s.name: s.stale_after_hours for f in FETCHES for s in f.schedules}
         self.assertEqual(set(limits), set(gap))
         for name, hours in gap.items():

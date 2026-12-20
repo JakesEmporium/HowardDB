@@ -77,7 +77,7 @@ class FetchJobsTests(unittest.TestCase):
 
     def test_moved_timers_are_gone_from_ops_systemd(self):
         for f in FETCHES:
-            for s in f.schedules:
+            for s in filter(lambda s: s.replaces_timer, f.schedules):
                 unit = REPO / "ops" / "systemd" / s.replaces_timer
                 self.assertFalse(unit.exists(), f"{unit.name} still in ops/systemd/; Dagster runs it now")
 
