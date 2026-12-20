@@ -4,26 +4,49 @@ its fetch assets and schedules from (orchestrate/fetchers.py).
 Plain Python, no Dagster import, so tests/test_orchestrate.py can check it against the
 fetchers and the dbt sources with the pipeline venv's unittest.
 
-Each entry replaces one systemd timer from ops/systemd/ (issue #35). Its datasets become
-the asset keys dagster-dbt already gives the dbt sources, [dbt source, table], so the
-graph runs from the download through bronze to silver.
+Each schedule replaces one systemd timer from ops/systemd/ (issue #35). The datasets
+become the asset keys dagster-dbt already gives the dbt sources, [dbt source, table], so
+the graph runs from the download through bronze to silver.
 """
 
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
+class Schedule:
+    name: str
+    cron: str                              # UTC, the same times as the timer it replaces
+    replaces_timer: str                    # the systemd timer to turn off once Dagster runs it
+    description: str
+    datasets: tuple[str, ...] | None = None  # None: every dataset of the fetcher
+
+
+@dataclass(frozen=True)
 class Fetch:
-    name: str                    # asset, job and schedule names are built from it
+    name: str                    # the asset's name: fetch_<name>
     module: str                  # run as: <pipeline venv>/bin/python -m <module> <args>
     args: tuple[str, ...]
     domain: str                  # raw/domain=<domain>/
     dbt_source: str              # the dbt source the datasets are tables of; group raw_<source>
-    datasets: tuple[str, ...]    # the tables (dataset= folders) one run writes
-    cron: str                    # UTC, the same times as the timer it replaces
-    replaces_timer: str          # the systemd timer to turn off once Dagster runs it
+    datasets: tuple[str, ...]    # the tables (dataset= folders) one full run writes
+    schedules: tuple[Schedule, ...]
     description: str
+    # The fetcher's flag for fetching only some datasets (`--datasets a,b`). With it, a
+    # run of a few selected datasets fetches only those.
+    subset_flag: str | None = None
+    # True when the fetcher prints "FAILED <dataset> ..." per failed file and carries on:
+    # then a run with one failure still marks the other datasets as fetched.
+    reports_failed_datasets: bool = False
 
+
+NFLVERSE_DATASETS = (
+    "schedules", "players", "teams", "ngs_passing", "ngs_receiving", "ngs_rushing",
+    "contracts", "draft_picks", "combine", "trades", "officials", "qbr_weekly",
+    "qbr_season", "ff_playerids", "ff_rankings", "pbp", "player_stats", "team_stats",
+    "snap_counts", "rosters_weekly", "participation", "ftn_charting", "pfr_advstats_pass",
+    "pfr_advstats_rush", "pfr_advstats_rec", "pfr_advstats_def", "ff_opportunity",
+    "injuries", "depth_charts",
+)
 
 FETCHES: tuple[Fetch, ...] = (
     Fetch(
@@ -31,26 +54,45 @@ FETCHES: tuple[Fetch, ...] = (
         module="ingest.wikidata", args=("fetch",),
         domain="reference", dbt_source="wikidata",
         datasets=("entities", "properties", "linked_labels"),
-        cron="0 4 1 * *",
-        replaces_timer="howarddb-wikidata.timer",
-        description="Wikidata records for every place in the places seed, the properties they use, and linked labels. Monthly, the 1st at 04:00 UTC.",
+        schedules=(Schedule("wikidata_monthly", "0 4 1 * *", "howarddb-wikidata.timer",
+                            "Monthly, the 1st at 04:00 UTC."),),
+        description="Wikidata records for every place in the places seed, the properties they use, and linked labels.",
     ),
     Fetch(
         name="open_meteo_dictionary",
         module="ingest.open_meteo", args=("dictionary",),
         domain="weather", dbt_source="open_meteo",
         datasets=("dictionary",),
-        cron="0 5 * * 1",
-        replaces_timer="howarddb-open-meteo-dictionary.timer",
-        description="What each Open-Meteo variable means, from the tables on its docs page. Weekly, Mondays 05:00 UTC.",
+        schedules=(Schedule("open_meteo_dictionary_weekly", "0 5 * * 1",
+                            "howarddb-open-meteo-dictionary.timer", "Weekly, Mondays 05:00 UTC."),),
+        description="What each Open-Meteo variable means, from the tables on its docs page.",
     ),
     Fetch(
         name="nflverse_dictionaries",
         module="ingest.nflverse_dictionaries", args=("fetch",),
         domain="nfl", dbt_source="nflverse",
         datasets=("dictionaries",),
-        cron="0 4 2 * *",
-        replaces_timer="howarddb-nflverse-dictionaries.timer",
-        description="The nflverse data dictionaries (what each column means), saved only when one changes. Monthly, the 2nd at 04:00 UTC.",
+        schedules=(Schedule("nflverse_dictionaries_monthly", "0 4 2 * *",
+                            "howarddb-nflverse-dictionaries.timer", "Monthly, the 2nd at 04:00 UTC."),),
+        description="The nflverse data dictionaries (what each column means), saved only when one changes.",
+    ),
+    Fetch(
+        name="nflverse",
+        module="ingest.nflverse", args=("refresh",),
+        domain="nfl", dbt_source="nflverse",
+        datasets=NFLVERSE_DATASETS,
+        subset_flag="--datasets",
+        reports_failed_datasets=True,
+        schedules=(
+            Schedule("nflverse_weekly_refresh", "0 12 * * 2", "howarddb-nflverse-refresh.timer",
+                     "Every dataset's current season, Tuesdays 12:00 UTC, after Monday night's game."),
+            Schedule("nflverse_daily_snapshot", "0 23 * * 3-6", "howarddb-nflverse-snapshot.timer",
+                     "Injuries and depth charts, Wednesday to Saturday 23:00 UTC: they change daily and old versions aren't kept upstream.",
+                     datasets=("injuries", "depth_charts")),
+            Schedule("nflverse_daily_player_ids", "0 10 * * *", "howarddb-ff-playerids.timer",
+                     "The player ID crosswalk, daily 10:00 UTC.",
+                     datasets=("ff_playerids",)),
+        ),
+        description="nflverse, ffverse and DynastyProcess files: the current season of each (schedules is always fetched first, to know the season).",
     ),
 )
