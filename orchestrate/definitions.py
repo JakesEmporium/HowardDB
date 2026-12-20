@@ -30,7 +30,8 @@ from dagster import (
 )
 from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
 
-from orchestrate.fetchers import fetch_assets, fetch_schedules
+from orchestrate.fetch_jobs import FETCHES
+from orchestrate.fetchers import dataset_key, fetch_assets, fetch_schedules
 
 REPO = Path(__file__).resolve().parent.parent
 DBT_DIR = REPO / "dbt"
@@ -91,8 +92,33 @@ dbt_nightly = ScheduleDefinition(
 )
 
 
+# By hand, from the UI: fresh data for an analysis, without waiting for the schedules.
+# One job per topic or dashboard, update_now_<topic>: the fetchers it needs, then dbt.
+# Everything so far serves NFL, the weather forecast included. The monthly and weekly
+# reference fetches (Wikidata, dictionaries) are left out: slow, and they rarely change.
+# dbt waits for the fetches; if one fails, it is skipped, and dbt_nightly_job rebuilds
+# from what did arrive. Each job runs the full dbt build while that takes seconds.
+UPDATE_NOW: dict[str, tuple[str, ...]] = {
+    "nfl": ("sleeper", "nflverse", "open_meteo_forecast"),
+}
+
+
+def build_update_now_job(topic: str, fetch_names: tuple[str, ...]):
+    by_name = {f.name: f for f in FETCHES}
+    keys = [dataset_key(by_name[n], ds) for n in fetch_names for ds in by_name[n].datasets]
+    return define_asset_job(
+        f"update_now_{topic}",
+        selection=AssetSelection.assets(*keys) | AssetSelection.assets(howarddb_dbt),
+        description=f"Run by hand for up-to-date data: fetches {', '.join(fetch_names)}, then the full dbt build.",
+    )
+
+
+update_now_jobs = [build_update_now_job(topic, names) for topic, names in UPDATE_NOW.items()]
+
+
 defs = Definitions(
     assets=[howarddb_dbt, *fetch_assets],
+    jobs=update_now_jobs,
     schedules=[*fetch_schedules, dbt_nightly],
     resources={
         "dbt": DbtCliResource(
