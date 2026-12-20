@@ -42,6 +42,9 @@ PROJECTIONS = "https://api.sleeper.com/projections/nfl"  # undocumented
 FIRST_PROJECTION_SEASON = 2018
 #: Regular season plus fantasy playoffs. Sleeper numbers matchup weeks 1-18.
 MAX_WEEK = 18
+#: NFL playoff weeks (season_type=post) restart at 1: wild card, divisional, conference
+#: championships, Super Bowl. Checked 2026-12-19 against Sleeper's 2024-2026 schedules.
+PLAYOFF_WEEKS = [1, 2, 3, 4]
 #: Walking previous_league_id stops here, a guard against a loop in the data.
 MAX_SEASONS = 20
 #: Pause between requests. Sleeper allows about 1,000 calls a minute per IP; we stay far below.
@@ -199,17 +202,41 @@ def projections(f: Fetcher, season: int, week: int) -> None:
             target("projections", "projections.json", season=season, week=week, snapshot=True))
 
 
+def playoff_projections(f: Fetcher, season: int) -> None:
+    """Every playoff week, every time: weeks with no projections yet return the same
+    placeholder rows each day, which store-on-change keeps once. Its own file name,
+    because playoff week 1 shares the week=01 folder with regular-season week 1."""
+    for week in PLAYOFF_WEEKS:
+        f.fetch(f"{PROJECTIONS}/{season}/{week}?season_type=post",
+                target("projections", "projections_post.json", season=season, week=week, snapshot=True))
+
+
+def in_playoffs(state: dict) -> bool:
+    return state.get("season_type") == "post"
+
+
+def regular_week(state: dict) -> int:
+    """The regular-season week we are in, or the last one once the playoffs start
+    (the state's own week may restart at 1 then)."""
+    return MAX_WEEK if in_playoffs(state) else int(state["week"])
+
+
 def run_refresh(f: Fetcher, leagues: list[dict]) -> int:
     state = daily(f)
     if not state:
         print("stopping: state unknown", file=sys.stderr)
         return 1
-    current, week_now = int(state["season"]), int(state["week"])
+    current, week_now = int(state["season"]), regular_week(state)
     weeks = sorted({max(1, week_now - 1), week_now})  # last week's points still move
     for lg in leagues:
         for season, league_id in walk_history(f, lg["league_id"], history=False):
             league_season(f, league_id, season, weeks)
-    projections(f, current, week_now)
+    if not in_playoffs(state):
+        projections(f, current, week_now)
+    # From the last regular week on, so the first playoff projections aren't missed
+    # if Sleeper publishes them before its state says "post".
+    if week_now >= MAX_WEEK:
+        playoff_projections(f, current)
     return f.failures
 
 
@@ -218,7 +245,7 @@ def run_backfill(f: Fetcher, leagues: list[dict]) -> int:
     if not state:
         print("stopping: state unknown", file=sys.stderr)
         return 1
-    current, week_now = int(state["season"]), int(state["week"])
+    current, week_now = int(state["season"]), regular_week(state)
     for lg in leagues:
         for season, league_id in walk_history(f, lg["league_id"], history=True):
             weeks = list(range(1, (week_now if season == current else MAX_WEEK) + 1))

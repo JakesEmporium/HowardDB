@@ -468,7 +468,7 @@ const repo=[
    ['nflverse.py','26 nflverse, ffverse and DynastyProcess datasets. Commands: list, backfill, refresh (weekly), snapshot (daily Wed–Sat).'],
    ['nflverse_dictionaries.py','The nflverse data dictionaries (what each column means), 23 of them from nflreadr. Saves each original .rda plus a CSV copy dbt reads, only when it changes. Commands: list, fetch (weekly).'],
    ['wikidata.py','The full Wikidata record of every place in the places seed (stadiums now), the properties those records use (what each field means), and the names of linked items. Commands: list, fetch (monthly).'],
-   ['sleeper.py','Every league of yours, every past season (through previous_league_id): users, rosters, drafts and picks, matchups, transactions. Also players, trending adds and drops, and the undocumented projections endpoint from 2018. Commands: list, backfill, refresh.'],
+   ['sleeper.py','Every league of yours, every past season (through previous_league_id): users, rosters, drafts and picks, matchups, transactions. Also players, trending adds and drops, and the undocumented projections endpoint from 2018, NFL playoff weeks included from 2026. Commands: list, backfill, refresh.'],
    ['open_meteo.py','Weather forecasts for every current place in one request: best_match, GFS, ECMWF IFS and ICON, ten hourly variables, 16 days, UTC, about 4 MB a snapshot. Coordinates from the saved Wikidata records. Commands: list, forecast (4x a day). Historical and previous-runs backfill next.']]],
   ['dbt/','The dbt Core project named howarddb: turns raw files into bronze, silver and gold.',0,[
    ['dbt_project.yml','Project settings. Bronze models default to views.'],
@@ -576,7 +576,7 @@ const data=[
     ['source=sleeper/','',0,[
      ['dataset=rosters/','',0,[['league=1234567890123456789/','One league\'s files together.',0,[['season=2026/','',0,[['fetched_at=…/','Every league file is a snapshot, so each season has the same folders.',0,[['rosters.json','']]]]]]]]],
      ['dataset=matchups/','',0,[['league=…/','',0,[['season=2026/','',0,[['week=14/','Zero-padded so folders sort in order.',0,[['fetched_at=…/','',0,[['matchups.json','']]]]]]]]]]],
-     ['dataset=projections/','Weekly, from 2018. Daily snapshots for the current week.',0,[['season=2026/','',0,[['week=14/','',0,[['fetched_at=…/','',0,[['projections.json','']]]]]]]]],
+     ['dataset=projections/','Weekly, from 2018. Daily snapshots for the current week. Playoff weeks 1-4 are saved as projections_post.json.',0,[['season=2026/','',0,[['week=14/','',0,[['fetched_at=…/','',0,[['projections.json','']]]]]]]]],
      ['dataset=players/','Saved only when the file changes (14.7 MB each).',0,[['fetched_at=…/','',0,[['players.json','']]]]]]]]],
    ['domain=weather/','Keyed by place and time, not by game.',0,[
     ['source=open_meteo/','',0,[

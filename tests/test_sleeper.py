@@ -92,6 +92,39 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(failures, 0)
         self.assertNotIn(f"{API}/league/A/matchups/3", f.requested)
 
+    def refresh_with_state(self, **state):
+        f = FakeFetcher({f"{API}/state/nfl": {"season": "2026", **state},
+                         f"{API}/league/A": league("A", 2026)}, default=[])
+        self.assertEqual(sleeper.run_refresh(f, [{"league_id": "A", "nickname": "a"}]), 0)
+        return f
+
+    def test_no_playoff_projections_before_the_last_regular_week(self):
+        f = self.refresh_with_state(week=17, season_type="regular")
+        self.assertFalse([u for u in f.requested if "season_type=post" in u])
+
+    def test_last_regular_week_fetches_regular_and_playoff_projections(self):
+        f = self.refresh_with_state(week=18, season_type="regular")
+        self.assertEqual([u for u in f.requested if u.startswith(PROJ)],
+                         [f"{PROJ}/2026/18?season_type=regular"]
+                         + [f"{PROJ}/2026/{w}?season_type=post" for w in (1, 2, 3, 4)])
+
+    def test_playoffs_fetch_playoff_projections_and_keep_the_last_league_weeks(self):
+        for week in (1, 19):  # however Sleeper numbers the state's week
+            f = self.refresh_with_state(week=week, season_type="post")
+            self.assertEqual([u for u in f.requested if u.startswith(PROJ)],
+                             [f"{PROJ}/2026/{w}?season_type=post" for w in (1, 2, 3, 4)])
+            self.assertEqual([u for u in f.requested if "/matchups/" in u],
+                             [f"{API}/league/A/matchups/17", f"{API}/league/A/matchups/18"])
+
+    def test_playoff_and_regular_week_1_are_separate_files(self):
+        dests = []
+        f = FakeFetcher({}, default=[])
+        f.store = lambda content, data, url, dest, **kw: dests.append(dest)
+        sleeper.projections(f, 2026, 1)
+        sleeper.playoff_projections(f, 2026)
+        self.assertEqual([(d.week, d.filename) for d in dests[:2]],
+                         [(1, "projections.json"), (1, "projections_post.json")])
+
     def test_missing_state_stops_the_run(self):
         f = FakeFetcher({})
         self.assertEqual(sleeper.run_refresh(f, []), 1)

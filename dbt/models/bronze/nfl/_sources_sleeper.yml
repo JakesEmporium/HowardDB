@@ -69,5 +69,5 @@ sources:
         meta: {layout: "league= / season= / week= / fetched_at=", url: "https://api.sleeper.app/v1/league/{league_id}/transactions/{week}"}
       - name: projections
         description: >
-          Sleeper's weekly player projections (undocumented endpoint, api.sleeper.com). From 2018; daily snapshots for the current week.
+          Sleeper's weekly player projections (undocumented endpoint, api.sleeper.com). From 2018; daily snapshots for the current week. Playoff weeks (1-4, season_type post) are in projections_post.json files, from 2026.
         meta: {layout: "season= / week= / fetched_at=", url: "https://api.sleeper.com/projections/nfl/{season}/{week}"}
