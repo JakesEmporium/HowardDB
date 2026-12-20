@@ -26,12 +26,15 @@ seeds:
         description: A readable name, for people reading the seed. Silver prefers Wikidata's current English label.
       - name: roof_type
         description: >
-          outdoor, dome (fixed roof) or retractable. Set by hand 2026-12-17 (Wikidata has no
+          outdoor, dome (fixed roof, closed sides) or hybrid: anything in between, such as a
+          roof that opens or open sides. A hybrid needs a closer look before its games count as
+          indoors or outdoors: notes says what is different. Set by hand 2026-12-17, checked by
+          Jake 2026-12-20 (Wikidata has no
           clean roof field; nflverse's per-game roof is wrong for some 2026 international
           games). A roof over the stands only counts as outdoor.
         data_tests:
           - accepted_values:
               arguments:
-                values: [outdoor, dome, retractable]
+                values: [outdoor, dome, hybrid]
       - name: notes
         description: Anything a user of the place should know, e.g. known nflverse tagging errors.

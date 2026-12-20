@@ -22,7 +22,7 @@ those places. Start by walking through the open decisions below, one at a time.
   `raw/domain=weather/source=open_meteo/...`, schemas `bronze_weather`, `silver_weather`.
 - **Stadium reference** is a hand-built dbt seed, `seeds/stadiums.csv`, keyed by nflverse
   `stadium_id` (about 35 rows incl. international venues): name, lat, lon, elevation,
-  IANA time zone, `roof_type` (outdoor / dome / retractable), surface. Teams that moved get
+  IANA time zone, `roof_type` (outdoor / dome / hybrid since 2026-12-20), surface. Teams that moved get
   a home stadium per season in `seeds/team_home_stadium.csv`. A dbt test fails if any
   game's `stadium_id` is missing from the seed.
 - **Keep all data** unless it's expensive (decision 0007's rule applies here too).

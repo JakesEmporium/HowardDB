@@ -4,9 +4,9 @@ Q1618347,venue,Q1618347,Alamodome,dome,
 Q27768421,venue,Q27768421,Allegiant Stadium,dome,
 Q127429,venue,Q127429,Allianz Arena,outdoor,Two nflverse IDs: GER00 (2022-2024) and MUN01 (2026). Roof covers the stands only.
 Q544553,venue,Q544553,Arrowhead Stadium,outdoor,
-Q838284,venue,Q838284,AT&T Stadium,retractable,
+Q838284,venue,Q838284,AT&T Stadium,hybrid,Retractable roof: opens or closes by game.
 Q806673,venue,Q806673,Bank of America Stadium,outdoor,
-Q164027,venue,Q164027,Bernabéu,retractable,Retractable roof since the 2024 rebuild.
+Q164027,venue,Q164027,Bernabéu,hybrid,Retractable roof: opens or closes by game. Since the 2024 rebuild.
 Q756452,venue,Q756452,Caesars Superdome,dome,
 Q1033076,venue,Q1033076,Candlestick Park,outdoor,
 Q200684,venue,Q200684,Dignity Health Sports Park,outdoor,
@@ -29,12 +29,12 @@ Q860790,venue,Q860790,Lambeau Field,outdoor,
 Q7419343,venue,Q7419343,Levi's Stadium,outdoor,
 Q1052370,venue,Q1052370,Lincoln Financial Field,outdoor,
 Q849784,venue,Q849784,Los Angeles Memorial Coliseum,outdoor,
-Q867160,venue,Q867160,Lucas Oil Stadium,retractable,
+Q867160,venue,Q867160,Lucas Oil Stadium,hybrid,Retractable roof: opens or closes by game.
 Q612736,venue,Q612736,Lumen Field,outdoor,
 Q1141336,venue,Q1141336,M&T Bank Stadium,outdoor,
 Q155174,venue,Q155174,Maracanã Stadium,outdoor,
 Q330136,venue,Q330136,Melbourne Cricket Ground,outdoor,
-Q7007552,venue,Q7007552,Mercedes-Benz Stadium,retractable,
+Q7007552,venue,Q7007552,Mercedes-Benz Stadium,hybrid,Retractable roof: opens or closes by game.
 Q10862290,venue,Q10862290,MetLife Stadium,outdoor,
 Q1934586,venue,Q1934586,Mile High Stadium,outdoor,
 Q1849318,venue,Q1849318,Mountain America Stadium,outdoor,
@@ -47,15 +47,15 @@ Q211662,venue,Q211662,Pontiac Silverdome,dome,
 Q1475645,venue,Q1475645,"Ralph Wilson Stadium (Highmark Stadium, 1973)",outdoor,"nflverse files the Bills' 2026 home games here too, but they moved to the new Highmark Stadium (Q16251517, ~400 m away) in 2026: corrected in nfl_game_stadium_overrides."
 Q1141343,venue,Q1141343,Raymond James Stadium,outdoor,
 Q2092780,venue,Q2092780,RCA Dome,dome,
-Q1058864,venue,Q1058864,Reliant Stadium,retractable,
+Q1058864,venue,Q1058864,Reliant Stadium,hybrid,Retractable roof: opens or closes by game.
 Q153824,venue,Q153824,Riverfront Stadium,outdoor,
-Q76318,venue,Q76318,Rogers Centre,retractable,
+Q76318,venue,Q76318,Rogers Centre,hybrid,Retractable roof: opens or closes by game.
 Q956072,venue,Q956072,San Diego Stadium,outdoor,
-Q19520501,venue,Q19520501,SoFi Stadium,dome,Fixed translucent roof with open sides; dome is the closest of the three values.
+Q19520501,venue,Q19520501,SoFi Stadium,hybrid,"Fixed roof, open sides: no rain or snow on the field, but outside temperature and some wind."
 Q1132413,venue,Q1132413,Soldier Field,outdoor,
 Q13205,venue,Q13205,Stade de France,outdoor,
-Q756433,venue,Q756433,State Farm Stadium,retractable,
-Q601596,venue,Q601596,Texas Stadium,outdoor,
+Q756433,venue,Q756433,State Farm Stadium,hybrid,Retractable roof: opens or closes by game.
+Q601596,venue,Q601596,Texas Stadium,hybrid,"Fixed roof over the stands with a hole above the field: rain and snow reached the field, with less wind."
 Q1292739,venue,Q1292739,The Dome at America's Center,dome,
 Q1189339,venue,Q1189339,Three Rivers Stadium,outdoor,
 Q1594708,venue,Q1594708,Tiger Stadium (LSU),outdoor,
@@ -63,7 +63,7 @@ Q55074091,venue,Q55074091,Tottenham Hotspur Stadium,outdoor,
 Q209725,venue,Q209725,Twickenham Stadium,outdoor,
 Q7929512,venue,Q7929512,U.S. Bank Stadium,dome,
 Q1545870,venue,Q1545870,Veterans Stadium,outdoor,
-Q157273,venue,Q157273,Waldstadion,retractable,Retractable roof.
+Q157273,venue,Q157273,Waldstadion,hybrid,Retractable roof: opens or closes by game.
 Q128468,venue,Q128468,Wembley Stadium,outdoor,The new Wembley (2007 on). Roof covers the stands only.
 Q478225,venue,Q478225,Croke Park,outdoor,
 Q151374,venue,Q151374,Olympiastadion Berlin,outdoor,Roof covers the stands only.
