@@ -7,7 +7,7 @@
 # Rerun it after every `git pull` that changes dbt/, orchestrate/ or requirements-dagster.txt:
 # it re-parses dbt and restarts Dagster so the UI shows the new code. Safe to rerun.
 #
-# Like ops/systemd/install.sh, the unit files hold placeholders, filled in from the server:
+# The unit files hold placeholders, never real names (CLAUDE.md), filled in from the server:
 #   @REPO@          this repo's folder
 #   @PIPELINE_USER@ the owner of that folder (the pipeline user)
 #   @VENV@          the pipeline venv (has dbt): VENV, default /var/lib/<pipeline user>/venv

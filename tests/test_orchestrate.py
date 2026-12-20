@@ -59,6 +59,11 @@ class FetchJobsTests(unittest.TestCase):
         f = next(f for f in FETCHES if f.module == "ingest.nflverse")
         self.assertEqual(f.datasets, tuple(d.name for d in nflverse.DATASETS))
 
+    def test_sleeper_lists_every_dataset(self):
+        from ingest import sleeper
+        f = next(f for f in FETCHES if f.module == "ingest.sleeper")
+        self.assertEqual(f.datasets, tuple(sleeper.DATASETS))
+
     def test_schedules(self):
         names = [s.name for f in FETCHES for s in f.schedules]
         self.assertEqual(len(names), len(set(names)))

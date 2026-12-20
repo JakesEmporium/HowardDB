@@ -7,7 +7,7 @@
 # Rerun it after a `git pull` that changes requirements-site.txt or ops/site/. A change to
 # the pages in site/ needs no install: the next build picks it up. Safe to rerun.
 #
-# Like ops/systemd/install.sh, the unit files hold placeholders, filled in from the server:
+# The unit files hold placeholders, never real names (CLAUDE.md), filled in from the server:
 #   @REPO@          this repo's folder
 #   @PIPELINE_USER@ the owner of that folder (the pipeline user)
 #   @SITE_VENV@     the site's venv: SITE_VENV, default /var/lib/<pipeline user>/site-venv

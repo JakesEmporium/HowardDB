@@ -1,9 +1,8 @@
 """Everything Dagster knows about HowardDB, loaded by the webserver and the daemon.
 
 Every dbt model and seed as an asset, with dbt tests as asset checks, via dagster-dbt.
-The fetchers move here from the systemd timers one source at a time (issue #35): those
-done are listed in orchestrate/fetch_jobs.py, each with its schedule; the rest still run
-from ops/systemd/.
+Every fetcher is listed in orchestrate/fetch_jobs.py, each with its schedule; they replaced
+the systemd timers (issue #35).
 
 Two venvs (decision 0010): this file runs in Dagster's venv, which has no dbt. dbt runs
 from the pipeline venv, the same `dbt` you run by hand, found through HOWARDDB_VENV.
