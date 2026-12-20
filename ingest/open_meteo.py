@@ -1,4 +1,4 @@
-"""Bronze fetcher for Open-Meteo weather forecasts at every current place.
+"""Bronze fetcher for Open-Meteo: forecasts at every current place, observed weather at every game.
 
 Writes raw/domain=weather/source=open_meteo/dataset=.../fetched_at=.../ using ingest.common:
 
@@ -8,6 +8,11 @@ Writes raw/domain=weather/source=open_meteo/dataset=.../fetched_at=.../ using in
     forecast_places/places.json  which place each element is (index, place_id, the
                                latitude/longitude sent). Saved with every forecast, since
                                Open-Meteo's reply only gives the grid point it used.
+    observed/observed.json     what the weather was (issue #19): the same ten variables, hourly,
+                               from the day before to the day after each NFL game, at its
+                               stadium. A JSON list, one element per place and game day.
+    observed_places/places.json  which place each element of observed.json is, the same
+                               shape as forecast_places. The dates are in the reply itself.
     dictionary/docs.html       Open-Meteo's forecast API docs page, byte for byte: the only
                                place it publishes what each variable means. Plus a CSV of
                                each table on it (hourly_variables.csv, daily_variables.csv,
@@ -29,6 +34,9 @@ Usage, on the server as the pipeline user:
 
     python3 -m ingest.open_meteo list              # the places and the request it would send
     python3 -m ingest.open_meteo forecast          # one snapshot (4x a day by timer)
+    python3 -m ingest.open_meteo observed          # every game day not saved yet (weekly; the
+                                                   # first run takes about 90 minutes, and can
+                                                   # be stopped and restarted)
     python3 -m ingest.open_meteo dictionary        # the docs page and its tables (weekly)
 
 Free tier (checked 2026-12-17): non-commercial, 10,000 calls/day, 5,000/hour, 600/minute.
@@ -41,6 +49,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import html
 import io
 import re
@@ -59,7 +68,7 @@ DOMAIN = "weather"
 SOURCE = "open_meteo"
 #: Every dataset= folder this module writes. dbt/models/bronze/weather/_sources_open_meteo.yml
 #: must list the same names (tests/test_dbt_sources.py).
-DATASETS = ["forecast", "forecast_places", "dictionary"]
+DATASETS = ["forecast", "forecast_places", "observed", "observed_places", "dictionary"]
 
 FORECAST_API = "https://api.open-meteo.com/v1/forecast"
 VARIABLES = [
@@ -69,6 +78,18 @@ VARIABLES = [
 ]
 MODELS = ["best_match", "gfs_seamless", "ecmwf_ifs025", "icon_seamless"]
 FORECAST_DAYS = 16
+
+# Observed weather: Open-Meteo's Historical Weather API (reanalysis: models corrected by
+# observations, not a station reading). Checked 2026-12-20: it has all ten VARIABLES from
+# 1999 on, and takes a separate date range for each place in one request.
+ARCHIVE_API = "https://archive-api.open-meteo.com/v1/archive"
+#: A game day is fetched only once it is this old, so late corrections are in.
+OBSERVED_LAG_DAYS = 6
+#: Places per request (the URL has to fit), and the pause between requests: each place
+#: counts as one call, and 100 every 75 seconds stays under 5,000 an hour.
+OBSERVED_BATCH = 100
+OBSERVED_PAUSE = 75
+STADIUM_PLACES_SEED = wikidata.PLACES_SEED.parents[1] / "nfl" / "nfl_stadium_places.csv"
 DOCS_URL = "https://open-meteo.com/en/docs"
 #: Which docs table becomes which CSV: its header row, and (for two tables that share a
 #: header) a variable that only that table lists. Checked against the page 2026-12-17.
@@ -92,10 +113,11 @@ def _best_statement(entity: dict, pid: str) -> dict | None:
     return (preferred or statements or [None])[0]
 
 
-def place_from_entity(place_id: str, entity: dict) -> dict | None:
+def place_from_entity(place_id: str, entity: dict, *, include_closed: bool = False) -> dict | None:
     """The place's coordinates (3 decimals, decision 2), or None if it has none or is
-    closed or demolished (Wikidata P3999 / P576), since nobody plays there now."""
-    if _best_statement(entity, "P3999") or _best_statement(entity, "P576"):
+    closed or demolished (Wikidata P3999 / P576), since nobody plays there now. Past games
+    were played there, so observed weather asks for closed places too."""
+    if not include_closed and (_best_statement(entity, "P3999") or _best_statement(entity, "P576")):
         return None
     st = _best_statement(entity, "P625")
     value = (st or {}).get("mainsnak", {}).get("datavalue", {}).get("value")
@@ -112,7 +134,8 @@ def latest_entity_file(qid: str, root: Path | None = None) -> Path | None:
     return files[-1] if files else None
 
 
-def load_places(seed: Path = wikidata.PLACES_SEED, root: Path | None = None) -> tuple[list[dict], list[str]]:
+def load_places(seed: Path = wikidata.PLACES_SEED, root: Path | None = None,
+                *, include_closed: bool = False) -> tuple[list[dict], list[str]]:
     """(current places with coordinates, place_ids skipped with the reason)."""
     places, skipped = [], []
     with open(seed, encoding="utf-8", newline="") as fh:
@@ -124,7 +147,7 @@ def load_places(seed: Path = wikidata.PLACES_SEED, root: Path | None = None) -> 
             skipped.append(f"{row['place_id']}: no saved Wikidata record")
             continue
         entity = wikidata.entity_of(json.loads(path.read_bytes()), qid)
-        place = place_from_entity(row["place_id"], entity)
+        place = place_from_entity(row["place_id"], entity, include_closed=include_closed)
         if place is None:
             skipped.append(f"{row['place_id']}: closed, demolished or no coordinates")
         else:
@@ -166,11 +189,15 @@ def download(url: str) -> bytes:
     raise RuntimeError("unreachable")
 
 
+def _as_list(data: Any) -> list:
+    return data if isinstance(data, list) else [data]
+
+
 def check_reply(data: Any, expected: int) -> None:
     """Open-Meteo answers one location as an object and several as a list."""
     if isinstance(data, dict) and data.get("error"):
         raise ValueError(f"API error: {data.get('reason')}")
-    items = data if isinstance(data, list) else [data]
+    items = _as_list(data)
     if len(items) != expected:
         raise ValueError(f"expected {expected} locations, got {len(items)}")
 
@@ -196,6 +223,116 @@ def forecast(places: list[dict]) -> int:
                             store_on_change=False)
     print(f"{row['status']:<18} forecast {len(places)} places, {row['bytes']:,} bytes")
     return 0
+
+
+# --- Observed weather --------------------------------------------------------------
+
+GameDay = tuple[str, str]  # (place_id, gameday as YYYY-MM-DD)
+
+
+def game_days(schedules: Path, seed: Path = STADIUM_PLACES_SEED) -> set[GameDay]:
+    """Every place and day with a game in the saved schedules, past or future. Domes
+    included (weather plan). stadium_id is nflverse's, so a game it files under the wrong
+    stadium gets that stadium's weather until the overrides exist (issue #23); then the
+    right place is simply missing, and the next run fetches it."""
+    import duckdb
+    with open(seed, encoding="utf-8", newline="") as fh:
+        place_of = {r["stadium_id"]: r["place_id"] for r in csv.DictReader(fh)}
+    with duckdb.connect() as con:  # in memory: never touches the database file
+        rows = con.execute("select distinct stadium_id, cast(gameday as varchar) from read_parquet(?) "
+                           "where gameday is not null", [str(schedules)]).fetchall()
+    unmapped = sorted({str(s) for s, _ in rows if s not in place_of})
+    if unmapped:
+        raise RuntimeError(f"stadium_id not in {seed.name}: {', '.join(unmapped)}")
+    return {(place_of[s], day) for s, day in rows}
+
+
+def saved_game_days(root: Path | None = None) -> set[GameDay]:
+    """The place and game day of every element already saved. The game day is the middle of
+    the three days in each reply."""
+    base = (root or common.raw_root()) / f"domain={DOMAIN}" / f"source={SOURCE}"
+    found = set()
+    for path in sorted((base / "dataset=observed").glob("fetched_at=*/observed.json")):
+        places = json.loads((base / "dataset=observed_places" / path.parent.name / "places.json").read_bytes())
+        for place, item in zip(places, _as_list(json.loads(path.read_bytes())), strict=True):
+            first = dt.date.fromisoformat(item["hourly"]["time"][0][:10])
+            found.add((place["place_id"], str(first + dt.timedelta(days=1))))
+    return found
+
+
+def observed_url(batch: list[tuple[dict, str]]) -> str:
+    days = [dt.date.fromisoformat(day) for _, day in batch]
+    return ARCHIVE_API + "?" + urllib.parse.urlencode({
+        "latitude": ",".join(f"{p['latitude']:.3f}" for p, _ in batch),
+        "longitude": ",".join(f"{p['longitude']:.3f}" for p, _ in batch),
+        "start_date": ",".join(str(d - dt.timedelta(days=1)) for d in days),
+        "end_date": ",".join(str(d + dt.timedelta(days=1)) for d in days),
+        "hourly": ",".join(VARIABLES),
+        "timezone": "GMT",
+    })
+
+
+def check_observed(data: Any, batch: list[tuple[dict, str]]) -> None:
+    """Refuse a reply with the wrong dates, gaps, or any field we didn't ask for: every
+    column in bronze is one the data dictionary describes (Jake, 2026-12-20)."""
+    check_reply(data, len(batch))
+    for (place, day), item in zip(batch, _as_list(data)):
+        hourly, where = item["hourly"], f"{place['place_id']} {day}"
+        if set(hourly) != {"time", *VARIABLES}:
+            raise ValueError(f"{where}: unexpected or missing fields: {sorted(set(hourly) ^ {'time', *VARIABLES})}")
+        first = dt.date.fromisoformat(day) - dt.timedelta(days=1)
+        if len(hourly["time"]) != 72 or hourly["time"][0] != f"{first}T00:00":
+            raise ValueError(f"{where}: not the three days asked for")
+        if None in hourly["temperature_2m"]:
+            raise ValueError(f"{where}: hours without data")
+
+
+def observed(places: list[dict], due: list[GameDay], *, pause: float = OBSERVED_PAUSE) -> int:
+    """Fetch the given game days in batches, each saved as it arrives. Stops at the first
+    failure; the next run carries on from there."""
+    by_id = {p["place_id"]: p for p in places}
+    missing = sorted({pid for pid, _ in due if pid not in by_id})
+    for pid in missing:
+        print(f"FAILED observed: no coordinates for {pid}", file=sys.stderr)
+    wanted = [(by_id[pid], day) for pid, day in due if pid in by_id]
+    for start in range(0, len(wanted), OBSERVED_BATCH):
+        if start:
+            time.sleep(pause)
+        batch = wanted[start:start + OBSERVED_BATCH]
+        fetched_at, url = common.utc_now(), observed_url(batch)
+        dest = common.Target(DOMAIN, SOURCE, "observed", "observed.json", snapshot=True, fetched_at=fetched_at)
+        try:
+            content = download(url)
+            check_observed(json.loads(content), batch)
+        except Exception as exc:
+            code = exc.code if isinstance(exc, urllib.error.HTTPError) else None
+            common.log_failure(dest, url=url, error=f"{type(exc).__name__}: {exc}", http_status=code)
+            print(f"FAILED observed: {exc}", file=sys.stderr)
+            return 1
+        places_target = common.Target(DOMAIN, SOURCE, "observed_places", "places.json",
+                                      snapshot=True, fetched_at=fetched_at)
+        common.save_bytes(manifest([p for p, _ in batch]), places_target, url=None, http_status=None,
+                          row_count=len(batch), store_on_change=False)
+        row = common.save_bytes(content, dest, url=url, http_status=200, row_count=len(batch),
+                                store_on_change=False)
+        print(f"{row['status']:<18} observed {start + len(batch)}/{len(wanted)} game days, {row['bytes']:,} bytes",
+              flush=True)
+    return 1 if missing else 0
+
+
+def due_game_days(wanted: set[GameDay], saved: set[GameDay], today: dt.date) -> list[GameDay]:
+    """Old enough and not saved yet, newest first."""
+    cutoff = str(today - dt.timedelta(days=OBSERVED_LAG_DAYS))
+    return sorted((g for g in wanted - saved if g[1] <= cutoff), key=lambda g: (g[1], g[0]), reverse=True)
+
+
+def run_observed() -> int:
+    from ingest import nflverse
+    schedules = nflverse.Job(nflverse.BY_NAME["schedules"], None).target().path
+    due = due_game_days(game_days(schedules), saved_game_days(), common.utc_now().date())
+    places, _ = load_places(include_closed=True)
+    print(f"{len(due)} game days to fetch", flush=True)
+    return observed(places, due)
 
 
 # --- Dictionary ------------------------------------------------------------------
@@ -270,12 +407,15 @@ def dictionary() -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python3 -m ingest.open_meteo", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("mode", choices=["list", "forecast", "dictionary"])
+    parser.add_argument("mode", choices=["list", "forecast", "observed", "dictionary"])
     args = parser.parse_args(argv)
 
     if args.mode == "dictionary":
         common.start()
         return 1 if dictionary() else 0
+    if args.mode == "observed":
+        common.start()
+        return run_observed()
     places, skipped = load_places()
     if args.mode == "list":
         for p in places:

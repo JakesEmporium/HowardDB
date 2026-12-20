@@ -126,7 +126,7 @@ fetch_schedules = [
         # On from the start, at the timer's own times: both may run once while the timer
         # is retired, which is safe (unchanged files are skipped).
         default_status=DefaultScheduleStatus.RUNNING,
-        description=f"Replaces {s.replaces_timer}. {s.description}",
+        description=(f"Replaces {s.replaces_timer}. " if s.replaces_timer else "") + s.description,
     )
     for f in FETCHES
     for s in f.schedules

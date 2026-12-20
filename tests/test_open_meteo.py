@@ -1,7 +1,9 @@
 """Open-Meteo fetcher: which places it asks for and how it checks the reply."""
 
 import csv
+import datetime as dt
 import json
+import re
 import tempfile
 import unittest
 import urllib.parse
@@ -79,6 +81,76 @@ class RequestTests(unittest.TestCase):
             open_meteo.check_reply([{}], 2)
         with self.assertRaises(ValueError):
             open_meteo.check_reply({"error": True, "reason": "bad"}, 1)
+
+
+def reply(day, **extra):
+    first = dt.date.fromisoformat(day) - dt.timedelta(days=1)
+    time = [f"{first + dt.timedelta(days=d)}T{h:02d}:00" for d in range(3) for h in range(24)]
+    return {"hourly": {"time": time, **{v: [1.0] * 72 for v in open_meteo.VARIABLES}, **extra}}
+
+
+class ObservedTests(unittest.TestCase):
+    A = {"place_id": "Q1", "latitude": 42.774, "longitude": -78.787}
+    B = {"place_id": "Q2", "latitude": 39.049, "longitude": -94.484}
+
+    def test_closed_places_are_kept_only_when_asked(self):
+        entity = {"claims": {"P625": [coord(1.0, 2.0)], "P576": [date()]}}
+        self.assertIsNone(open_meteo.place_from_entity("Q1", entity))
+        self.assertIsNotNone(open_meteo.place_from_entity("Q1", entity, include_closed=True))
+
+    def test_each_place_gets_its_own_three_days(self):
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(
+            open_meteo.observed_url([(self.A, "2025-01-05"), (self.B, "2024-12-31")])).query)
+        self.assertEqual(query["start_date"], ["2025-01-04,2024-12-30"])
+        self.assertEqual(query["end_date"], ["2025-01-06,2025-01-01"])
+        self.assertEqual(query["hourly"], [",".join(open_meteo.VARIABLES)])
+
+    def test_reply_must_match_exactly_what_was_asked(self):
+        batch = [(self.A, "2025-01-05")]
+        open_meteo.check_observed(reply("2025-01-05"), batch)
+        for bad in (reply("2025-01-05", cloud_cover=[1] * 72), reply("2025-01-04"),
+                    reply("2025-01-05", temperature_2m=[None] * 72)):
+            with self.assertRaises(ValueError):
+                open_meteo.check_observed(bad, batch)
+
+    def test_due_is_old_enough_not_saved_and_newest_first(self):
+        wanted = {("Q1", "2026-12-14"), ("Q2", "2026-12-13"), ("Q1", "2026-12-15"), ("Q1", "1999-09-12")}
+        due = open_meteo.due_game_days(wanted, {("Q2", "2026-12-13")}, dt.date(2026, 12, 20))
+        self.assertEqual(due, [("Q1", "2026-12-14"), ("Q1", "1999-09-12")])
+
+    def test_saved_game_days_are_read_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "domain=weather" / "source=open_meteo"
+            for dataset, name, data in (
+                ("observed", "observed.json", json.dumps([reply("2025-01-05"), reply("2024-12-31")]).encode()),
+                ("observed_places", "places.json", open_meteo.manifest([self.A, self.B])),
+            ):
+                folder = base / f"dataset={dataset}" / "fetched_at=20261220T000000Z"
+                folder.mkdir(parents=True)
+                (folder / name).write_bytes(data)
+            self.assertEqual(open_meteo.saved_game_days(Path(tmp)),
+                             {("Q1", "2025-01-05"), ("Q2", "2024-12-31")})
+
+
+class ColumnTests(unittest.TestCase):
+    """No column without a description (Jake, 2026-12-20), and observed adds none."""
+
+    def columns(self, model):
+        import yaml
+        folder = Path(__file__).resolve().parents[1] / "dbt" / "models" / "bronze" / "weather"
+        models = yaml.safe_load((folder / "_models_open_meteo.yml").read_text(encoding="utf-8"))["models"]
+        described = {c["name"]: c.get("description") for m in models if m["name"] == model for c in m["columns"]}
+        sql = (folder / f"{model}.sql").read_text(encoding="utf-8")
+        body = re.search(r"^select\n(.*?)^from ", sql, flags=re.M | re.S).group(1)
+        selected = [re.split(r"\s", line.strip().rstrip(","))[-1] for line in body.splitlines()]
+        return selected, described
+
+    def test_observed_has_the_forecast_columns_all_described(self):
+        for suffix in ("", "_places"):
+            forecast, _ = self.columns(f"brz_open_meteo__forecast{suffix}")
+            observed, described = self.columns(f"brz_open_meteo__observed{suffix}")
+            self.assertEqual(observed, forecast)
+            self.assertEqual(set(observed), {name for name, text in described.items() if text})
 
 
 class DictionaryTests(unittest.TestCase):
