@@ -31,6 +31,8 @@ class Fetch:
     datasets: tuple[str, ...]    # the tables (dataset= folders) one full run writes
     schedules: tuple[Schedule, ...]
     description: str
+    # A run still going after this long is stopped and fails (the timers' TimeoutStartSec).
+    timeout_minutes: int = 30
     # The fetcher's flag for fetching only some datasets (`--datasets a,b`). With it, a
     # run of a few selected datasets fetches only those.
     subset_flag: str | None = None
@@ -57,6 +59,7 @@ FETCHES: tuple[Fetch, ...] = (
         schedules=(Schedule("wikidata_monthly", "0 4 1 * *", "howarddb-wikidata.timer",
                             "Monthly, the 1st at 04:00 UTC."),),
         description="Wikidata records for every place in the places seed, the properties they use, and linked labels.",
+        timeout_minutes=60,
     ),
     Fetch(
         name="open_meteo_dictionary",
@@ -66,6 +69,7 @@ FETCHES: tuple[Fetch, ...] = (
         schedules=(Schedule("open_meteo_dictionary_weekly", "0 5 * * 1",
                             "howarddb-open-meteo-dictionary.timer", "Weekly, Mondays 05:00 UTC."),),
         description="What each Open-Meteo variable means, from the tables on its docs page.",
+        timeout_minutes=10,
     ),
     Fetch(
         name="nflverse_dictionaries",
@@ -93,6 +97,7 @@ FETCHES: tuple[Fetch, ...] = (
                      "The player ID crosswalk, daily 10:00 UTC.",
                      datasets=("ff_playerids",)),
         ),
+        timeout_minutes=90,
         description="nflverse, ffverse and DynastyProcess files: the current season of each (schedules is always fetched first, to know the season).",
     ),
 )

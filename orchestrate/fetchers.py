@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 from dagster import (
@@ -72,6 +73,9 @@ def build_fetch_asset(fetch: Fetch):
         proc = subprocess.Popen(
             cmd, cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
         )
+        # Stop a hung fetcher, as the timers' TimeoutStartSec did.
+        watchdog = threading.Timer(fetch.timeout_minutes * 60, proc.kill)
+        watchdog.start()
         tail: list[str] = []
         failed: set[str] = set()
         assert proc.stdout is not None
@@ -82,6 +86,10 @@ def build_fetch_asset(fetch: Fetch):
             if m := FAILED_LINE.match(line):
                 failed.add(m.group(1))
         code = proc.wait()
+        timed_out = not watchdog.is_alive() and code != 0
+        watchdog.cancel()
+        if timed_out:
+            tail.append(f"(stopped after {fetch.timeout_minutes} minutes)")
         if code == 0:
             for ds in selected:
                 yield MaterializeResult(asset_key=dataset_key(fetch, ds))
