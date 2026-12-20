@@ -48,6 +48,9 @@ Agreed on 2026-12-19 (Jake asked to set up Dagster and dagster-dbt on the server
   Dagster overlap for a while. That is safe: unchanged files are skipped. Sleeper's code
   moved last, and `ops/systemd/` is gone; its installed timer stays on the server until
   Dagster has run Sleeper a few times.
+- **Nightly build (2026-12-19, issue #28):** `dbt_nightly` runs the full `dbt build` at
+  10:30 UTC. It runs on a clock, not only when every fetch succeeded, so one broken source
+  doesn't hold back the others.
 
 ## Consequences
 

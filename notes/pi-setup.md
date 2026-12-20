@@ -174,6 +174,9 @@ sudo tailscale serve --bg --https=8443 3000   # once: the UI on the tailnet (844
   with `sudo tailscale serve reset`. Without it: `ssh -L 3000:localhost:3000 PI_HOST`,
   then http://localhost:3000, or let VS Code Remote-SSH forward port 3000.
 - Logs: `journalctl -u howarddb-dagster-webserver -u howarddb-dagster-daemon -f`.
+- The full `dbt build` runs daily at 10:30 UTC (`dbt_nightly`, in `orchestrate/definitions.py`),
+  before the website build at 11:00. A failed dbt test fails the run. Don't leave a program
+  holding the DuckDB file open overnight: the build can't write while it is locked.
 - The fetchers moved from systemd timers to Dagster one source at a time (issue #35).
   `orchestrate/fetch_jobs.py` lists them, each with its schedule (on by default)
   and the timer it replaced. Sleeper's timer is the last one still installed: after the pull and
