@@ -26,11 +26,15 @@ from dagster import (
     AssetSelection,
     DefaultScheduleStatus,
     Definitions,
+    OpExecutionContext,
     ScheduleDefinition,
     define_asset_job,
+    job,
+    op,
 )
 from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
 
+from orchestrate import backup
 from orchestrate.fetch_jobs import FETCHES
 from orchestrate.fetchers import dataset_key, fetch_assets, fetch_schedules
 from orchestrate.health import alert_on_failure, check_freshness, freshness_daily
@@ -118,10 +122,31 @@ def build_update_now_job(topic: str, fetch_names: tuple[str, ...]):
 update_now_jobs = [build_update_now_job(topic, names) for topic, names in UPDATE_NOW.items()]
 
 
+@op
+def copy_to_usb_drive(context: OpExecutionContext):
+    context.log.info(backup.run())
+
+
+@job(description="Copies raw/ and the local config files to the USB drive (decision 0012).")
+def backup_nightly_job():
+    copy_to_usb_drive()
+
+
+# 03:00 UTC: after the evening's fetches, in a quiet hour.
+backup_nightly = ScheduleDefinition(
+    name="backup_nightly",
+    job=backup_nightly_job,
+    cron_schedule="0 3 * * *",
+    execution_timezone="UTC",
+    default_status=DefaultScheduleStatus.RUNNING,
+    description="The backup to the USB drive, daily 03:00 UTC.",
+)
+
+
 defs = Definitions(
     assets=[howarddb_dbt, *fetch_assets],
-    jobs=[*update_now_jobs, check_freshness],
-    schedules=[*fetch_schedules, dbt_nightly, freshness_daily],
+    jobs=[*update_now_jobs, check_freshness, backup_nightly_job],
+    schedules=[*fetch_schedules, dbt_nightly, backup_nightly, freshness_daily],
     sensors=[alert_on_failure],
     resources={
         "dbt": DbtCliResource(

@@ -31,8 +31,9 @@ from orchestrate import alerts
 from orchestrate.fetch_jobs import FETCHES, Fetch, Schedule, is_stale
 from orchestrate.fetchers import dataset_key
 
-DBT_JOB = "dbt_nightly_job"
-DBT_STALE_AFTER_HOURS = 25
+# Daily jobs that aren't fetches: stale without a successful run in this many hours.
+DAILY_JOBS = {"dbt_nightly": "dbt_nightly_job", "backup_nightly": "backup_nightly_job"}
+DAILY_STALE_AFTER_HOURS = 25
 
 
 @run_failure_sensor(
@@ -60,23 +61,26 @@ def build_fetch_check(fetch: Fetch, schedule: Schedule):
     return _check
 
 
-@op
-def dbt_nightly_is_fresh(context: OpExecutionContext):
-    records = context.instance.get_run_records(
-        RunsFilter(job_name=DBT_JOB, statuses=[DagsterRunStatus.SUCCESS]), limit=1)
-    if is_stale(records[0].end_time if records else None, time.time(), DBT_STALE_AFTER_HOURS):
-        raise Failure(f"no successful {DBT_JOB} in the last {DBT_STALE_AFTER_HOURS} hours")
+def build_job_check(name: str, job_name: str):
+    @op(name=f"{name}_is_fresh")
+    def _check(context: OpExecutionContext):
+        records = context.instance.get_run_records(
+            RunsFilter(job_name=job_name, statuses=[DagsterRunStatus.SUCCESS]), limit=1)
+        if is_stale(records[0].end_time if records else None, time.time(), DAILY_STALE_AFTER_HOURS):
+            raise Failure(f"no successful {job_name} in the last {DAILY_STALE_AFTER_HOURS} hours")
+
+    return _check
 
 
 fetch_checks = [build_fetch_check(f, s) for f in FETCHES for s in f.schedules]
+job_checks = [build_job_check(name, job_name) for name, job_name in DAILY_JOBS.items()]
 
 
 @job(executor_def=in_process_executor,
      description="One step per schedule; a step fails when that schedule's data is stale.")
 def check_freshness():
-    for check in fetch_checks:
+    for check in [*fetch_checks, *job_checks]:
         check()
-    dbt_nightly_is_fresh()
 
 
 # 18:30 UTC: after the day's last daily fetch (Sleeper, 17:00) and its retries.
