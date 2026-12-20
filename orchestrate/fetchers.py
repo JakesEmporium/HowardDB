@@ -46,7 +46,9 @@ def build_fetch_asset(fetch: Fetch):
     specs = [
         AssetSpec(
             dataset_key(fetch, ds),
-            group_name=f"raw_{fetch.domain}",
+            # One group per source (raw_nflverse, raw_sleeper...): collapsed in the
+            # graph, it expands to that source's datasets.
+            group_name=f"raw_{fetch.dbt_source}",
             description=f"Raw files in raw/domain={fetch.domain}/, dataset={ds}. {fetch.description}",
             kinds={"python", "file"},
         )

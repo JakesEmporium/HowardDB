@@ -17,8 +17,8 @@ class Fetch:
     name: str                    # asset, job and schedule names are built from it
     module: str                  # run as: <pipeline venv>/bin/python -m <module> <args>
     args: tuple[str, ...]
-    domain: str                  # raw/domain=<domain>/: the asset group is raw_<domain>
-    dbt_source: str              # the dbt source the datasets are tables of
+    domain: str                  # raw/domain=<domain>/
+    dbt_source: str              # the dbt source the datasets are tables of; group raw_<source>
     datasets: tuple[str, ...]    # the tables (dataset= folders) one run writes
     cron: str                    # UTC, the same times as the timer it replaces
     replaces_timer: str          # the systemd timer to turn off once Dagster runs it
