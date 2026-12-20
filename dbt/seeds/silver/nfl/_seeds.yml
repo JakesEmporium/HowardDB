@@ -20,3 +20,32 @@ seeds:
               arguments:
                 to: ref('places')
                 field: place_id
+
+  - name: nfl_game_stadium_overrides
+    description: >
+      Games nflverse files under the wrong stadium_id, with the place they were really
+      played. Found 2026-12-20 by comparing every game with ESPN's venue (which has few
+      before 2006). Add a row when tests/neutral_games_not_at_home_stadium.sql or
+      tests/bills_games_at_new_stadium.sql fails.
+    config:
+      column_types: {game_id: varchar, place_id: varchar, notes: varchar}
+    columns:
+      - name: game_id
+        description: "{{ doc('nflverse__schedules__game_id') }}"
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('brz_nflverse__schedules')
+                field: game_id
+      - name: place_id
+        description: The place (silver_reference.places) the game was really played at.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('places')
+                field: place_id
+      - name: notes
+        description: The real stadium, and the stadium_id nflverse gives.

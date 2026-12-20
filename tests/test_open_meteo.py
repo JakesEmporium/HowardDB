@@ -3,11 +3,14 @@
 import csv
 import datetime as dt
 import json
+import os
 import re
 import tempfile
 import unittest
+import urllib.error
 import urllib.parse
 from pathlib import Path
+from unittest import mock
 
 from ingest import open_meteo
 
@@ -130,6 +133,38 @@ class ObservedTests(unittest.TestCase):
                 (folder / name).write_bytes(data)
             self.assertEqual(open_meteo.saved_game_days(Path(tmp)),
                              {("Q1", "2025-01-05"), ("Q2", "2024-12-31")})
+
+
+class GameDayTests(unittest.TestCase):
+    def test_override_beats_stadium_id(self):
+        try:
+            import duckdb
+        except ImportError:
+            self.skipTest("needs duckdb")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            duckdb.sql("select * from (values ('g1', 'X', '2025-10-05'), ('g2', 'X', '2025-10-12')) "
+                       "t(game_id, stadium_id, gameday)").write_parquet(str(tmp / "s.parquet"))
+            (tmp / "m.csv").write_text("stadium_id,place_id\nX,Q1\n")
+            (tmp / "o.csv").write_text("game_id,place_id,notes\ng2,Q2,London\n")
+            self.assertEqual(open_meteo.game_days(tmp / "s.parquet", tmp / "m.csv", tmp / "o.csv"),
+                             {("Q1", "2025-10-05"), ("Q2", "2025-10-12")})
+
+
+class LimitTests(unittest.TestCase):
+    def test_daily_limit_fails_instead_of_waiting(self):
+        error = urllib.error.HTTPError("u", 429, "x", {"Retry-After": "33090"}, None)
+        with mock.patch("urllib.request.urlopen", side_effect=error), mock.patch("time.sleep") as sleep:
+            with self.assertRaises(urllib.error.HTTPError):
+                open_meteo.download("https://x.example")
+        sleep.assert_not_called()
+
+    def test_second_observed_run_refuses_to_start(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, PIPELINE_DATA_ROOT=tmp):
+            with mock.patch.object(open_meteo, "_run_observed", side_effect=lambda: open_meteo.run_observed()):
+                self.assertEqual(open_meteo.run_observed(), 1)
+            with mock.patch.object(open_meteo, "_run_observed", return_value=0):
+                self.assertEqual(open_meteo.run_observed(), 0)
 
 
 class ColumnTests(unittest.TestCase):

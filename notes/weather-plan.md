@@ -117,9 +117,10 @@ those places. Start by walking through the open decisions below, one at a time.
 1. ~~Decide 1–4, then build `seeds/stadiums.csv` (+ `team_home_stadium.csv`) and the dbt test
    that every game's `stadium_id` is in the seed.~~ **Done 2026-12-17** as the places seed +
    `nfl_stadium_places.csv`, `ingest/wikidata.py` (full records as bronze) and
-   `slv_reference__places` / `slv_nfl__stadiums`, with the mapping test. Still to do:
-   `team_home_stadium.csv`, and the per-game overrides (2026_05_PHI_JAX in London; the Bills'
-   2026 move to the new Highmark Stadium, Q16251517).
+   `slv_reference__places` / `slv_nfl__stadiums`, with the mapping test. **Done 2026-12-20 (issue #23):**
+   per-game overrides (`nfl_game_stadium_overrides.csv`) after checking every game against
+   ESPN's venues: all seven 2025 international games, one in 2026, and the Bills' 2026 home
+   games. Home stadiums per season are a model, not a seed: `slv_nfl__team_home_places`.
 2. ~~Decide 5–9, then write `ingest/open_meteo.py` on `ingest/common.py`, with tests.~~
    **Forecast snapshots done 2026-12-17** (53 current places, 4 models, ~240 calls a run by
    the worst-case count; free tier is 10,000 a day). **Observed weather written

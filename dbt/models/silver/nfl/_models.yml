@@ -36,7 +36,7 @@ models:
     description: >
       One row per nflverse stadium_id: how nflverse names and uses it, joined to its place
       (coordinates, roof, surface, capacity). Several stadium IDs can share one place. Known
-      per-game tagging errors are listed in the places seed notes, not corrected here.
+      per-game tagging errors are corrected in slv_nfl__game_places, not here.
     columns:
       - name: stadium_id
         description: "{{ doc('nflverse__schedules__stadium_id') }}"
@@ -80,3 +80,33 @@ models:
         description: Administrative area per Wikidata, e.g. city or county.
       - name: country
         description: Country per Wikidata.
+
+  - name: slv_nfl__game_places
+    description: >
+      Where each NFL game was really played, one row per game since 1999. Corrects the games
+      nflverse files under the wrong stadium (nfl_game_stadium_overrides seed).
+    columns:
+      - name: game_id
+        description: "{{ doc('nflverse__schedules__game_id') }}"
+        data_tests: [not_null, unique]
+      - name: place_id
+        description: The place (silver_reference.slv_reference__places) the game was played at.
+        data_tests: [not_null]
+
+  - name: slv_nfl__team_home_places
+    description: >
+      Each team's home stadium per season: the place of most of its home games, neutral sites
+      left out. One row per season and team.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', season, team)"
+    columns:
+      - name: season
+        description: "{{ doc('nflverse__schedules__season') }}"
+        data_tests: [not_null]
+      - name: team
+        description: The team, as nflverse abbreviates it in schedules (home_team).
+        data_tests: [not_null]
+      - name: place_id
+        description: The place (silver_reference.slv_reference__places) the team called home that season.
+        data_tests: [not_null]
