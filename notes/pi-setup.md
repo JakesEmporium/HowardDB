@@ -113,8 +113,8 @@ sudo -u PIPELINE_USER git -C /var/lib/PIPELINE_USER/howarddb pull
 - The deploy key belongs to the repo, not its name, so it keeps working.
 - The venv sits beside the checkout (`/var/lib/PIPELINE_USER/venv`), not inside it, so the
   move doesn't touch it.
-- Timers (2026-12-17 on) come from `ops/systemd/`: after a move, rerun
-  `sudo sh ops/systemd/install.sh` from the new checkout and it fills in the new paths.
+- Dagster's services hold the checkout's path: after a move, rerun
+  `sudo sh ops/dagster/install.sh` from the new checkout and it fills in the new paths.
 
 ## 8. Windows laptop access (2026-12-14)
 
@@ -154,7 +154,7 @@ ADMIN_USER ALL=(PIPELINE_USER) NOPASSWD: ALL      # /etc/sudoers.d/howarddb, mod
 
 ## 11. Dagster (2026-12-19, decision 0010)
 
-After the timers are installed, from the checkout, as `ADMIN_USER`:
+Runs every fetcher on its schedule. From the checkout, as `ADMIN_USER`:
 
 ```
 sudo -u PIPELINE_USER git -C /var/lib/PIPELINE_USER/howarddb pull
@@ -174,9 +174,9 @@ sudo tailscale serve --bg --https=8443 3000   # once: the UI on the tailnet (844
   with `sudo tailscale serve reset`. Without it: `ssh -L 3000:localhost:3000 PI_HOST`,
   then http://localhost:3000, or let VS Code Remote-SSH forward port 3000.
 - Logs: `journalctl -u howarddb-dagster-webserver -u howarddb-dagster-daemon -f`.
-- Fetchers move from the timers to Dagster one source at a time (issue #35).
-  `orchestrate/fetch_jobs.py` lists those moved, each with its schedule (on by default)
-  and the timer it replaces; that timer's files leave `ops/systemd/`. After the pull and
+- The fetchers moved from systemd timers to Dagster one source at a time (issue #35).
+  `orchestrate/fetch_jobs.py` lists them, each with its schedule (on by default)
+  and the timer it replaced. Sleeper's timer is the last one still installed: after the pull and
   `install.sh`, click Materialize on the source's assets once in the UI, check the run is
   green, then retire the timer (it stays installed until you do):
 
@@ -237,7 +237,7 @@ sudo tailscale funnel status                       # 443 "(Funnel on)", 8443 "(t
 ## Still to add when they exist
 
 - `.env` (600) for secrets
-- systemd units and timers (`UMask=0027`): done 2026-12-17, `ops/systemd/`
+- systemd units and timers (`UMask=0027`): done 2026-12-17; replaced by Dagster (step 11)
 - Samba read-only share for gold exports (0005)
 
 ## The UM790 (2026-12-19)
@@ -311,14 +311,14 @@ Add a row here whenever another Pi-sized limit goes in.
    `.env`) into the new checkout (`640`, owned by the pipeline user). They aren't in git, so
    `setup.sh` can't bring them.
 3. **Cutover** (one sitting, so only one server fetches at a time):
-   - Old server: `sudo systemctl disable --now 'howarddb-*.timer'`.
+   - Old server: `sudo systemctl disable --now howarddb-dagster-daemon howarddb-dagster-webserver`
+     (the daemon starts every fetch), and the same for any `howarddb-*.timer` still listed by
+     `systemctl list-timers`.
    - A second rsync pass, which only copies what changed since the first.
    - Merge the PR raising the Pi limits (table below), `git pull` on the new box.
-   - New box: `sudo sh /var/lib/PIPELINE_USER/howarddb/ops/systemd/install.sh`, then
-     `sudo systemctl start howarddb-sleeper` as a smoke test, and a `dbt build`.
-   - Dagster (from 2026-12-19): old server `sudo systemctl disable --now 'howarddb-dagster-*'`;
-     new box `sudo sh /var/lib/PIPELINE_USER/howarddb/ops/dagster/install.sh` (step 11).
-     Its run history came over with `/srv/data/dagster`.
+   - New box: `sudo sh /var/lib/PIPELINE_USER/howarddb/ops/dagster/install.sh` (step 11), then
+     Materialize `raw_sleeper` in the UI as a smoke test, and a `dbt build`. Dagster's run
+     history came over with `/srv/data/dagster`.
    - Repoint `ssh pi` (desktop, laptop) and the desktop's `/srv/data` pull at the new host.
 4. **Keep the old server untouched for a week**, then delete its HowardDB copy and remove
    its deploy key.

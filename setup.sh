@@ -13,7 +13,7 @@
 # Also: automatic security updates, and a sudo rule so the admin user can act as the
 # pipeline user without a password (root still needs it).
 #
-# It does NOT copy /srv/data or install the timers. Those happen at cutover, so two servers
+# It does NOT copy /srv/data or install Dagster. Those happen at cutover, so two servers
 # never fetch at once (notes/pi-setup.md, "Moving to a new server").
 set -eu
 
@@ -118,4 +118,4 @@ as_pu "venv/bin/pip install -q -r howarddb/requirements.txt && venv/bin/pip chec
 
 step "done"
 echo "Log out and back in so $admin picks up the $pu group."
-echo "Next, at cutover: copy $data from the old server, then sudo sh $home/howarddb/ops/systemd/install.sh"
+echo "Next, at cutover: copy $data from the old server, then sudo sh $home/howarddb/ops/dagster/install.sh"

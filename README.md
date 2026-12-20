@@ -66,9 +66,8 @@ ingest/        fetchers: download raw files, save safely, log every fetch
 dbt/           dbt Core project: bronze/silver/gold models by domain
 tools/         small helpers, e.g. bronze_overview.py, pii_scan.sh
 setup.sh       turns a fresh Debian box into the server (notes/pi-setup.md explains it)
-ops/systemd/   the server's services and timers (placeholders; install.sh fills them in)
 ops/dagster/   Dagster on the server: its services and install.sh (decision 0010)
-orchestrate/   Dagster code: dbt models as assets (requirements-dagster.txt, own venv)
+orchestrate/   Dagster code: fetchers and their schedules, dbt models (requirements-dagster.txt, own venv)
 site/          the public website: Quarto pages + export.py, the list of what is public (decision 0011)
 ops/site/      the site's nightly build and install.sh (requirements-site.txt, own venv)
 tests/         python3 -m unittest -v

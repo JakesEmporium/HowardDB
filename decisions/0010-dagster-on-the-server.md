@@ -44,6 +44,10 @@ Agreed on 2026-12-19 (Jake asked to set up Dagster and dagster-dbt on the server
 - **Timers stay** until Dagster has run each source a few times; then that source's timer
   is turned off. Sleeper moves last, since a missed projections snapshot can't be fetched
   later. Until then nothing in Dagster is on a schedule, so the two never both fetch.
+  **Update, 2026-12-19:** schedules are on as soon as a source moves, so the timer and
+  Dagster overlap for a while. That is safe: unchanged files are skipped. Sleeper's code
+  moved last, and `ops/systemd/` is gone; its installed timer stays on the server until
+  Dagster has run Sleeper a few times.
 
 ## Consequences
 

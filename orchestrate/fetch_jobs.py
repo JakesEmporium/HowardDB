@@ -4,7 +4,8 @@ its fetch assets and schedules from (orchestrate/fetchers.py).
 Plain Python, no Dagster import, so tests/test_orchestrate.py can check it against the
 fetchers and the dbt sources with the pipeline venv's unittest.
 
-Each schedule replaces one systemd timer from ops/systemd/ (issue #35). The datasets
+Each schedule replaced one systemd timer (issue #35; their files, once in ops/systemd/,
+are in git history). The datasets
 become the asset keys dagster-dbt already gives the dbt sources, [dbt source, table], so
 the graph runs from the download through bronze to silver.
 """
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 class Schedule:
     name: str
     cron: str                              # UTC, the same times as the timer it replaces
-    replaces_timer: str                    # the systemd timer to turn off once Dagster runs it
+    replaces_timer: str                    # the systemd timer Dagster took over from
     description: str
     datasets: tuple[str, ...] | None = None  # None: every dataset of the fetcher
 
@@ -113,5 +114,15 @@ FETCHES: tuple[Fetch, ...] = (
         timeout_minutes=15,
         reads=(("wikidata", "entities"),),
         description="Forecasts for every current place: four models, ten hourly variables, 16 days. Places and coordinates come from the saved Wikidata records.",
+    ),
+    Fetch(
+        name="sleeper",
+        module="ingest.sleeper", args=("refresh",),
+        domain="nfl", dbt_source="sleeper",
+        datasets=("state", "players", "trending_adds", "trending_drops", "league", "users",
+                  "rosters", "drafts", "draft_picks", "matchups", "transactions", "projections"),
+        schedules=(Schedule("sleeper_daily", "0 17 * * *", "howarddb-sleeper.timer",
+                            "Daily 17:00 UTC (noon US Eastern in winter): after Sunday inactives for the early games, before kickoff. Projections can't be backfilled later, so this is the one that matters most."),),
+        description="Sleeper's current week: projections, players, trending adds and drops, and each league in config/leagues.yml.",
     ),
 )
