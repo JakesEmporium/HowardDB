@@ -64,7 +64,7 @@ Decision E.
 
 | Table | Kind | One row per | Holds |
 |---|---|---|---|
-| `dim_stadium` | dimension (dbt seed) | stadium | nflverse `stadium_id`, name, lat, lon, elevation, timezone, `roof_type` (outdoor / dome / retractable), surface |
+| `dim_stadium` | dimension (dbt seed) | stadium | nflverse `stadium_id`, name, lat, lon, elevation, timezone, `roof_type` (outdoor / dome / hybrid), surface |
 | `fct_weather_forecast` | fact | game × source × model × `issued_at` × `valid_at` hour | temp, apparent temp, wind speed, precip, snowfall (gusts where the API has them); `lead_hours` = kickoff − `issued_at` |
 | `fct_weather_observed` | fact | game | what actually happened: nflverse post-game temp / wind / weather, optionally Open-Meteo Historical Weather |
 
@@ -80,7 +80,7 @@ Decision E.
   forecast) a thing you can study, and keeps the pre-game boundary visible in the schema.
 - **Roofs:** weather is fetched and stored for **every** game, domes included, at the
   stadium's location. Exposure is a separate column (`is_exposed`: outdoor = yes,
-  dome = no, retractable = unknown at decision time), never a replacement for the
+  dome = no, hybrid = depends on the stadium, and unknown at decision time if the roof opens), never a replacement for the
   values. That keeps an open question testable: does the weather outside affect indoor
   games, through mood, pleasantness or travel? Treat it as a hypothesis. Per-player effects
   will rest on few games, so shrink them toward zero, and test on a held-out season,

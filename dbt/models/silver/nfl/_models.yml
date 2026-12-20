@@ -65,7 +65,7 @@ models:
         description: Longitude in degrees (WGS84), 3 decimals, from Wikidata.
         data_tests: [not_null]
       - name: roof_type
-        description: outdoor, dome or retractable, hand-checked. Use this, not nflverse's per-game roof, for the stadium.
+        description: outdoor, dome or hybrid (a roof that opens, open sides), hand-checked; slv_reference__places.notes says what is different about a hybrid. Use this, not nflverse's per-game roof, for the stadium.
       - name: surface
         description: Playing surface per Wikidata (lawn means natural grass). Often missing or out of date; for games use nflverse's per-game surface in schedules.
       - name: capacity

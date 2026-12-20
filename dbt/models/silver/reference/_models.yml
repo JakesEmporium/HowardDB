@@ -85,7 +85,7 @@ models:
         description: Longitude in degrees (WGS84) from Wikidata P625, rounded to 3 decimals.
         data_tests: [not_null]
       - name: roof_type
-        description: outdoor, dome or retractable, from the hand-checked seed.
+        description: outdoor, dome or hybrid (a roof that opens, open sides), from the hand-checked seed. For a hybrid, notes says what is different.
       - name: surface
         description: Playing surface from Wikidata P765 (lawn means natural grass), current or best value. Missing for ~40% of places and sometimes out of date (2026-12-17 check); for games use nflverse's per-game surface.
       - name: capacity
