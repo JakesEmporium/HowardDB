@@ -1,8 +1,9 @@
 """Everything Dagster knows about HowardDB, loaded by the webserver and the daemon.
 
-For now: every dbt model, seed and snapshot as an asset, with dbt tests as asset checks,
-via dagster-dbt. The fetchers come next, one source at a time (issue #35); until then the
-systemd timers in ops/systemd/ keep fetching, and nothing here is on a schedule.
+Every dbt model and seed as an asset, with dbt tests as asset checks, via dagster-dbt.
+The fetchers move here from the systemd timers one source at a time (issue #35): those
+done are listed in orchestrate/fetch_jobs.py, each with its schedule; the rest still run
+from ops/systemd/.
 
 Two venvs (decision 0010): this file runs in Dagster's venv, which has no dbt. dbt runs
 from the pipeline venv, the same `dbt` you run by hand, found through HOWARDDB_VENV.
@@ -21,6 +22,8 @@ from typing import Any
 
 from dagster import AssetExecutionContext, Definitions
 from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
+
+from orchestrate.fetchers import fetch_assets, fetch_schedules
 
 REPO = Path(__file__).resolve().parent.parent
 DBT_DIR = REPO / "dbt"
@@ -69,7 +72,8 @@ def howarddb_dbt(context: AssetExecutionContext, dbt: DbtCliResource):
 
 
 defs = Definitions(
-    assets=[howarddb_dbt],
+    assets=[howarddb_dbt, *fetch_assets],
+    schedules=fetch_schedules,
     resources={
         "dbt": DbtCliResource(
             project_dir=project,
