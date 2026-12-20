@@ -157,10 +157,13 @@ ADMIN_USER ALL=(PIPELINE_USER) NOPASSWD: ALL      # /etc/sudoers.d/howarddb, mod
 Runs every fetcher on its schedule. From the checkout, as `ADMIN_USER`:
 
 ```
-sudo -u PIPELINE_USER git -C /var/lib/PIPELINE_USER/howarddb pull
-sudo sh /var/lib/PIPELINE_USER/howarddb/ops/dagster/install.sh
+sudo sh /var/lib/PIPELINE_USER/howarddb/ops/dagster/deploy.sh   # pull, then install.sh
 sudo tailscale serve --bg --https=8443 3000   # once: the UI on the tailnet (8443: see step 12)
 ```
+
+- **Deploying a change: always `deploy.sh`, never a bare `git pull`.** A pull alone leaves
+  Dagster's dbt manifest behind the dbt project, and the next dbt build fails on any new
+  model with `KeyError: 'model.howarddb.<model>'` (happened 2026-12-20).
 
 - `install.sh` makes Dagster's own venv (`/var/lib/PIPELINE_USER/dagster-venv`), puts
   `dagster.yaml` in `/srv/data/dagster`, runs `dbt parse` into `dbt/target/dagster/`, checks
@@ -235,7 +238,7 @@ Tailscale Funnel. Only `/srv/data/site/www` is public; Dagster, SSH and the data
 on the tailnet. From the checkout, as `ADMIN_USER`:
 
 ```
-sudo -u PIPELINE_USER git -C /var/lib/PIPELINE_USER/howarddb pull
+sudo sh /var/lib/PIPELINE_USER/howarddb/ops/dagster/deploy.sh   # pull + Dagster (step 11)
 sudo sh /var/lib/PIPELINE_USER/howarddb/ops/site/install.sh
 sudo systemctl start howarddb-site          # first build, about a minute
 journalctl -u howarddb-site -n 30           # ends with "published N pages"
