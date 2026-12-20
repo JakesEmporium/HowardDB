@@ -2,729 +2,385 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HowardDB map</title>
-<meta name="claude:search" content="A beginner's visual map of a personal data platform built on a Raspberry Pi, DuckDB and dbt. Five views switch with tabs: the build plan as ten domain-agnostic phases with each domain's status, the code repository's folders, the server's data folders with an annotated file path, the machines and how they connect, and the data flow from fetchers through bronze, silver and gold layers to dashboards. Parts that exist are drawn solid and planned parts dashed.">
+<meta name="claude:search" content="A one-page visual map of HowardDB, a personal data platform, and its Bluesky feeds. It shows the vision, what works now and what comes next, then lets you explore the system three ways: a clickable system diagram, a readable story with expanding sections, and a progress grid of build phases by domain. A History tab gives a short timeline of milestones. Parts that exist are solid; planned parts are dashed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#efecf6,#141020);--card:light-dark(#ffffff,#1e1830);--ink:light-dark(#1a1230,#eeeaf7);--mute:light-dark(#575170,#aaa3c2);--rule:light-dark(#d3cce4,#372e52);--hot:light-dark(#0b8a80,#3fd8c8);--plan:light-dark(#857e9c,#8f88a8);--tint:light-dark(#e3f6f4,#123430);--pur:light-dark(#6a3fc8,#b89cff)}
+:root{color-scheme:light dark;--bg:light-dark(#efecf6,#141020);--card:light-dark(#ffffff,#1e1830);--ink:light-dark(#1a1230,#eeeaf7);--mute:light-dark(#575170,#aaa3c2);--rule:light-dark(#d3cce4,#372e52);--hot:light-dark(#0b8a80,#3fd8c8);--plan:light-dark(#857e9c,#8f88a8);--tint:light-dark(#e3f6f4,#123430);--pur:light-dark(#6a3fc8,#b89cff);--amb:light-dark(#b25e00,#ffb35c);--ambt:light-dark(#fff1df,#3a2610);--deep:#2b1660;--nfl:light-dark(#1f5fbf,#7fb0ff);--wx:light-dark(#0b8a80,#3fd8c8);--nba:light-dark(#c2410c,#ff9a66);--bsky:light-dark(#0a7ad6,#6cc0ff);--epl:light-dark(#8a2f9e,#dd8cf0);--plat:light-dark(#6a3fc8,#b89cff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
-code,.mono{font-family:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
-header,main,footer{padding-inline:max(4vw,16px)}
+code,.mono{font-family:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.9em}code{overflow-wrap:anywhere}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header{padding-block:28px 0;background:#2b1660;color:#f3efff}
 h1,h2{font-weight:700;line-height:1.05;margin:0;letter-spacing:-.01em}
-h1{font-size:clamp(32px,5vw,50px)}
-h2{font-size:clamp(24px,3vw,34px);margin-bottom:10px}
-h3{font-size:17px;margin:0 0 6px}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}h3{font-size:17px;margin:0 0 6px;line-height:1.25}
 p{margin:0 0 12px;max-width:70ch}
-.lede{color:#cfc4ee;font-size:17px;margin-top:12px}
-.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 22px;font-size:14.5px;color:#cfc4ee}
-.key span{display:inline-flex;align-items:center;gap:8px}
-.sw{width:26px;height:14px;border:2px solid #f3efff;border-radius:3px}.sw.p{border-style:dashed;border-color:#a99bd0}.sw.h{border-color:#3fd8c8;background:#3fd8c8}
-nav{display:flex;gap:4px;overflow-x:auto}
-nav a{flex:none;color:#cfc4ee;text-decoration:none;padding:12px 16px;min-height:44px;font-weight:500;border-radius:6px 6px 0 0}
-nav a[aria-current]{background:var(--bg);color:var(--ink)}
-nav a:hover{color:#fff}nav a[aria-current]:hover{color:var(--ink)}
-nav a:focus-visible,button:focus-visible{outline:3px solid #3fd8c8;outline-offset:2px}
-main{padding-block:28px 48px}
+a{color:var(--pur)}
+header{background:var(--deep);color:#f3efff;padding-top:28px}
+.lede{color:#cfc4ee;font-size:17px;margin:12px 0 0;max-width:62ch}
+.traj{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:22px 0 24px}
+.traj div{border-radius:10px;padding:14px 16px;background:#3a2477}
+.traj h3{font-size:14px;font-weight:500;color:#cfc4ee;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.traj ul{margin:0;padding-left:18px;font-size:15px;line-height:1.45}.traj li{margin:3px 0}
+.traj .now{border-top:4px solid #3fd8c8}.traj .next{border-top:4px solid #ffb35c}.traj .later{border-top:4px dashed #a99bd0}
+nav{display:flex;gap:4px;overflow-x:auto;align-items:flex-end}
+nav button{flex:none;font:inherit;font-weight:500;color:#cfc4ee;background:none;border:0;padding:12px 16px;min-height:44px;border-radius:6px 6px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button:hover{color:#fff}nav button[aria-selected=true]:hover{color:var(--ink)}
+nav .tag{font-size:12px;color:#a99bd0;padding:0 0 14px 10px;flex:none}
+button:focus-visible,summary:focus-visible,.node:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+main{padding-block:26px 48px}
 section[hidden]{display:none}
-.intro{display:grid;gap:8px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-bottom:22px}
-.intro p{color:var(--mute)}
-.card{background:var(--card);border-radius:10px;padding:clamp(16px,2.5vw,28px)}
-.cols{display:grid;gap:22px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
-@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
-.plan-tag{display:inline-block;font-size:12.5px;font-weight:500;color:var(--plan);border:1.5px dashed var(--plan);border-radius:20px;padding:0 8px;margin-left:6px;vertical-align:1px;white-space:nowrap}
-.hot-tag{display:inline-block;font-size:12.5px;font-weight:500;color:#fff;background:var(--hot);border-radius:20px;padding:0 8px;margin-left:6px;vertical-align:1px}
-/* trees */
-ul.tree,ul.tree ul{list-style:none;margin:0;padding:0}
-ul.tree ul{margin-left:12px;padding-left:16px;border-left:1.5px solid var(--rule)}
-ul.tree li{padding:5px 0}
-.n{font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-weight:500;font-size:15px}
-.n.dir{color:var(--pur)}
-.d{display:block;color:var(--mute);font-size:14.5px;line-height:1.45;max-width:64ch}
-li.p>.n{color:var(--plan);border-bottom:1.5px dashed var(--plan)}
-li.p>.d{color:var(--plan)}
-/* side notes */
-.notes{display:grid;gap:16px}
-.note{border-top:2px solid var(--pur);padding-top:10px}
-.note.hot{border-top-color:var(--hot)}
-.note p{font-size:15px;color:var(--mute);margin:0}
-/* path anatomy */
-.path{display:flex;flex-wrap:wrap;gap:4px;font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;margin:6px 0 18px}
-.path button{font:inherit;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 10px;min-height:44px;cursor:pointer}
-.path button[aria-pressed=true]{border-color:var(--hot);background:var(--tint)}
-.path .slash{align-self:center;color:var(--mute)}
-#seg-out{min-height:6.5em;border-left:4px solid var(--hot);padding:4px 0 4px 16px}
-#seg-out h3{font-family:"Geist Mono",ui-monospace,monospace;font-size:16px}
-#seg-out p{color:var(--mute);margin:0}
-.steps{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:8px}
-.steps div{padding:14px 16px 14px 0;border-top:3px solid var(--pur)}
-.steps div+div{padding-left:16px;border-left:1px solid var(--rule)}
-.steps div:last-child{border-top-color:var(--hot)}
-@media(max-width:520px){.steps div+div{padding-left:0;border-left:0}}
-.steps b{display:block;font-size:30px;line-height:1;margin-bottom:6px}
-.steps p{font-size:14.5px;color:var(--mute);margin:0}
-/* diagrams */
-figure{margin:0}
-svg.dia{display:block;width:100%;min-width:820px;height:auto;color:var(--ink);font-family:Geist,system-ui,sans-serif}
-svg .box{fill:var(--card);stroke:var(--pur);stroke-width:2}
-svg .box.p{stroke:var(--plan);stroke-dasharray:7 5}
-svg .box.hot{stroke:var(--hot);stroke-width:3}
-svg .inner{fill:var(--bg);stroke:none}
-svg .inner.p{fill:none;stroke:var(--plan);stroke-dasharray:5 4;stroke-width:1.5}
-svg text{fill:currentColor;font-size:13px}
-svg .t{font-size:15.5px;font-weight:700}
-svg .s{fill:var(--mute);font-size:12.5px}
-svg .pl{fill:var(--plan)}
-svg .hl{fill:var(--pur);font-weight:700}
-svg .ar{stroke:currentColor;stroke-width:2;fill:none}
-svg .ar.p{stroke:var(--plan);stroke-dasharray:7 5}
-svg .ar.hot{stroke:var(--hot);stroke-width:3}
-svg .lab{font-size:12px;fill:var(--mute)}
-figcaption{color:var(--mute);font-size:14.5px;margin-top:12px;max-width:90ch}
-/* layers + matrix */
-.layers{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:22px}
-.layer{border-top:3px solid var(--pur);padding-top:12px}
-.layer.p{border-top:3px dashed var(--plan)}
-.layer p{font-size:15px;color:var(--mute)}
-table{border-collapse:collapse;width:100%;font-size:14.5px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule)}
-th{font-weight:500;color:var(--mute)}
-td.y{font-family:"Geist Mono",ui-monospace,monospace;font-weight:500}
-td.y::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--hot);margin-right:7px}
-td.m{font-family:"Geist Mono",ui-monospace,monospace;color:var(--plan)}
-td.m::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px dashed var(--plan);margin-right:7px;vertical-align:-1px}
-td.x{color:var(--rule)}
-.mt{margin-top:26px}
-footer{padding-block:20px 36px;color:var(--mute);font-size:14px}
-@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}}
-@media(prefers-reduced-motion:no-preference){section{animation:fade .18s ease-out}@keyframes fade{from{opacity:0;transform:translateY(4px)}}}
-/* build phases */
-ul.rules{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
-ul.rules li{border-left:3px solid var(--pur);padding:2px 0 2px 12px;font-size:15px;color:var(--mute)}
-ul.rules b{color:var(--ink)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0 10px;font-size:13.5px;color:var(--mute)}
-.legend span{display:inline-flex;align-items:center;gap:7px}
-.st{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;vertical-align:-1px}
-.st.done{background:var(--hot)}
-.st.now{background:var(--tint);border:2.5px solid var(--hot);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--hot)}
-.st.next{border:2.5px solid var(--hot)}
-.st.planned{border:1.5px dashed var(--plan)}
-.st.someday{border:1.5px dotted var(--rule)}
-.st.pf{width:10px;height:2px;border-radius:0;background:var(--pur);vertical-align:3px}
-.st.na{width:10px;height:2px;border-radius:0;background:var(--rule);vertical-align:3px}
-table.grid td,table.grid th{white-space:nowrap}
-table.grid td{font-size:13.5px;color:var(--mute)}
-table.grid td .st{margin-right:6px}
-table.grid th a{color:var(--ink);text-decoration:none}
-table.grid th a:hover{text-decoration:underline}
-ol.phase-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px}
-.ph{background:var(--card);border-radius:10px;padding:clamp(16px,2.5vw,26px);display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 18px;border-left:4px solid var(--rule)}
-.ph.done{border-left-color:var(--hot)}.ph.now{border-left-color:var(--hot);box-shadow:inset 0 0 0 2px var(--tint)}.ph.next{border-left-color:var(--pur)}.ph.planned{border-left:4px dashed var(--plan)}
-.ph .num{font-family:"Geist Mono",ui-monospace,monospace;font-weight:500;font-size:30px;line-height:1;color:var(--pur)}
-.ph h3{font-size:21px;margin:0 0 4px}
-.ph .pr{font-weight:500;margin:0 0 10px}
-.ph ul{margin:0 0 10px;padding-left:20px;color:var(--mute);font-size:15px;max-width:76ch}
-.ph ul li{margin:3px 0}
-.ph .done-when{font-size:14.5px;border-left:3px solid var(--hot);background:var(--tint);padding:8px 12px;margin:0 0 10px;max-width:76ch}
-.ph .eg{font-size:14.5px;color:var(--mute);margin:0 0 10px;max-width:76ch}
-.ph .eg b{color:var(--ink)}
-.ph .chips{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--mute)}
-.ph .chips span{display:inline-flex;align-items:center;gap:6px}
-@media(max-width:560px){.ph{grid-template-columns:1fr}.ph .num{font-size:24px}}
+.intro{color:var(--mute);margin-bottom:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:0 0 16px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.sw{width:22px;height:13px;border-radius:3px;border:2px solid var(--ink)}.sw.building{border-color:var(--amb);background:var(--ambt)}.sw.planned{border:2px dashed var(--plan)}
+/* nodes */
+.node{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--rule);border-radius:9px;padding:9px 11px;min-height:44px;cursor:pointer;position:relative}
+.node b{display:block;font-weight:500;font-size:15px;line-height:1.25}
+.node small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+.node.live{border-color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.node.building{border-color:var(--amb);background:var(--ambt)}
+.node.planned,.node.someday{border-style:dashed;border-color:var(--plan);background:transparent}
+.node.planned b,.node.someday b{color:var(--mute)}
+.node:hover{border-color:var(--pur)}
+.node[aria-current=true]{box-shadow:0 0 0 3px var(--pur)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+/* system map */
+.sys{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 28px minmax(0,2.3fr) 28px minmax(0,1fr);align-items:stretch}
+.col{display:flex;flex-direction:column;gap:8px}
+.col>h3,.zone>h3{font-size:13px;font-weight:500;color:var(--mute);margin:0 0 2px}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--plan);font-size:22px}
+.zone{background:var(--card);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.zone.srv{border:2px solid var(--pur)}
+.zone .node{background:var(--bg)}.zone .node.planned{background:transparent}.zone .node.building{background:var(--ambt)}
+.flow{display:grid;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.flow .node:not(:last-child):after{content:'→';position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--plan);font-size:13px;z-index:1}
+.flow .node{text-align:center}
+.flow-arrows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:12.5px;color:var(--mute);text-align:center;margin-top:-4px}
+.under{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.feedrow{margin-top:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 28px minmax(0,2.3fr) 28px minmax(0,1fr);align-items:start}
+.feedzone{border:2px solid var(--bsky);border-radius:12px;padding:14px;background:var(--card)}
+.feedzone .in{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.feedzone p{font-size:14px;color:var(--mute);margin:8px 0 0}
+.machines{margin-top:14px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+@media(max-width:900px){.sys,.feedrow{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);height:24px}.feedrow>.sp{display:none}}
+@media(max-width:1100px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.flow .node:after{display:none}}
+@media(max-width:560px){.flow,.under,.feedzone .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* drawer */
+aside{display:none;position:fixed;z-index:5;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);padding:20px 22px 32px;overflow:auto;border-left:5px solid var(--pur);box-shadow:-12px 0 32px rgb(20 10 40/.25)}
+.layout.open aside{display:block}
+aside .x{float:right;font:inherit;font-size:22px;line-height:1;background:none;border:0;color:var(--mute);cursor:pointer;min-width:44px;min-height:44px;margin:-10px -12px 0 0}
+aside h2{font-size:24px;margin-bottom:6px}
+.pill{display:inline-block;font-size:12.5px;font-weight:500;border-radius:20px;padding:1px 9px;margin:0 6px 8px 0}
+.pill.live{background:var(--tint);color:var(--hot)}.pill.building{background:var(--ambt);color:var(--amb)}.pill.planned,.pill.someday{border:1.5px dashed var(--plan);color:var(--mute)}
+.pill.dom{border:1.5px solid currentColor}
+.dl h4{font-size:13px;font-weight:500;color:var(--mute);margin:14px 0 4px}
+.dl ul{margin:0;padding-left:18px}.dl li{margin:4px 0;font-size:15px}
+.dl p{font-size:15px}
+.dl .links button{font:inherit;font-size:14px;background:var(--bg);border:1.5px solid var(--rule);color:var(--ink);border-radius:20px;padding:4px 12px;margin:0 6px 6px 0;min-height:36px;cursor:pointer}
+
+/* story */
+.story{display:grid;gap:18px}
+.chap{background:var(--card);border-radius:12px;padding:clamp(16px,2.5vw,26px)}
+.chap>p{color:var(--mute)}
+.chap .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:12px}
+details{border:2px solid var(--rule);border-radius:9px;background:var(--bg)}
+details.building{border-color:var(--amb)}details.planned,details.someday{border-style:dashed}
+details[open]{border-color:var(--pur)}
+summary{cursor:pointer;padding:10px 12px;min-height:44px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{font-weight:500}summary small{display:block;color:var(--mute);font-size:13.5px}
+details .dl{padding:0 14px 12px}
+/* progress */
+.tw{overflow-x:auto;background:var(--card);border-radius:12px;padding:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-weight:500;color:var(--mute);font-size:13px}
+tbody th{font-weight:500;white-space:nowrap}
+tbody th button{font:inherit;font-weight:500;color:var(--pur);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-align:left}
+.st{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid var(--plan)}
+.st.done{background:var(--hot);border-color:var(--hot)}.st.now{background:var(--amb);border-color:var(--amb)}.st.next{border-color:var(--amb)}.st.planned{border-style:dashed}.st.someday{border-style:dotted;opacity:.6}
+td small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+td.na{color:var(--plan)}
+.rules{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-top:18px}
+.rules div{background:var(--card);border-radius:10px;padding:12px 14px;font-size:14.5px;color:var(--mute)}.rules b{color:var(--ink);display:block}
+/* history */
+.tl{position:relative;margin:6px 0 0;padding:0;list-style:none}
+.tl:before{content:"";position:absolute;left:96px;top:8px;bottom:8px;width:2px;background:var(--rule)}
+.tl li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:28px;padding:10px 0;position:relative}
+.tl li:before{content:"";position:absolute;left:90px;top:16px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--pur)}
+.tl li.feeds:before{border-color:var(--bsky)}
+.tl time{font-weight:500;color:var(--mute);font-size:14px;text-align:right;padding-top:2px}
+.tl b{display:block}.tl span{color:var(--mute);font-size:15px}
+.tl .why{font-size:13px;color:var(--pur)}
+.tl li.feeds .why{color:var(--bsky)}
+.ahead{margin-top:22px;background:var(--card);border-radius:12px;padding:16px 20px;border-left:5px dashed var(--plan)}
+.ahead ul{margin:6px 0 0;padding-left:18px}
+footer{color:var(--mute);font-size:14px;padding-block:0 32px}
+.preview{background:var(--ambt);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14.5px;margin-bottom:18px}
+@media(prefers-reduced-motion:no-preference){.node{transition:border-color .15s}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
+<header class="band">
+ <div class="wrap">
   <h1>HowardDB, mapped</h1>
-  <p class="lede">The build plan and where each domain stands, where every file lives, which machine does what, and how data moves from the internet to a dashboard. Drawn from the repo as of 19 Dec 2026.</p>
-  <div class="key">
-    <span><i class="sw"></i>Exists today (in the repo or on the Pi)</span>
-    <span><i class="sw p"></i>Planned, not built yet</span>
-    <span><i class="sw h"></i>The part to notice</span>
+  <p class="lede">One personal database that collects, keeps and connects data for every interest, starting with NFL fantasy football. Free sources, one home server, everything rebuildable from the repo. Beside it, live Bluesky feeds for every NBA team, whose posts become one of its sources.</p>
+  <div class="traj">
+   <div class="now"><h3>Working now</h3><ul id="t-now"></ul></div>
+   <div class="next"><h3>Being built next</h3><ul id="t-next"></ul></div>
+   <div class="later"><h3>Later</h3><ul id="t-later"></ul></div>
   </div>
-  <nav aria-label="Views">
-    <a href="#plan">Build phases</a>
-    <a href="#folders">Repo folders</a>
-    <a href="#data">Server data</a>
-    <a href="#machines">Machines</a>
-    <a href="#flow">Data flow</a>
+  <nav role="tablist" aria-label="Views">
+   <button role="tab" id="tab-map" aria-selected="true" aria-controls="v-map">System map</button>
+   <button role="tab" id="tab-story" aria-selected="false" aria-controls="v-story">Story</button>
+   <button role="tab" id="tab-prog" aria-selected="false" aria-controls="v-prog">Progress</button>
+   <button role="tab" id="tab-hist" aria-selected="false" aria-controls="v-hist">History</button>
   </nav>
-</div></header>
-
-<main><div class="wrap">
-
-<section id="v-plan">
-  <div class="intro">
-    <div><h2>The build plan: one path for every kind of data</h2><p>Ten phases, each one a principle that holds for any data HowardDB collects. NFL goes through them first; weather, NBA, Premier League and Bluesky follow the same path later instead of getting a plan of their own. Phases are in order but have no dates.</p></div>
-    <div><p>The grid shows where each domain stands. <b>Platform</b> is work done once for everything: the server, the schedule, the shared master data, survival. Below it, each phase says what it means, how you know it's done, and what it looks like for NFL.</p></div>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap">
+  <div class="preview" id="preview"><b>First edition, three ways to explore.</b> System map, Story and Progress show the same content as a clickable diagram, a readable walk-through and a build checklist. Pick the one you learn from best, or keep all three.</div>
+  <div class="layout" id="layout">
+   <div>
+    <section id="v-map" role="tabpanel" aria-labelledby="tab-map">
+     <p class="intro">Data moves left to right. Tap any box to see what it is, why it's built that way and what's next for it.</p>
+     <div class="legend"><span><i class="sw"></i>Running</span><span><i class="sw building"></i>Being built</span><span><i class="sw planned"></i>Planned</span><span id="domleg"></span></div>
+     <div class="sys">
+      <div class="col"><h3>Sources (free, public)</h3><div id="m-src" class="col"></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="zone srv">
+       <h3>The server: one home mini PC</h3>
+       <div class="flow" id="m-flow"></div>
+       <div class="under" id="m-under"></div>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="col"><h3>What comes out</h3><div id="m-out" class="col"></div></div>
+     </div>
+     <div class="feedrow">
+      <div class="sp"></div><div class="sp"></div>
+      <div class="feedzone"><h3 style="font-size:13px;font-weight:500;color:var(--mute)">Bluesky feeds: their own repos, on the Raspberry Pi</h3><div class="in" id="m-feeds"></div><p>The feeds serve readers on Bluesky. HowardDB will copy their saved posts, read-only, into a bluesky domain.</p></div>
+      <div class="sp"></div>
+     </div>
+     <h3 style="font-size:13px;font-weight:500;color:var(--mute);margin-top:18px">Machines and the repo</h3>
+     <div class="machines" id="m-mach"></div>
+    </section>
+    <section id="v-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+     <p class="intro">The same system as a walk-through, in the order data travels. Open any part for the detail.</p>
+     <div class="story" id="story"></div>
+    </section>
+    <section id="v-prog" role="tabpanel" aria-labelledby="tab-prog" hidden>
+     <p class="intro">Ten build phases that hold for every kind of data, and where each domain stands. Tap a phase for what it means and when it counts as done.</p>
+     <div class="legend" id="p-legend"></div>
+     <div class="tw"><table><thead><tr id="p-head"></tr></thead><tbody id="p-body"></tbody></table></div>
+     <h3 style="margin-top:22px">Ground rules</h3>
+     <div class="rules" id="rules"></div>
+    </section>
+    <section id="v-hist" role="tabpanel" aria-labelledby="tab-hist" hidden>
+     <p class="intro">How it got here, in milestones. The reasons behind each step are in <code>decisions/</code>, and the day-to-day work in the closed GitHub issues.</p>
+     <div class="legend"><span><i class="dot" style="background:var(--pur)"></i>HowardDB</span><span><i class="dot" style="background:var(--bsky)"></i>Bluesky feeds</span></div>
+     <ol class="tl" id="tl"></ol>
+     <div class="ahead"><h3>Coming up</h3><ul id="ahead"></ul></div>
+    </section>
+   </div>
+   <aside id="drawer" aria-live="polite"></aside>
   </div>
-
-  <div class="card">
-    <h3>Ground rules</h3>
-    <ul class="rules" id="rules"></ul>
-  </div>
-
-  <div class="card mt">
-    <h3>Where each domain stands</h3>
-    <div class="legend" id="st-legend"></div>
-    <div class="scroll"><table id="phase-grid" class="grid"></table></div>
-  </div>
-
-  <ol class="phase-list" id="phase-list"></ol>
-
-  <div class="intro mt">
-    <div><h2>Alongside: metadata and governance</h2><p>A track, not a phase (decision 0002). It started with the dbt project and keeps pace with everything after it. Every definition is written once, in git; a catalog only displays it. No owner or steward roles: one person owns the whole system.</p></div>
-  </div>
-  <ol class="phase-list" id="gov-list"></ol>
-
-  <div class="card mt">
-    <h3>Where this came from</h3>
-    <p style="color:var(--mute);font-size:15px">This replaces the Dead Pi to Data Stack plan of 12 Dec 2026. Its principles carry over (raw is immutable, predict distributions, walk-forward backtests, calibration, the governance track), except no leakage, which is now an analysis consideration rather than a platform rule (phase 5). What changed: phases are now platform-wide rather than NFL-only, they follow the bronze, silver, gold layers, the Pi is one server in a line rather than the subject, and later picks replaced earlier ones (Power BI and R instead of Evidence or Streamlit, nflverse from 2012, the UM790 instead of an SSD).</p>
-  </div>
-</section>
-
-
-<section id="v-folders">
-  <div class="intro">
-    <div><h2>The repo: code, never data</h2><p>GitHub holds <code>JakesEmporium/HowardDB</code>: the instructions for collecting and shaping data. The data itself lives only on the server, because play-by-play alone runs to gigabytes and <code>.gitignore</code> keeps every <code>.parquet</code>, <code>.csv</code> and <code>.duckdb</code> file out.</p></div>
-    <div><p>Read it top to bottom as the order things happen: <b>config</b> says what to fetch, <b>ingest</b> fetches it, <b>dbt</b> shapes it, <b>tools</b> and <b>guides</b> help you look at it, and <b>notes</b> and <b>decisions</b> remember why.</p></div>
-  </div>
-  <div class="cols">
-    <div class="card"><ul class="tree" id="repo-tree"></ul></div>
-    <div class="notes">
-      <div class="note hot"><h3>The one folder rule in dbt</h3><p>A model's folder sets its schema. <code>models/bronze/nfl/x.sql</code> builds into <code>bronze_nfl</code>; a future <code>models/silver/weather/</code> becomes <code>silver_weather</code>. Adding a domain is adding a folder. The macro that does it is <code>dbt/macros/generate_schema_name.sql</code>.</p></div>
-      <div class="note"><h3>notes/ vs decisions/</h3><p><code>notes/</code> is thinking in progress; <code>inbox.md</code> is where ideas get dumped with a date, sorted later. <code>decisions/</code> is one numbered file per real choice, never edited afterwards: changing your mind means a new file that supersedes the old.</p></div>
-      <div class="note"><h3>Why one shared helper</h3><p>Every fetcher ends the same way: build the path, save safely, log it. That ending lives once in <code>ingest/common.py</code>, so a new source like Sleeper only writes the part that talks to its API.</p></div>
-      <div class="note"><h3>Who reads the repo on the Pi</h3><p>The pipeline user <code>PIPELINE_USER</code> pulls it into <code>/var/lib/PIPELINE_USER/howarddb</code> with a read-only deploy key. Code and data sit in different folders on purpose: a backup of <code>/srv/data</code> stays pure data.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="v-data" hidden>
-  <div class="intro">
-    <div><h2>The server: where the data lives</h2><p>Everything the pipeline collects sits under one data root, <code>/srv/data</code>. Raw files go in <code>raw/</code> exactly as downloaded. The database goes in <code>db/</code>, and dbt rebuilds it from <code>raw/</code> whenever needed, so the raw files are the thing worth protecting.</p></div>
-    <div><p>Folder names like <code>season=2025</code> are <b>hive partitions</b>: DuckDB turns them into columns, so one glob such as <code>dataset=pbp/*/*.parquet</code> reads every season at once and you can filter <code>where season = 2025</code>.</p></div>
-  </div>
-
-  <div class="card">
-    <h3>Anatomy of one raw file path</h3>
-    <p style="color:var(--mute);font-size:15px">Tap a piece of this real path (an injury report snapshot) to see what it means.</p>
-    <div class="path" id="path"></div>
-    <div id="seg-out" aria-live="polite"></div>
-  </div>
-
-  <div class="cols mt">
-    <div class="card"><ul class="tree" id="data-tree"></ul></div>
-    <div class="notes">
-      <div class="note hot"><h3>Snapshots are the irreplaceable part</h3><p>Anything that changes during the week (injuries, depth charts, Sleeper projections, forecasts) gets a <code>fetched_at=</code> folder per copy, so every version survives. nflverse only keeps the latest, so these copies are the only intra-week history anywhere. They and the fetch log are what the backup protects.</p></div>
-      <div class="note"><h3>Re-downloadable vs not</h3><p>Season files like <code>pbp</code> are overwritten on refresh and can always be fetched again. The database can always be rebuilt by dbt. So a backup never needs <code>db/</code>.</p></div>
-      <div class="note"><h3>Who can write</h3><p><code>/srv/data</code> belongs to <code>PIPELINE_USER</code> (mode <code>2750</code>). <code>ADMIN_USER</code> is in its group, so it reads everything and writes nothing: one writer, no accidents. Files come out <code>640</code> thanks to <code>umask 027</code>.</p></div>
-      <div class="note"><h3>Weather is its own domain</h3><p>Weather is keyed by place and time, not by game, so any project can use it. The places come from the venue master (<code>places.csv</code> plus Wikidata, in <code>domain=reference</code>); each sport's stadiums point to it, and gold joins weather to games (decision 0008).</p></div>
-    </div>
-  </div>
-
-  <div class="card mt">
-    <h3>What happens on every single fetch</h3>
-    <p style="color:var(--mute);font-size:15px">All of this is in <code>ingest/common.py</code>; a fetcher just calls <code>fetch_and_save()</code>.</p>
-    <div class="steps" id="fetch-steps"></div>
-  </div>
-</section>
-
-<section id="v-machines" hidden>
-  <div class="intro">
-    <div><h2>The machines: one writes, the rest read</h2><p>Decision 0005 splits the work three ways. The server (the Pi until 19 Dec, now the UM790) is the only machine that writes pipeline data. The desktop and laptop read copies or exports, never the live database, because DuckDB allows one writer and its locking breaks over a network share.</p></div>
-    <div><p>The UM790 Pro mini PC took the Pi's whole row on 19 Dec: <code>setup.sh</code>, a copy of <code>/srv/data</code>, the Pi-sized limits raised (DuckDB memory 12GB and 8 threads, in <code>dbt/profiles.yml</code>), all eight timers installed. It also has a 5 TB USB drive at <code>/srv/bulk</code>. The Pi is kept untouched for a week as a fallback; its next role is open.</p></div>
-  </div>
-  <div class="card"><figure class="scroll">
-    <svg class="dia" viewBox="0 0 1000 560" role="img" aria-label="The server (the UM790, formerly the Pi) downloads from internet sources and pulls code from GitHub; the desktop pulls a copy of the data over SSH; the laptop will read gold parquet over a read-only share; the Pi is retired and Google Drive will hold a backup.">
-      <defs>
-        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
-        <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8f88a8"/></marker>
-      </defs>
-      <!-- sources -->
-      <rect class="box" x="20" y="40" width="210" height="190" rx="8"/>
-      <text class="t" x="36" y="68">Internet sources</text>
-      <text x="36" y="96">nflverse files</text><text class="s" x="36" y="113">GitHub releases, parquet</text>
-      <text x="36" y="138">DynastyProcess / ffverse</text><text class="s" x="36" y="155">player IDs, rankings</text>
-      <text x="36" y="182">Sleeper API</text>
-      <text x="36" y="204">Open-Meteo · Wikidata</text><text class="s" x="36" y="220">forecasts, places</text>
-      <!-- github -->
-      <rect class="box" x="20" y="300" width="210" height="100" rx="8"/>
-      <text class="t" x="36" y="328">GitHub</text>
-      <text x="36" y="352">JakesEmporium/HowardDB</text>
-      <text class="s" x="36" y="372">code only, no data</text>
-      <!-- public website -->
-      <rect class="box p" x="20" y="430" width="210" height="116" rx="8"/>
-      <text class="t pl" x="36" y="458">The internet · setting up</text>
-      <text x="36" y="482">public website</text>
-      <text class="s" x="36" y="500">plain HTML, rebuilt nightly</text>
-      <text class="s" x="36" y="518">server.ts.net, HTTPS</text>
-      <text class="s" x="36" y="536">decision 0011</text>
-      <!-- pi -->
-      <rect class="box hot" x="330" y="20" width="320" height="390" rx="10"/>
-      <text class="t" x="350" y="50">MINISFORUM UM790 Pro · the server</text>
-      <text class="s" x="350" y="70">Ryzen 9 · 32 GB · Debian 13 · on Tailscale · since 19 Dec</text>
-      <text class="hl" x="350" y="96">Collect + transform</text>
-      <rect class="inner" x="350" y="110" width="280" height="44" rx="6"/>
-      <text x="364" y="131">ingest/ fetchers</text><text class="s" x="364" y="147">run as PIPELINE_USER</text>
-      <rect class="inner" x="350" y="162" width="280" height="44" rx="6"/>
-      <text x="364" y="183">/srv/data/raw + fetch log</text><text class="s" x="364" y="199">files exactly as downloaded</text>
-      <rect class="inner" x="350" y="214" width="280" height="44" rx="6"/>
-      <text x="364" y="235">dbt → howarddb.duckdb</text><text class="s" x="364" y="251">bronze views, first silver tables</text>
-      <rect class="inner" x="350" y="266" width="280" height="40" rx="6"/>
-      <text x="364" y="291">Dagster fetches and runs dbt</text>
-      <rect class="inner p" x="350" y="314" width="280" height="40" rx="6"/>
-      <text class="pl" x="364" y="339">gold parquet export · planned</text>
-      <rect class="inner p" x="350" y="362" width="280" height="40" rx="6"/>
-      <text class="pl" x="364" y="387">Samba share, read-only · planned</text>
-      <!-- um790 -->
-      <rect class="box" x="330" y="450" width="320" height="96" rx="10"/>
-      <text class="t" x="350" y="478">Raspberry Pi 4 · PI_HOST · off HowardDB</text>
-      <text class="s" x="350" y="500">4 GB · ran the pipeline 12–19 Dec</text>
-      <text class="s" x="350" y="520">HowardDB removed 19 Dec, deploy key revoked</text>
-      <text class="s" x="350" y="538">now runs the nba-live-feeds Bluesky feed</text>
-      <!-- desktop -->
-      <rect class="box" x="770" y="20" width="210" height="150" rx="8"/>
-      <text class="t" x="786" y="48">Linux desktop</text>
-      <text class="s" x="786" y="68">CachyOS</text>
-      <text class="hl" x="786" y="94">Analyse + model</text>
-      <text x="786" y="118">notebooks, backtests</text>
-      <text class="pl" x="786" y="140">OpenMetadata · later</text>
-      <!-- laptop -->
-      <rect class="box" x="770" y="210" width="210" height="150" rx="8"/>
-      <text class="t" x="786" y="238">Windows laptop</text>
-      <text class="s" x="786" y="258">Windows 11</text>
-      <text class="hl" x="786" y="284">Visualize</text>
-      <text x="786" y="308">Power BI Desktop</text>
-      <text class="pl" x="786" y="330">R ggplot2 · idea</text>
-      <!-- drive -->
-      <rect class="box p" x="770" y="420" width="210" height="126" rx="8"/>
-      <text class="t pl" x="786" y="448">Google Drive · planned</text>
-      <text class="s" x="786" y="472">rclone backup of snapshots</text>
-      <text class="s" x="786" y="490">+ fetch log only</text>
-      <text class="s" x="786" y="508">(db and re-downloadable</text>
-      <text class="s" x="786" y="526">files skipped)</text>
-      <!-- arrows -->
-      <path class="ar" d="M230 135H326" marker-end="url(#ah)"/>
-      <text class="lab" x="240" y="126">downloads</text>
-      <path class="ar" d="M230 350H326" marker-end="url(#ah)"/>
-      <text class="lab" x="240" y="341">git pull</text><text class="lab" x="240" y="368">deploy key</text>
-      <path class="ar" d="M650 90H766" marker-end="url(#ah)"/>
-      <text class="lab" x="660" y="81">rsync over SSH</text><text class="lab" x="660" y="108">pulled by hand</text>
-      <path class="ar p" d="M650 300H766" marker-end="url(#ahp)"/>
-      <text class="lab" x="660" y="291">gold parquet</text><text class="lab" x="660" y="318">read-only</text>
-      <path class="ar p" d="M650 380H710V483H766" marker-end="url(#ahp)"/>
-      <text class="lab" x="718" y="440">backup</text>
-      <path class="ar p" d="M490 410V446" marker-end="url(#ahp)"/>
-      <path class="ar p" d="M330 395H280V488H234" marker-end="url(#ahp)"/>
-      <text class="lab" x="240" y="420">Funnel</text>
-      <text class="lab" x="500" y="434">replaces</text>
-    </svg>
-    <figcaption>Arrows show which way data moves. The laptop and desktop also SSH into the server to run commands as <code>ADMIN_USER</code>; that is how you administer it, not how data flows. You can also query the database on the server directly, read-only, from a DuckDB terminal. Since 18 Dec, Tailscale puts the laptop, desktop, Pi and iPhone on one private network (the UM790 joined 19 Dec), so SSH works from anywhere by each machine's tailnet name; SSH keys still decide who logs in, so the iPhone can reach the machines but has no key to log in yet (<code>guides/ssh-setup.html</code>).</figcaption>
-  </figure></div>
-
-  <div class="layers">
-    <div class="layer"><h3>UM790 · the server</h3><p>Fetchers, raw files, DuckDB and dbt all run here as <code>PIPELINE_USER</code>, a system user with no login and no sudo. A bad dependency can only reach pipeline files. Since 19 Dec it also builds a public website each night: plain HTML files that Tailscale Funnel serves to the internet, while Dagster, SSH and the database stay on the tailnet (decision 0011). The Pi ran this row 12–19 Dec; it now holds no HowardDB files and runs only the nba-live-feeds Bluesky feed, whose data HowardDB will ingest later.</p></div>
-    <div class="layer"><h3>Linux desktop</h3><p>Pulls a fresh copy of <code>/srv/data</code> before each work session. It has the power for model training; trained models get copied back to the Pi for weekly scoring.</p></div>
-    <div class="layer"><h3>Windows laptop</h3><p>Power BI runs only on Windows. It will read gold parquet files from a read-only Samba share. If the dashboard tool ever changes, only this row changes.</p></div>
-  </div>
-</section>
-
-<section id="v-flow" hidden>
-  <div class="intro">
-    <div><h2>The data flow: bronze, silver, gold</h2><p>The medallion pattern, same as Microsoft Fabric at work. Each layer has one job, so when something looks wrong you know which step to check. Bronze is built for NFL and weather forecasts; silver has started with the column lookup and the venue master, and the rest of silver and gold come after you've looked at all of bronze.</p></div>
-    <div><p>The teal line is the path data actually takes today: a fetcher saves a file, dbt reads it through a bronze view, and you query it in DuckDB.</p></div>
-  </div>
-  <div class="card"><figure class="scroll">
-    <svg class="dia" viewBox="0 0 1240 430" role="img" aria-label="Sources feed the fetchers, which save raw files and a fetch log; dbt reads them as bronze views, then builds silver and gold tables in one DuckDB file; gold is exported as parquet for Power BI, R and other projects.">
-      <defs>
-        <marker id="fh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
-        <marker id="fhp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8f88a8"/></marker>
-        <marker id="fhh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1fb5a8"/></marker>
-      </defs>
-      <!-- stage labels -->
-      <text class="s" x="20" y="30">1 · where it comes from</text>
-      <text class="s" x="190" y="30">2 · fetch</text>
-      <text class="s" x="360" y="30">3 · land</text>
-      <text class="s" x="540" y="30">4 · shape (dbt, inside one DuckDB file)</text>
-      <text class="s" x="960" y="30">5 · share</text>
-      <text class="s" x="1100" y="30">6 · use</text>
-      <!-- sources -->
-      <rect class="box" x="20" y="50" width="140" height="162" rx="8"/>
-      <text class="t" x="34" y="76">Sources</text>
-      <text x="34" y="100">nflverse</text><text x="34" y="120">DynastyProcess</text>
-      <text x="34" y="140">Sleeper</text><text x="34" y="160">Open-Meteo</text><text x="34" y="180">Wikidata</text><text class="pl" x="34" y="200">Bluesky, YouTube</text>
-      <!-- fetchers -->
-      <rect class="box" x="190" y="50" width="140" height="150" rx="8"/>
-      <text class="t" x="204" y="76">ingest/</text>
-      <text x="204" y="100">nflverse.py</text><text x="204" y="120">common.py</text>
-      <text x="204" y="140">sleeper.py</text><text x="204" y="160">open_meteo.py</text><text x="204" y="180">wikidata.py</text>
-      <!-- raw -->
-      <rect class="box" x="360" y="50" width="150" height="150" rx="8"/>
-      <text class="t" x="374" y="76">/srv/data/raw</text>
-      <text x="374" y="100">files as fetched</text>
-      <text class="s" x="374" y="118">parquet, csv, json</text>
-      <text x="374" y="148">_fetch_log.jsonl</text>
-      <text class="s" x="374" y="166">one row per attempt</text>
-      <!-- duckdb container -->
-      <rect x="540" y="40" width="390" height="250" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
-      <text class="s" x="626" y="280">howarddb.duckdb</text>
-      <rect class="box hot" x="556" y="56" width="112" height="190" rx="8"/>
-      <text class="t" x="570" y="82">Bronze</text>
-      <text class="s" x="570" y="102">views</text>
-      <text x="570" y="128">rename,</text><text x="570" y="146">cast types,</text><text x="570" y="164">stack files</text>
-      <text class="s" x="566" y="190" style="font-size:11px">bronze_nfl</text><text class="s" x="566" y="205" style="font-size:11px">bronze_weather</text><text class="s" x="566" y="220" style="font-size:11px">bronze_reference</text><text class="s" x="566" y="235" style="font-size:11px">bronze_pipeline</text>
-      <rect class="box" x="680" y="56" width="112" height="190" rx="8"/>
-      <text class="t" x="694" y="82">Silver</text>
-      <text class="s" x="694" y="102">tables · started</text>
-      <text x="694" y="128">clean, dedupe,</text><text x="694" y="146">join IDs,</text><text x="694" y="164">one grain</text>
-      <text class="s" x="690" y="196" style="font-size:11px">silver_nfl</text><text class="s" x="690" y="214" style="font-size:11px">silver_reference</text>
-      <rect class="box p" x="804" y="56" width="112" height="190" rx="8"/>
-      <text class="t pl" x="818" y="82">Gold</text>
-      <text class="s" x="818" y="102">tables · planned</text>
-      <text x="818" y="128">facts and</text><text x="818" y="146">dimensions,</text><text x="818" y="164">ready to chart</text>
-      <text class="s" x="818" y="196">gold_nfl</text>
-      <!-- export -->
-      <rect class="box p" x="960" y="50" width="120" height="150" rx="8"/>
-      <text class="t pl" x="974" y="76">Export</text>
-      <text class="s" x="974" y="96">planned</text>
-      <text x="974" y="122">gold as</text><text x="974" y="140">parquet files</text>
-      <text class="s" x="974" y="166">temp name,</text><text class="s" x="974" y="182">then rename</text>
-      <!-- consumers -->
-      <rect class="box p" x="1100" y="50" width="125" height="230" rx="8"/>
-      <text class="t" x="1114" y="76">Consumers</text>
-      <text x="1114" y="104">Power BI</text><text class="s" x="1114" y="120">laptop</text>
-      <text x="1114" y="148">R ggplot2</text><text class="s" x="1114" y="164">static charts</text>
-      <text x="1114" y="192">notebooks</text><text class="s" x="1114" y="208">desktop copy</text>
-      <text x="1114" y="236">other repos</text><text class="s" x="1114" y="252">e.g. sentiment</text>
-      <!-- arrows -->
-      <path class="ar" d="M160 125H186" marker-end="url(#fh)"/>
-      <path class="ar hot" d="M330 125H354" marker-end="url(#fhh)"/>
-      <path class="ar hot" d="M510 125H550" marker-end="url(#fhh)"/>
-      <path class="ar" d="M668 150H676" marker-end="url(#fh)"/>
-      <path class="ar p" d="M792 150H800" marker-end="url(#fhp)"/>
-      <path class="ar p" d="M916 125H956" marker-end="url(#fhp)"/>
-      <path class="ar p" d="M1080 125H1096" marker-end="url(#fhp)"/>
-      <!-- today's query path -->
-      <path class="ar hot" d="M612 246V340H560" marker-end="url(#fhh)"/>
-      <rect class="box hot" x="380" y="315" width="176" height="56" rx="8"/>
-      <text class="t" x="394" y="339">You, in DuckDB</text>
-      <text class="s" x="394" y="358">query bronze and silver</text>
-      <!-- silver also shared -->
-      <path class="ar p" d="M770 246V400H1160V284" marker-end="url(#fhp)"/>
-      <text class="lab" x="790" y="392">silver and gold are shared, stable interfaces other projects can read</text>
-      <!-- read raw directly -->
-      <text class="lab" x="20" y="250">Only fetchers write raw files.</text>
-      <text class="lab" x="20" y="268">Only dbt writes the database.</text>
-      <text class="lab" x="20" y="286">Nobody opens the live .duckdb</text>
-      <text class="lab" x="20" y="304">over the network.</text>
-    </svg>
-    <figcaption>Bronze is views: they store nothing and always show the newest files, so they cost no space on the SD card. A slow bronze model (likely nested JSON like Sleeper's players file) can become a table on its own. Silver and gold are tables, built fresh by <code>dbt build</code>.</figcaption>
-  </figure></div>
-
-  <div class="layers">
-    <div class="layer"><h3>Bronze · built for NFL and weather</h3><p>A thin view per raw dataset. Picks columns, renames, casts types and stacks a dataset's files together. Never merges, dedupes or joins. Every nflverse dataset has one (<code>brz_nflverse__pbp</code>, <code>brz_nflverse__player_stats</code> and the rest, built 17 Dec), plus <code>brz_nflverse__dictionaries</code> (what each nflverse column means) and <code>brz_fetch_log</code> over the fetch log. Sleeper has a thin model per dataset too (<code>brz_sleeper__matchups</code> and the rest); <code>players</code> and <code>projections</code> are tables under the slow-model exception. Weather has <code>brz_open_meteo__forecast</code> and its dictionary; reference has the Wikidata records of every place. Every source brings its own column descriptions as bronze too.</p></div>
-    <div class="layer"><h3>Silver · started</h3><p>Built: <code>slv_nfl__field_dictionary</code>, the column lookup, and the venue master: <code>slv_reference__places</code> (one row per place, from a hand-checked seed plus Wikidata) with <code>slv_nfl__stadiums</code> mapping every nflverse stadium to it. Next: silver weather rows, the player master (Sleeper and ESPN IDs mapped to <code>gsis_id</code>), times in UTC, history with valid-from and valid-to. Each domain's silver stands on its own. Treated as a stable shared interface, like gold.</p></div>
-    <div class="layer p"><h3>Gold · planned</h3><p>The star schema, and where domains meet: facts like games and player stats with the conformed dimensions from silver (player, team, venue, league); weather and Bluesky join NFL facts here on venue and time (decision 0008). Exported as parquet for Power BI and R. Backtests and projections read from here.</p></div>
-  </div>
-
-  <div class="card mt">
-    <h3>Schemas inside howarddb.duckdb: layer × domain</h3>
-    <p style="color:var(--mute);font-size:15px">Named <code>&lt;layer&gt;_&lt;domain&gt;</code> from the model's folder. The database file is never called <code>main.duckdb</code>: DuckDB reserves the name <code>main</code>, which broke every second <code>dbt build</code>.</p>
-    <div class="scroll"><table id="matrix"></table></div>
-  </div>
-</section>
-
-</div></main>
-<footer><div class="wrap">Sources: <code>README.md</code>, <code>decisions/0002</code>–<code>0011</code>, <code>notes/bronze-inventory.md</code>, <code>notes/ingest-common-spec.md</code>, <code>notes/pi-setup.md</code>, <code>notes/weather-plan.md</code>, <code>dbt/</code> and <code>ingest/</code> in JakesEmporium/HowardDB, 15 Dec 2026 (Sleeper bronze built; weather planned; build phases added, replacing the Dead Pi to Data Stack plan; 16 Dec: known-as-of moved from a platform rule to an analysis consideration; 17 Dec: a bronze model for every nflverse dataset, the venue master from Wikidata, and Open-Meteo forecast snapshots, the first systemd timers and notes/open-items.md; 18 Dec: artifact and repo copy synced, Schedule status per domain, Tailscale; 19 Dec: social became the bluesky domain, decision 0009; the UM790 came online with Debian 13 and a 5 TB drive at /srv/bulk, HowardDB not moved yet; the to-do list moved to GitHub Issues; 19 Dec late: HowardDB removed from the Pi, its deploy key revoked, the Pi left running the nba-live-feeds Bluesky feed). Lives in the repo at <code>guides/howarddb-map.html</code>; update it when a planned part gets built.</div></footer>
-
+ </div>
+</main>
+<footer class="band"><div class="wrap">Lives in the HowardDB repo at <code>guides/howarddb-map.html</code>, synced weekly with the repo. Machine names and accounts are placeholders.</div></footer>
 <script>
 {
-const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// [name, description, planned?, children]
-const repo=[
- ['howarddb/','',0,[
-  ['README.md','Start here: what HowardDB is and how the folders work.'],
-  ['requirements.txt','Python packages for the server venv: dbt-core (pinned below 1.14), dbt-duckdb, duckdb, rdata (reads the nflverse dictionaries).'],
-  ['requirements-dagster.txt','Dagster, dagster-webserver and dagster-dbt, for Dagster\'s own venv on the server (decision 0010). Kept apart because Dagster needs a newer protobuf than dbt allows.'],
-  ['requirements-site.txt','Quarto (from PyPI), DuckDB, pandas, plotly and Jupyter, for the public website\'s own venv on the server (decision 0011).'],
-  ['CLAUDE.md','Standing rules for Claude sessions: no personal data, ever; read the open GitHub issues first; keep this map updated.'],
-  ['CONTRIBUTING.md','The guardrails: no personal data, real values only in gitignored local files, noreply commits, and every column gets a description.'],
-  ['.gitignore','Keeps data files, .duckdb databases, .env secrets and the real local config files out of git.'],
-  ['.gitleaks.toml, .pre-commit-config.yaml','The no-personal-data scan: gitleaks runs before every commit. Real values to look for sit in a gitignored .gitleaks.local.toml (example committed beside it).'],
-  ['.github/workflows/pii-scan.yml','The same scan on GitHub for every push and pull request.'],
-  ['setup.sh','One script that turns a fresh box into the server, written from notes/pi-setup.md. Makes the mini PC move repeatable. Run as: sudo sh setup.sh PIPELINE_USER. Stops before /srv/data and Dagster, which move at cutover.'],
-  ['config/','Settings the fetchers read.',0,[
-   ['leagues.example.yml','The format, with fake IDs. Copy it to leagues.yml.'],
-   ['leagues.yml','Your 8 Sleeper leagues (one marked primary), kept in a local file git ignores. One ID each; earlier seasons are found through previous_league_id.']]],
-  ['ingest/','Fetchers: download raw files, save them safely, log every attempt.',0,[
-   ['common.py','The shared ending for every fetch: data root, fetched_at format, path builder, atomic save, skip-if-unchanged, the fetch log.'],
-   ['nflverse.py','26 nflverse, ffverse and DynastyProcess datasets. Commands: list, backfill, refresh (weekly), snapshot (daily Wed–Sat).'],
-   ['nflverse_dictionaries.py','The nflverse data dictionaries (what each column means), 23 of them from nflreadr. Saves each original .rda plus a CSV copy dbt reads, only when it changes. Commands: list, fetch (weekly).'],
-   ['wikidata.py','The full Wikidata record of every place in the places seed (stadiums now), the properties those records use (what each field means), and the names of linked items. Commands: list, fetch (monthly).'],
-   ['sleeper.py','Every league of yours, every past season (through previous_league_id): users, rosters, drafts and picks, matchups, transactions. Also players, trending adds and drops, and the undocumented projections endpoint from 2018, NFL playoff weeks included from 2026. Commands: list, backfill, refresh.'],
-   ['open_meteo.py','Weather forecasts for every current place in one request: best_match, GFS, ECMWF IFS and ICON, ten hourly variables, 16 days, UTC, about 4 MB a snapshot. Coordinates from the saved Wikidata records. Commands: list, forecast (4x a day). Historical and previous-runs backfill next.']]],
-  ['dbt/','The dbt Core project named howarddb: turns raw files into bronze, silver and gold.',0,[
-   ['dbt_project.yml','Project settings. Bronze models default to views.'],
-   ['profiles.yml','Where the database lives (/srv/data/db/howarddb.duckdb) and its limits: 12GB memory, 8 threads on the UM790 (1500MB and 2 on the Pi).'],
-   ['macros/','',0,[['generate_schema_name.sql','Folder → schema: models/bronze/nfl/ builds into bronze_nfl.'],['json_fields.sql','jtext, jcast and fetched_at_ts: cast raw JSON fields in bronze models.'],['wikidata.sql','Helpers for reading Wikidata records.']]],
-   ['models/','',0,[
-    ['bronze/','',0,[
-     ['nfl/','Schema bronze_nfl.',0,[
-      ['_sources_nflverse.yml','Tells dbt where each raw dataset\'s files are.'],
-      ['_sources_sleeper.yml','Tells dbt where each Sleeper file is (JSON, read in place).'],
-      ['brz_nflverse__schedules.sql','The first bronze model, and the template for the rest.'],
-      ['brz_nflverse__*.sql','A thin view per nflverse dataset (28 more, 17 Dec): every column, cast only where files disagree. All views, pbp included: a query on a few of its 372 columns takes ~0.2 s on the Pi.'],
-      ['brz_nflverse__dictionaries.sql','Every field nflverse describes, one row per field per saved copy. Query it to look up what a column means.'],
-      ['brz_sleeper__*.sql','12 Sleeper models: league, users, rosters, drafts, draft_picks, matchups, transactions, state, trending adds and drops are views; players and projections are tables (too slow as views).'],
-      ['_models.yml','Descriptions and tests for the models.'],
-      ['_models_sleeper.yml','Descriptions and not-null tests for the Sleeper models.'],
-      ['_models_nflverse.yml','Descriptions and key tests for the nflverse models. Unique tests only on keys checked unique in the real files.'],
-      ['_dictionary_docs.md','Generated by tools/dictionary_docs.py: one doc block per field from the nflverse and Sleeper dictionaries. Model YAML points columns at them.']]],
-     ['_shared_docs.md','Hand-written doc blocks every bronze model shares: fetched_at, _source_file, folder keys.'],
-     ['weather/','Schema bronze_weather.',0,[
-      ['brz_open_meteo__forecast.sql','Every forecast snapshot, one row per place per model per saved copy, the hourly data kept as JSON.'],
-      ['brz_open_meteo__forecast_places.sql','Which places each snapshot asked for, and their coordinates.'],
-      ['brz_open_meteo__dictionary.sql','What each Open-Meteo variable means, from the tables on its docs page.']]],
-     ['reference/','Schema bronze_reference: shared reference data, not tied to one sport.',0,[
-      ['brz_wikidata__entities.sql, __properties.sql, __linked_labels.sql','Thin views over the Wikidata files: one row per record per saved copy, the record kept as JSON.']]],
-     ['pipeline/','Schema bronze_pipeline: data about the pipeline itself.',0,[
-      ['brz_fetch_log.sql','The fetch log as a table you can query.']]]]],
-    ['silver/','Cleaned, merged tables per domain. Tables, not views.',0,[
-     ['nfl/','Schema silver_nfl.',0,[
-      ['slv_nfl__field_dictionary.sql','The first silver model: what every column means, across nflverse and Sleeper, latest definition only. The table to search while analyzing.'],
-      ['slv_nfl__stadiums.sql','One row per nflverse stadium_id: names used, seasons, games, and its place (coordinates, roof, surface, capacity).'],
-      ['slv_nfl__game_places.sql','Where each game was really played, with the games nflverse files under the wrong stadium corrected. Join games to weather through this.'],
-      ['slv_nfl__team_home_places.sql','Each team\'s home stadium per season.'],
-      ['_models.yml','Descriptions and tests.']]],
-     ['reference/','Schema silver_reference: places every domain shares.',0,[
-      ['slv_reference__places.sql','The venue master: one row per place, hand-checked seed plus Wikidata facts. Weather keys off these places.'],
-      ['slv_reference__wikidata_statements.sql','Every Wikidata fact about every place, one row per statement, labelled with what its property means.']]],
-     ['player master…','The player master (MDM) comes next in silver.',1]]],
-    ['gold/','Empty for now. The star schema for charts and models.',1]]],
-   ['seeds/','Hand-built CSVs reviewed like code. Folders give the schema, like models.',0,[
-    ['bronze/nfl/dictionary_sleeper.csv','Hand-written Sleeper data dictionary: one row per field, projections marked inferred (undocumented). Builds into bronze_nfl.'],
-    ['silver/reference/places.csv','The places master: one row per place, keyed by Wikidata item, with kind and a hand-set roof_type (outdoor, dome or hybrid; notes explain each hybrid). Builds into silver_reference.'],
-    ['silver/nfl/nfl_stadium_places.csv','Every nflverse stadium_id mapped by hand to its place. A test fails when a game uses an unmapped stadium.'],
-    ['silver/nfl/nfl_game_stadium_overrides.csv','Games nflverse files under the wrong stadium, with the real place: the 2025 and 2026 international games and the Bills\' 2026 home games.'],
-    ['player_id_overrides.csv','Coming with the silver work.',1]]],
-   ['tests/','Custom dbt tests.',0,[
-    ['dictionary_sleeper_one_row_per_field.sql','No field listed twice in the Sleeper dictionary.'],
-    ['field_dictionary_one_row_per_field.sql','No field listed twice in the silver field dictionary.'],
-    ['schedules_stadium_mapped.sql','Every game\'s stadium_id is mapped to a place. Fails on a new stadium.'],
-    ['neutral_games_not_at_home_stadium.sql, bills_games_at_new_stadium.sql','Fail when a game looks filed under the wrong stadium and has no correction.']]]]],
-  ['orchestrate/','Dagster code (decision 0010).',0,[['definitions.py','Every dbt model and seed as a Dagster asset, with dbt tests as asset checks, grouped by schema (bronze_nfl, silver_reference...). dbt runs from the pipeline venv; one DuckDB writer at a time. The whole dbt build runs daily at 10:30 UTC (dbt_nightly); update_now_nfl, run by hand, fetches Sleeper, nflverse and the forecast first.',['fetch_jobs.py','The fetchers Dagster runs, each with its schedules and the timers they replaced (issue #35): Wikidata (monthly, 1st), the nflverse dictionaries (monthly, 2nd), the Open-Meteo dictionary (weekly, Monday), and nflverse: every dataset Tuesdays, injuries and depth charts Wed-Sat 23:00 UTC, player IDs daily; Open-Meteo forecasts 4x a day, drawn downstream of the Wikidata records they take coordinates from. Observed weather for every game, Sundays 06:00 UTC. Sleeper daily 17:00 UTC: projections, players, trending, league data. health.py alerts your phone through alerts.py (ntfy) when a run fails or data goes stale. backup.py copies raw/ to the USB drive nightly.'],['fetchers.py','Turns each of those into assets: one per raw dataset, keyed like the dbt source that reads it, so lineage runs from download to silver. Runs the same command the timer did, only the selected datasets where the fetcher allows it (nflverse), retried twice on failure. If one nflverse file fails, the rest still count as fetched.']]]],
-  ['ops/dagster/','Dagster on the server: dagster.yaml (instance settings), the webserver and daemon services, and install.sh, which sets up its venv, parses dbt and restarts both. Rerun after a pull that changes dbt/ or orchestrate/. Deploy a change with deploy.sh: git pull, then install.sh, so Dagster\'s dbt manifest never falls behind.'],
-  ['site/','The public website (decision 0011): Quarto pages, rendered nightly to plain HTML files. Everything here ends up on the internet.',0,[
-   ['export.py','The one list of what is public: each extract is a SQL query saved as a small parquet file. Public sources only, never league data.'],
-   ['_quarto.yml','Site settings: title, menu, theme.'],
-   ['index.qmd, about.qmd','The home and about pages.'],
-   ['nfl/fantasy-leaders.qmd','The first dashboard: fantasy points leaders for the latest season, top 20 and week by week.']]],
-  ['ops/site/','The site\'s nightly build (build.sh: export, render, swap into /srv/data/site/www), its service and 11:00 UTC timer, and install.sh. Publishing is one Tailscale Funnel command (notes/pi-setup.md, step 12).'],
-  ['tools/','',0,[['bronze_overview.py','One-screen summary of what is on disk and what the fetch log says.'],['dictionary_docs.py','Rewrites the dbt doc blocks from the dictionaries. Run after nflverse changes one.'],['bronze_schema.py','The real columns and types of each nflverse dataset, flagged where files disagree or the dictionary is silent. Run it before changing a bronze model.'],['pii_scan.sh','Runs the no-personal-data scan by hand. --all checks every file before a push.']]],
-  ['tests/','Python unit tests: python3 -m unittest -v',0,[
-   ['test_common_paths.py','Path builder and fetched_at format.'],
-   ['test_common_save.py','Atomic save, skip-if-unchanged, log rows.'],
-   ['test_nflverse.py','Which files a run would fetch.'],
-   ['test_nflverse_dictionaries.py','Dictionary list, .rda to CSV, save then skip when unchanged.'],
-   ['fixtures/','Small real files the tests read (dictionary_officials.rda).'],
-   ['test_sleeper.py','Sleeper walks: league history, refresh weeks, failures counted, with canned responses.'],
-   ['test_wikidata.py','Which records the Wikidata fetcher asks for and where they land.'],
-   ['test_open_meteo.py','The forecast request, places read from saved Wikidata records, the dictionary tables.'],
-   ['test_dbt_sources.py','dbt sources match what the fetchers write.']]],
-  ['guides/','Explainers for people. Each is one HTML file you open in a browser.',0,[
-   ['ssh-setup.html','How the machines trust each other over SSH.'],
-   ['howarddb-map.html','This page.']]],
-  ['notes/','Thinking in progress.',0,[
-   ['inbox.md','Quick capture: dump ideas with a date, sort later.'],
-   ['open-items.md','Points to GitHub Issues, which hold the to-do list since 19 Dec 2026.'],
-   ['weather-plan.md','The weather decisions and what comes next: observed weather, past forecasts from 2024, game-day polling, silver weather.'],
-   ['pi-setup.md','Every server setup command, in order, with gotchas. Source for setup.sh.'],
-   ['bronze-inventory.md','Every source and dataset, how often it is fetched, and the path rules.'],
-   ['ingest-common-spec.md','The spec and decisions behind ingest/common.py.'],
-   ['browsing-bronze.md','How to look at raw files with DuckDB.'],
-   ['football-data-sources.md','The NFL dataset inventory.'],
-   ['analytics/','',0,[['sleeper-signals.md','Signal ideas from Sleeper data.']]],
-   ['modeling/','',0,[['games-and-players-star-schema.md','The gold star schema design.'],['advice-backtest.md','"If I\'d followed model X" lineup backtest.'],['known-as-of.md','When an analysis must use only what was known at the time, and when hindsight is fine.']]]]],
-  ['decisions/','One file per real choice, never edited later.',0,[
-   ['0001','Read-only against fantasy platforms.'],
-   ['0002','Metadata and governance as code.'],
-   ['0003','SD card now, SSD later; data under /srv/data.'],
-   ['0004','dbt Core on DuckDB, medallion layers.'],
-   ['0005','Machine roles: Pi collects, desktop analyses, laptop visualizes.'],
-   ['0006','HowardDB: a personal data platform; NFL is the first portion.'],
-   ['0007','Sleeper: keep all the data Sleeper serves unless it is expensive.'],
-   ['0008','Master data and a shared venue master in silver; domains meet in gold. Proposed.'],
-   ['0009','Bluesky is its own domain; the NBA feed is its first topic.'],
-   ['0010','Dagster OSS on the server: it replaced the systemd timers.'],
-   ['0011','A public website: Quarto pages built nightly, served by Tailscale Funnel.'],
-   ['0012','Nightly backup to the USB drive; Google Drive later.']]]
- ]]];
-const data=[
- ['/srv/data/','The data root. Owned by PIPELINE_USER, mode 2750.',0,[
-  ['raw/','Bronze files exactly as downloaded.',0,[
-   ['_fetch_log.jsonl','One JSON line per fetch attempt: source, URL, time, status, bytes, sha256, rows, saved or skipped or failed.'],
-   ['domain=nfl/','',0,[
-    ['source=nflverse/','',0,[
-     ['dataset=schedules/','',0,[['schedules.parquet','One file for every season since 1999; season is a column.']]],
-     ['dataset=pbp/','',0,[['season=2025/','',0,[['pbp.parquet','One file per season, 2012 on. Overwritten when refreshed.']]]]],
-     ['dataset=injuries/','',0,[['season=2026/','',0,[['fetched_at=20261216T140000Z/','A snapshot: one folder per copy, every copy kept.',0,[['injuries.parquet','']]]]]]],
-     ['dataset=ff_playerids/','',0,[['fetched_at=…/','The ID crosswalk, daily.',0,[['ff_playerids.csv','']]]]],
-     ['dataset=dictionaries/','',0,[['fetched_at=…/','Only the dictionaries that changed, so the folders are a history of definitions.',0,[['dictionary_pbp.rda','The original, byte for byte.'],['dictionary_pbp.csv','The same table as CSV, for DuckDB and dbt.']]]]],
-     ['… 22 more datasets','player_stats, snap_counts, depth_charts, rosters_weekly, ff_rankings and the rest.']]],
-    ['source=sleeper/','',0,[
-     ['dataset=rosters/','',0,[['league=1234567890123456789/','One league\'s files together.',0,[['season=2026/','',0,[['fetched_at=…/','Every league file is a snapshot, so each season has the same folders.',0,[['rosters.json','']]]]]]]]],
-     ['dataset=matchups/','',0,[['league=…/','',0,[['season=2026/','',0,[['week=14/','Zero-padded so folders sort in order.',0,[['fetched_at=…/','',0,[['matchups.json','']]]]]]]]]]],
-     ['dataset=projections/','Weekly, from 2018. Daily snapshots for the current week. Playoff weeks 1-4 are saved as projections_post.json.',0,[['season=2026/','',0,[['week=14/','',0,[['fetched_at=…/','',0,[['projections.json','']]]]]]]]],
-     ['dataset=players/','Saved only when the file changes (14.7 MB each).',0,[['fetched_at=…/','',0,[['players.json','']]]]]]]]],
-   ['domain=weather/','Keyed by place and time, not by game.',0,[
-    ['source=open_meteo/','',0,[
-     ['dataset=forecast/','4x a day, every current place, four weather models, 16 days ahead. About 4 MB a copy.',0,[['fetched_at=…/','',0,[['forecast.json','']]]]],
-     ['dataset=forecast_places/','',0,[['fetched_at=…/','The places and coordinates that snapshot asked for.',0,[['places.json','']]]]],
-     ['dataset=dictionary/','Weekly, saved only when it changes.',0,[['fetched_at=…/','',0,[['docs.html','The docs page itself.'],['*.csv','Its tables: what each variable means.']]]]],
-     ['observed, previous runs','Actual weather for every game and past forecasts from 2024. Next up.',1]]]]],
-   ['domain=reference/','Shared reference data any domain can use.',0,[
-    ['source=wikidata/','Monthly, saved only when a record changes.',0,[
-     ['dataset=entities/','',0,[['fetched_at=…/','',0,[['Q….json','The full record of one place.']]]]],
-     ['dataset=properties/','',0,[['fetched_at=…/','',0,[['P….json','What one field means.']]]]],
-     ['dataset=linked_labels/','',0,[['fetched_at=…/','',0,[['items_001.json','Names of the items records link to.']]]]]]]]],
-   ['domain=nba/','Next sport after NFL.',1],
-   ['domain=epl/','Premier League, for fun.',1],
-   ['domain=bluesky/','Bluesky posts, organized by topic (decision 0009).',1,[['source=nba_feed/','From the nba-live-feeds project: posts, post_matches, post_teams, accounts (weekly snapshots), tier_changes.',1]]]]],
-  ['db/','',0,[
-   ['howarddb.duckdb','The one database: bronze views, silver and gold tables. Only dbt writes it. Rebuildable from raw/.'],
-   ['tmp/','DuckDB spills big sorts here instead of running out of memory.']]],
-  ['site/','The public website (decision 0011).',0,[
-   ['www/','The built site: plain HTML files, replaced whole each night. Tailscale Funnel serves this folder, and only this folder, to the internet.']]],
-  ['gold exports','Parquet copies of gold for the laptop\'s Samba share. Folder name not decided yet.',1]]],
- ['/srv/bulk/','The UM790\'s 5 TB USB drive (since 19 Dec): big, slower storage beside the fast NVMe. Holds the nightly backup of raw/ (decision 0012). The Bluesky live-feed data lands here too; HowardDB itself stays on /srv/data.',0,[['howarddb-backup/','raw/ and the local config files, copied nightly at 03:00 UTC. Never deletes.'],['Bluesky live-feed copy','Where inside it is decided when that build starts.',1]]],
- ['/var/lib/PIPELINE_USER/','Home of the pipeline user, kept apart from the data.',0,[
-  ['howarddb/','The repo, pulled from GitHub.'],
-  ['venv/','Python with dbt-core 1.12.8, dbt-duckdb 1.11.1, duckdb.'],
-  ['dagster-venv/','Dagster\'s own Python (decision 0010).'],
-  ['site-venv/','Quarto and Jupyter, for the website build (decision 0011).'],
-  ['.ssh/github_deploy','Read-only key for this one repo.'],
-  ['.env','Secrets such as API keys, readable only by PIPELINE_USER.',1]]]];
-const tree=(items)=>items.map(([n,d='',p=0,c])=>`<li${p?' class="p"':''}><span class="n${n.endsWith('/')?' dir':''}">${esc(n)}</span>${p?'<span class="plan-tag">planned</span>':''}${d?`<span class="d">${esc(d)}</span>`:''}${c?`<ul>${tree(c)}</ul>`:''}</li>`).join('');
-document.getElementById('repo-tree').innerHTML=tree(repo);
-document.getElementById('data-tree').innerHTML=tree(data);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const doms={platform:['Platform','--plat'],nfl:['NFL','--nfl'],weather:['Weather','--wx'],nba:['NBA','--nba'],bluesky:['Bluesky','--bsky'],epl:['Premier League','--epl']};
+const stName={live:'Running',building:'Being built',planned:'Planned',someday:'Someday'};
 
-const segs=[
- ['/srv/data/raw','The data root plus raw/. The root comes from PIPELINE_DATA_ROOT, default /srv/data, so the desktop can point it at a scratch folder and the mini PC needs no code change.'],
- ['domain=nfl','The top level: which subject. nfl, weather and reference today; nba, epl and bluesky later. Each gets its own folder, so adding one never moves the others.'],
- ['source=nflverse','Who published it. One source can feed many datasets.'],
- ['dataset=injuries','Which file from that source. Every file in a dataset has the same folders at the same depth, so one glob reads them all.'],
- ['season=2026','Present only because nflverse publishes injuries one file per season. Folders match what one download returns: schedules has no season= because it is one file for all seasons.'],
- ['fetched_at=20261216T140000Z','When this copy was taken, in UTC. Compact (no colons) because Windows, reading over Samba, rejects colons in folder names. One formatter and one parser in common.py define it.'],
- ['injuries.parquet','The file, byte for byte as nflverse served it, so its sha256 changes only when nflverse changes it.']];
-const pathEl=document.getElementById('path'),out=document.getElementById('seg-out');
-pathEl.innerHTML=segs.map(([s],i)=>(i?'<span class="slash">/</span>':'')+`<button type="button" data-i="${i}" aria-pressed="false">${esc(s)}</button>`).join('');
-const pick=i=>{pathEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));out.innerHTML=`<h3>${esc(segs[i][0])}</h3><p>${esc(segs[i][1])}</p>`};
-pathEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
-pick(5);
+// trajectory
+const traj={
+ now:['NFL and weather data captured every day, history back to 1999','Dagster runs every fetch, the nightly build, alerts and a backup','30 NBA team feeds live on Bluesky'],
+ next:['Silver: one clean, keyed version of NFL players, teams and games','Weather joined to every game, forecasts as they stood','NFL team feeds go live; feeds posts flow into HowardDB'],
+ later:['Gold star schema, then projections scored honestly','Public website goes live with real charts','NBA and Premier League as fan-analytics domains']};
+for(const k in traj)document.getElementById('t-'+k).innerHTML=traj[k].map(t=>`<li>${esc(t)}</li>`).join('');
 
-const steps=[['1','Start','umask 027, so every file comes out readable by the group and writable only by the pipeline.'],['2','Download','The fetcher asks the source for the file.'],['3','Compare','sha256 of the new bytes vs the last saved copy. Same? Skip the write but still log it.'],['4','Save safely','Write to a temp name in the same folder, then rename. A crash never leaves a half file for dbt to read.'],['5','Log it','One JSON line in _fetch_log.jsonl, locked with flock so two jobs never mix rows. Failures get a row too.']];
-document.getElementById('fetch-steps').innerHTML=steps.map(([n,h,p])=>`<div><b>${n}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+// every part of the system: [id, title, status, domains, one-liner, what (list), why, next, links]
+const P=[
+ // sources
+ ['nflverse','nflverse','live',['nfl'],'Play-by-play, stats, rosters, schedules',
+  ['26 datasets of open NFL data: play-by-play since 1999, player stats, rosters, depth charts, injuries, Next Gen Stats, schedules and more.','Refreshed weekly, with daily snapshots of the datasets that change between games.','The datasets\' own dictionaries are fetched too, so every column comes with its official description.'],
+  'Free, complete and maintained by the community. Keep everything it serves, because history is the point.','Mapped into silver: one identity per player and team.',['raw','bronze','dagster']],
+ ['sleeper','Sleeper','live',['nfl'],'Fantasy leagues and projections',
+  ['Leagues, rosters, matchups and transactions for each fantasy league, back to 2022.','Player projections snapshotted daily (they can\'t be fetched again later), with history from 2018.','League IDs live only in a local, gitignored settings file.'],
+  'Read-only against fantasy platforms (decision 0001), and keep all the data Sleeper serves (0007).','Players matched to nflverse IDs in silver.',['raw','bronze']],
+ ['openmeteo','Open-Meteo','live',['weather'],'Forecasts and observed weather',
+  ['Forecast snapshots four times a day for every stadium.','Observed weather for every NFL game since 1999.','Past forecasts from 2024 on are next, then extra polling on game days.'],
+  'Weather is its own domain, keyed by place and time, so any sport can use it. Forecasts are perishable: snapshot them as they stood.','Silver weather model, then kickoff weather on every game.',['raw','silver']],
+ ['wikidata','Wikidata','live',['platform'],'Stadiums and places',
+  ['The places master: one row per stadium or place, with coordinates, time zone and a hand-checked roof type (outdoor, dome or hybrid).'],
+  'One shared list of places lets NFL games, weather and later other sports meet on the same key.','Other sports\' venues map to the same places.',['silver']],
+ ['espn','ESPN and others','planned',['nba','epl','nfl'],'Coming with NBA, odds and more',
+  ['ESPN games and rosters for the NBA domain.','Betting odds as data (snapshots), never as advice.','Premier League data for fan analytics, someday.'],
+  'Free sources only; each new domain follows the same ten phases.','NBA after NFL v1 ships.',[]],
+ // pipeline
+ ['fetch','Fetchers','live',['platform'],'Download and log',
+  ['Python in <code>ingest/</code>, one fetcher per source, all ending through one shared helper.','The helper saves atomically, skips unchanged files and writes one line per fetch to a fetch log.'],
+  'One shared ending means every source is saved and logged the same way.','Each fetcher gets a timeout sized for its first, biggest run.',['raw','dagster']],
+ ['raw','Raw files','live',['platform'],'Bronze source, never edited',
+  ['Files exactly as each source returned them, under <code>raw/domain=/source=/dataset=/</code>.','Anything perishable is a dated snapshot. Everything downstream can be rebuilt from here alone.'],
+  'Raw data is immutable: written once, never changed.','Bluesky feed tables land here as a new domain.',['bronze','backup']],
+ ['bronze','Bronze','live',['nfl','weather','platform'],'A thin view per dataset',
+  ['A dbt view over every raw dataset: rename, cast, stack. Never merge or join.','Schemas are named layer and domain: <code>bronze_nfl</code>, <code>bronze_weather</code>.','Views store nothing and always show the newest files.'],
+  'dbt Core on DuckDB in medallion layers (decision 0004): one database file, one writer.','Describe every bronze column before it moves on (issue board).',['silver']],
+ ['silver','Silver','building',['nfl','weather','platform'],'One truth per domain',
+  ['Master data: every system\'s ID mapped to one key, with override tables and tests that fail on anything unmapped.','Built so far: the places master, each team\'s home stadium per season, and where every game was really played.','Next: players, teams and games for NFL; the weather model.'],
+  'Each domain is cleaned in its own silver; domains only meet in gold (decision 0008). Silver is a stable interface other projects can read.','Players, teams and games for NFL.',['gold','wikidata']],
+ ['gold','Gold','planned',['nfl','weather','bluesky'],'Star schema, where domains meet',
+  ['Facts at a clear grain (player-week, game) with shared dimensions.','The only layer that joins domains: weather and Bluesky meet NFL games here.','Exported as parquet for the website, R and Power BI.'],
+  'Another project should answer its question from gold without touching the database.','Starts once silver NFL is done.',['site','predict']],
+ ['dagster','Dagster','live',['platform'],'Runs and watches everything',
+  ['Every fetch is a scheduled asset, every dbt model an asset, tests as checks.','Nightly dbt build, failure and staleness alerts to a phone, nightly backup.','Its web page is reachable only on the private network.'],
+  'Replaced the first systemd timers, to get logs, retries and one picture of what ran (decision 0010).','Game-day extra runs and an offseason pause.',['fetch','backup']],
+ ['backup','Backup','live',['platform'],'Nightly, to a USB drive',
+  ['The snapshots that can\'t be downloaded again are copied each night to a 5 TB USB drive.','Google Drive as an off-site copy is put off for now.'],
+  'Only what\'s irreplaceable needs a backup; the rest is re-downloadable (decision 0012).','Off-site copy, and one full rebuild from nothing as the exam.',['raw']],
+ ['docs','Descriptions','building',['platform'],'Metadata as code',
+  ['Column descriptions live in the dbt project and show up in Dagster.','Most columns are described; the rest are on the issue board.'],
+  'Descriptions written as code can\'t fall behind the code (decision 0002).','Tests on every layer, a glossary, then a catalog on the desktop.',['bronze']],
+ // outputs
+ ['site','Public website','building',['nfl','platform'],'Quarto pages, built nightly',
+  ['Plain HTML pages rebuilt each night from public data only, never league data.','Served free from the server to the internet; everything else stays private.'],
+  'Free to host, nothing to log in to (decision 0011).','Goes live once gold exists.',['gold']],
+ ['predict','Projections and scoring','planned',['nfl'],'Predict, then grade honestly',
+  ['Predict a range, not one number, and stamp every prediction with when it was made.','Grade against outcomes and against Sleeper\'s own projections, by position.'],
+  'A prediction is a record of what you believed and when.','After gold.',['gold']],
+ ['bi','R and Power BI','planned',['nfl','nba','epl'],'Analysis on the desktop',
+  ['R (ggplot2) for charts, Power BI to learn, both reading gold parquet.'],
+  'Consumers read the shared silver and gold; they never write.','After gold.',['gold']],
+ // feeds
+ ['nbafeeds','nba-live-feeds','live',['bluesky','nba'],'30 team feeds, live',
+  ['A listener reads the public Bluesky stream, scores every post for all 30 NBA teams and saves the matches.','A feed server answers Bluesky with each team\'s posts; feeds open up on game nights.','A weekly job sorts accounts into tiers; a twice-daily job reads games and rosters.','A small model on the mini PC labels new posts during a trial.'],
+  'Started as one team\'s feed and grew to all 30. Two separate programs, so a listener restart never blanks a feed.','First-month review, moderation plan and a general NBA feed.',['nflfeeds','bsky']],
+ ['nflfeeds','nfl-live-feeds','building',['bluesky','nfl'],'32 team feeds, built',
+  ['The NBA engine set up for football, all 32 teams, in its own repo.','Built and tested; going live needs its own public address.','Its own listener, database and server, so neither league can break the other.'],
+  'Built now so the feeds run through the playoffs.','Go live before the playoffs.',['nbafeeds','feedsrepo']],
+ ['feedsrepo','feeds','planned',['bluesky'],'One repo for every feed',
+  ['A combined repo for the feed engine and every league\'s settings, so a fix lands once.','Later, one shared stream connection handing posts to each league.'],
+  'Two copies of one engine drift apart; one repo keeps them the same.','Created, empty so far.',['nbafeeds','nflfeeds']],
+ ['bsky','Into HowardDB','planned',['bluesky'],'Feed posts become a domain',
+  ['The feeds\' saved posts, matches, team scores and account tiers copied read-only into <code>bronze_bluesky</code>.','Account tiers kept as weekly snapshots, so their history is kept. Handles never go in the repo.'],
+  'Bluesky is its own domain, organized by topic, starting with the NBA feed (decision 0009).','Ingest the NBA feed tables (issue board).',['raw','nbafeeds']],
+ ['repo','The repo','live',['platform'],'Code, never data',
+  ['<code>ingest/</code> fetchers, <code>dbt/</code> models by layer and domain, <code>orchestrate/</code> and <code>ops/</code> for Dagster, <code>site/</code> for the website, <code>setup.sh</code> for the server.','<code>decisions/</code> holds one file per real decision and why; <code>notes/</code> holds ideas and plans in progress; <code>guides/</code> holds this map.','Raw files sit under <code>raw/domain=/source=/dataset=/</code> on the server, never in the repo.'],
+  'If it isn\'t in the repo, it doesn\'t exist: the server can be rebuilt from it. It is public, so it holds no personal data.','',['um790','fetch']],
+ // machines
+ ['um790','The server','live',['platform'],'Mini PC, Debian, always on',
+  ['A UM790 Pro (Ryzen 9, 32 GB) runs fetchers, the database, dbt, Dagster and the website build.','A 5 TB USB drive holds the backup.','Everything runs as a pipeline user with no login and no sudo.'],
+  'One machine writes; the rest read (decision 0005). It can be rebuilt from <code>setup.sh</code> and the repo.','The full wipe-and-rebuild exam.',['dagster','backup']],
+ ['pi','Raspberry Pi','live',['bluesky'],'Hosts the Bluesky feeds',
+  ['Runs the feed listeners and servers.','Where HowardDB started; it no longer holds HowardDB files.'],
+  'A small, separate box keeps the public feeds apart from the data platform.','Hosts the NFL feeds too.',['nbafeeds']],
+ ['desktop','Desktop','live',['platform'],'Pulls a copy to analyse',
+  ['Pulls a fresh copy of the data before each session and builds its own database.','Where heavier analysis and model training will run.'],
+  'DuckDB allows one writer, so other machines work on copies.','Model training, a catalog.',['um790']],
+ ['laptop','Laptop','live',['platform'],'Reads and visualises',
+  ['Reaches every machine over the private network.','Power BI reads gold parquet, later.'],
+  'Read only, never the live database.','Power BI on gold.',['um790']],
+ ['tailnet','Private network','live',['platform'],'Tailscale, everywhere',
+  ['Every machine on one private network, reachable from anywhere; SSH keys still decide who logs in.','Only the website and the feeds are exposed to the internet.'],
+  'Access from anywhere without opening the home router.','',['um790','pi']]
+];
+document.getElementById('domleg').outerHTML=Object.values(doms).map(([n,c])=>`<span><i class="dot" style="background:var(${c})"></i>${n}</span>`).join('');
+const byId=Object.fromEntries(P.map(p=>[p[0],p]));
+const node=id=>{const p=byId[id];return `<button class="node ${p[2]}" data-id="${p[0]}" aria-label="${esc(p[1])}, ${stName[p[2]]}. Show details"><b>${p[3].slice(0,1).map(d=>`<i class="dot" style="background:var(${doms[d][1]})"></i>`).join('')}${esc(p[1])}</b><small>${esc(p[4])}</small></button>`};
+const fill=(el,ids)=>document.getElementById(el).innerHTML=ids.map(node).join('');
+fill('m-src',['nflverse','sleeper','openmeteo','wikidata','espn']);
+fill('m-flow',['fetch','raw','bronze','silver','gold']);
+fill('m-under',['dagster','backup','docs']);
+fill('m-out',['site','predict','bi']);
+fill('m-feeds',['nbafeeds','nflfeeds','feedsrepo']);
+fill('m-mach',['um790','pi','desktop','laptop','tailnet','repo']);
+// Gold sits after silver in the flow; on wide screens show the step it continues
+document.querySelector('.feedzone .in').insertAdjacentHTML('afterend',`<div style="margin-top:8px">${node('bsky')}</div>`);
 
-const doms=['pipeline','nfl','weather','reference','nba','epl','bluesky'];
-const mat={bronze:{pipeline:1,nfl:1,weather:1,reference:1,nba:2,epl:2,bluesky:2},silver:{nfl:1,weather:2,reference:1,nba:2,epl:2,bluesky:2},gold:{nfl:2,weather:2,nba:2,epl:2,bluesky:2}};
-document.getElementById('matrix').innerHTML=`<tr><th>Layer</th>${doms.map(d=>`<th>${d}</th>`).join('')}</tr>`+Object.entries(mat).map(([l,r])=>`<tr><th>${l}</th>${doms.map(d=>r[d]===1?`<td class="y">${l}_${d}</td>`:r[d]===2?`<td class="m">${l}_${d}</td>`:'<td class="x">none</td>').join('')}</tr>`).join('')+`<tr><td colspan="8" style="color:var(--mute);font-size:13.5px;border:0">Filled dot: exists today. Dashed: planned. Pipeline data (the fetch log) only needs bronze. Reference data (places) has no gold of its own: gold uses it as dimensions.</td></tr>`;
+// detail body
+const detail=p=>`<span class="pill ${p[2]}">${stName[p[2]]}</span>${p[3].map(d=>`<span class="pill dom" style="color:var(${doms[d][1]})">${doms[d][0]}</span>`).join('')}
+<div class="dl"><h4>What it is</h4><ul>${p[5].map(x=>`<li>${x}</li>`).join('')}</ul>
+<h4>Why this way</h4><p>${p[6]}</p>${p[7]?`<h4>Next</h4><p>${esc(p[7])}</p>`:''}
+${p[8].length?`<h4>Connected to</h4><div class="links">${p[8].map(i=>`<button data-id="${i}">${esc(byId[i][1])}</button>`).join('')}</div>`:''}</div>`;
 
+const layout=document.getElementById('layout'),drawer=document.getElementById('drawer');
+let cur=null;
+function open(id){const p=byId[id];if(!p)return;cur=id;
+ drawer.innerHTML=`<button class="x" aria-label="Close details">×</button><h2>${esc(p[1])}</h2><p style="color:var(--mute);margin-bottom:8px">${esc(p[4])}</p>${detail(p)}`;
+ layout.classList.add('open');
+ document.querySelectorAll('.node').forEach(n=>n.setAttribute('aria-current',n.dataset.id===id));
+ drawer.scrollTop=0;drawer.querySelector('.x').focus();}
+function close(){layout.classList.remove('open');cur=null;document.querySelectorAll('.node').forEach(n=>n.removeAttribute('aria-current'))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){open(b.dataset.id);return}
+ if(e.target.closest('.x'))close();
+ const ph=e.target.closest('[data-ph]');if(ph)openPhase(+ph.dataset.ph)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
-// ---- build phases ----
-// status codes: done, now, next, planned, someday, na
-const stLabel={done:'Done',now:'In progress',next:'Next up',planned:'Planned',someday:'Someday',na:'Not needed',pf:'Covered by platform'};
-const pdoms=[['platform','Platform'],['nfl','NFL'],['weather','Weather'],['nba','NBA'],['epl','Premier League'],['bluesky','Bluesky']];
-const rules=[
- ['If it isn\'t in the repo, it doesn\'t exist.','Every script, config and model is committed. The server holds data, never original work.'],
- ['Raw data is immutable.','Written once, exactly as the source returned it. Everything downstream rebuilds from it.'],
- ['Capture history.','Keep all the data a source serves unless it\'s expensive (0007), and snapshot anything that can\'t be fetched again.'],
- ['Every column gets a description.','Each source\'s own definitions are fetched as bronze; anything used past bronze is described before it is used.'],
- ['No personal data in the repo, ever.','Real IDs, names and hosts live only in gitignored local files; a scan runs on every commit.'],
- ['One writer, UTC everywhere.','Only dbt writes the database. Every timestamp is stored in UTC.'],
- ['Every step survives a reboot.','If it only works while you\'re logged in, it isn\'t finished.'],
- ['Prefer boring tools.','Understand the pattern, don\'t collect logos. Free sources, no spending.']];
-document.getElementById('rules').innerHTML=rules.map(([b,t])=>`<li><b>${esc(b)}</b> ${esc(t)}</li>`).join('');
-document.getElementById('st-legend').innerHTML=['done','now','next','planned','someday','pf','na'].map(s=>`<span><i class="st ${s}"></i>${stLabel[s]}</span>`).join('');
+// story
+const chapters=[
+ ['Collect','Free public sources, fetched on a schedule and saved exactly as they came. Anything that disappears later, like a forecast or a projection, is kept as a dated snapshot.',['nflverse','sleeper','openmeteo','wikidata','espn','fetch','raw']],
+ ['Clean and connect','dbt turns raw files into three layers in one DuckDB database. Bronze shows the files as tables, silver makes one clean truth per domain, gold joins domains to answer questions.',['bronze','silver','gold','docs']],
+ ['Run on its own','One always-on mini PC does the writing. Dagster schedules every step, alerts on failure and backs up what can\'t be fetched again.',['dagster','backup','um790','tailnet','desktop','laptop','repo']],
+ ['Share and decide','What the data is for: a public website, honest projections, charts.',['site','predict','bi']],
+ ['The Bluesky feeds','A sister project on the Raspberry Pi: live team feeds for Bluesky readers. Its posts will become HowardDB\'s bluesky domain.',['nbafeeds','nflfeeds','feedsrepo','bsky','pi']]];
+document.getElementById('story').innerHTML=chapters.map(([t,d,ids])=>`<div class="chap"><h2>${esc(t)}</h2><p>${esc(d)}</p><div class="grid">${ids.map(i=>{const p=byId[i];return `<details class="${p[2]}"><summary><b>${p[3].slice(0,1).map(x=>`<i class="dot" style="background:var(${doms[x][1]})"></i>`).join('')}${esc(p[1])}</b><small>${stName[p[2]]} · ${esc(p[4])}</small></summary>${detail(p)}</details>`}).join('')}</div></div>`).join('');
 
-// [num, title, status, principle, [what], done when, NFL example, {domain: [status, note]}]
+// progress
+const stLabel={done:'Done',now:'In progress',next:'Next up',planned:'Planned',someday:'Someday'};
+const pd=['platform','nfl','weather','bluesky','nba','epl'];
+// [num, name, principle, done-when, {dom:[status,note]}, what]
 const phases=[
- ['0','Server','done','A box that runs on its own, survives a reboot and can be rebuilt from the repo.',
-  ['Headless Linux, key-only SSH, UTC, a pipeline user that owns <code>/srv/data</code>.','<code>notes/pi-setup.md</code> records every step; <code>setup.sh</code> is written from it.','Moved to the UM790 on 19 Dec: <code>setup.sh</code>, <code>/srv/data</code> relayed through the desktop, Pi-sized limits raised, all eight timers installed (issue #12).','Tailscale for access from anywhere: set up 18 Dec. SSH keys are still required.'],
-  'You can SSH in by key with no monitor, and it comes back on its own after a reboot.',
-  'The UM790 (Ryzen 9, 32GB) has run the pipeline since 19 Dec; the Pi ran it 12–19 Dec and, with HowardDB removed, now runs only the nba-live-feeds Bluesky feed.',
-  {platform:['done','UM790 since 19 Dec · Pi off HowardDB']}],
- ['1','Bronze: capture everything','now','Raw files exactly as the source returned them, saved safely, logged every time, with thin views on top.',
-  ['One shared ending for every fetcher (<code>ingest/common.py</code>): path builder, atomic save, skip-if-unchanged, fetch log.','Raw laid out as <code>raw/domain=/source=/dataset=/…/fetched_at=</code>.','Snapshot anything perishable (projections, odds, forecasts, rankings); backfill what history exists.','A thin dbt view per dataset: rename, cast, stack. Never merge, dedupe or join.'],
-  'You could delete the database and rebuild everything from <code>raw/</code> alone.',
-  '<b>NFL:</b> nflverse (26 datasets) and Sleeper (8 leagues back to 2022, projections from 2018) are built, each with a thin bronze model (nflverse models 17 Dec). Odds API snapshots still to add. <b>Weather:</b> Open-Meteo forecast snapshots built 17 Dec, 4x a day for every place, and observed weather for every game since 1999 (20 Dec); past forecasts are next (<code>notes/weather-plan.md</code>).',
-  {platform:['done','fetch log, common.py'],nfl:['now','nflverse + Sleeper built'],weather:['now','forecast snapshots built'],nba:['planned',''],epl:['someday',''],bluesky:['someday','nba_feed first']}],
- ['2','Schedule','now','Each source runs on its own rhythm, unattended, and knows when it is dormant.',
-  ['Started on systemd timers, now on Dagster: logs, status, retries and missed-run catch-up.','A cadence per source: daily snapshots, weekly refresh, game-day polling where it matters.','An offseason or dormant state, so a quiet source isn\'t treated as a failure.'],
-  'A full week runs start to finish without you touching the server.',
-  'NFL\'s week is irregular: news Tuesday to Saturday, games Sunday, Monday closes the book. Weather runs every day of the year. <b>Built 17-19 Dec</b> (<code>orchestrate/fetch_jobs.py</code>): Open-Meteo forecasts 4x a day, its dictionary weekly, Wikidata and the nflverse dictionaries monthly, nflverse weekly with daily snapshots, Sleeper daily.',
-  {platform:['done','Dagster schedules'],nfl:['now','nflverse and Sleeper scheduled'],weather:['now','forecasts scheduled; game-day next'],nba:['planned',''],epl:['someday',''],bluesky:['someday','']}],
- ['3','Silver: one truth (MDM)','now','Each domain cleaned and keyed once. Master data decides who and what every thing is.',
-  ['<b>Master IDs and crosswalks:</b> every system\'s ID maps to one master key, with a versioned override table for the misses and a test that fails on anything unmapped.','<b>A shared venue master:</b> one <code>venue_id</code> per place (lat, lon, time zone, elevation, roof, surface). Each sport\'s stadium IDs map to it; weather keys off the same place.','<b>Time:</b> UTC timestamps, and history with valid-from and valid-to for things that change (rosters, depth charts, injury status).','Conformed dimensions are built here and reused by gold. Each domain\'s silver stands on its own (decision 0008).'],
-  'Every player on every roster resolves to exactly one identity, and you can ask what something looked like in any past week.',
-  '<b>NFL:</b> Sleeper, ESPN and PFR player IDs mapped to <code>gsis_id</code>; nflverse stadiums mapped to venues (done 17 Dec: 67 stadiums, a test fails on a new one); a player\'s team and depth chart spot as of any week.',
-  {platform:['now','venue master built (Wikidata)'],nfl:['planned','players, teams, games'],weather:['planned','by place + time'],nba:['someday',''],epl:['someday',''],bluesky:['someday','']}],
- ['4','Gold: the star schema, where domains meet','planned','Facts and dimensions shaped for questions. The only layer that joins one domain to another.',
-  ['Facts at a clear grain (player-week, game, forecast-hour) with the conformed dimensions from silver.','Domains meet here: weather and Bluesky join NFL facts on venue and time keys.','Exported as parquet for Power BI, R and other projects. Silver and gold are both stable, shared interfaces.'],
-  'Another project can answer its question from gold parquet without touching the database.',
-  '<b>NFL:</b> <code>fct_player_week</code>, <code>fct_game</code> with kickoff weather and team travel; <code>dim_player</code>, <code>dim_team</code>, <code>dim_venue</code>, <code>dim_league</code>.',
-  {nfl:['planned',''],weather:['planned','joins NFL games'],nba:['someday',''],epl:['someday',''],bluesky:['someday','']}],
- ['5','Features: as-of when it matters','planned','Feature tables for the questions you ask. Whether hindsight is allowed depends on the question, so it is a choice per analysis, not a rule for the platform.',
-  ['Record when each value became knowable (fetched time, report time, forecast issue time), so any analysis can pick an as-of view or a hindsight view.','Grading or backtesting a pre-game projection uses only what was known before kickoff: the last injury report, the forecast at decision time. Later info makes a projection look better than it was.','Learning from what happened can use outcomes freely: how a player does on actual rainy days, fan and descriptive analytics.','Notes on when to weigh it: <code>notes/modeling/known-as-of.md</code>.'],
-  'Every feature table says which view it takes, and the pre-game ones can be rebuilt as they stood at decision time.',
-  '<b>NFL:</b> a pre-game player-week table as of Sunday morning (rolling usage, implied team totals, forecast wind), and outcome tables such as player stats by actual weather.',
-  {nfl:['planned',''],weather:['planned','forecast and observed'],nba:['someday',''],epl:['someday','']}],
- ['6','Predict and record','planned','A prediction is a record of what you believed and when. Stamp it and never overwrite it.',
-  ['Start with a baseline you have to beat (a trailing average).','Predict a distribution, not a number: floor and ceiling matter as much as the mean.','Store every prediction with <code>generated_at</code>, target, and <code>model_version</code>; backtest walk-forward, never with a random split.'],
-  'Predictions with uncertainty for every target, and a walk-forward backtest you trust.',
-  '<b>NFL:</b> player points by position, with quantiles; Sleeper\'s projections stored beside yours as another <code>model_version</code>.',
-  {nfl:['planned',''],weather:['someday',''],nba:['someday',''],epl:['someday','']}],
- ['7','Score honestly','planned','Judge every prediction against what happened and against real competition.',
-  ['Join every prediction ever made to the actual outcome.','Break error out by segment (position, tier), not one average.','Check calibration: did 80th-percentile calls clear about 20% of the time?'],
-  'A chart that honestly says whether you beat the benchmark last season, by segment.',
-  '<b>NFL:</b> your projections vs Sleeper\'s and FantasyPros rankings. The advice backtest: "if I had followed model X", lineups only first (<code>notes/modeling/advice-backtest.md</code>).',
-  {nfl:['planned',''],weather:['someday','forecast vs observed'],nba:['someday',''],epl:['someday','']}],
- ['8','Show and decide','now','Until someone can look at it without SSH, it isn\'t a data product.',
-  ['<b>A public website</b> (decision 0011): Quarto pages in R or Python, rebuilt nightly as plain HTML, served free by Tailscale Funnel. Only public data; never league data.','Power BI Desktop on the laptop to learn, reading gold parquet from a read-only share (publishing Power BI to the web isn\'t free).','R (ggplot2) for charts, on the site or anywhere.','Domain tools that turn predictions into decisions.'],
-  'You use your own dashboard instead of the app\'s numbers to make a real call.',
-  '<b>NFL:</b> start/sit from distributions, win probability by simulation, playoff odds, waiver targets by added win probability. A <code>.pbix</code> to share.',
-  {platform:['now','public site: Quarto + Funnel'],nfl:['now','first page: fantasy leaders'],weather:['someday',''],nba:['someday','fan analytics'],epl:['someday','fan analytics'],bluesky:['someday','']}],
- ['9','Orchestrate and survive','now','Automate only once the mechanics are understood, then prove it can come back from nothing.',
-  ['Alerts to your phone (ntfy) on failed runs, stale data and unmapped IDs. Silence is not success.','Nightly rclone of the snapshots that can\'t be re-downloaded to Google Drive; restore it once to prove it works.','Dagster, modelling each stage as an asset, replacing the timers.','The exam: wipe the server on purpose and rebuild from the repo and the backup.'],
-  'You have deliberately destroyed the server and brought it back with no step done from memory.',
-  'The UM790 move (19 Dec) was a first rehearsal: <code>setup.sh</code>, rsync, timers. <b>Dagster added 19 Dec</b> (decision 0010): every dbt model an asset, UI over Tailscale only. Every fetcher moved there from the timers (issue #35); the full dbt build runs daily at 10:30 UTC (issue #28). <b>Alerts added 20 Dec</b> (issue #27): ntfy on a failed run or stale data. <b>Nightly backup to the USB drive added 20 Dec</b> (decision 0012); Google Drive is put off (issue #29).',
-  {platform:['now','Dagster runs fetchers, the nightly dbt build, alerts and the nightly backup']}]
-];
-const gov=[
- ['G1','Metadata as code','now','Descriptions, sources and lineage come out of the dbt project, so they can\'t fall behind the code.',
-  ['Every raw dataset declared as a dbt source, with descriptions.','Shared definitions written once in <code>{% docs %}</code> blocks. Started 2026-12-15: column docs generated from the nflverse and Sleeper dictionaries.','A <code>meta:</code> convention: grain, cadence, and when a value became knowable. Missing descriptions fail the build.','Serve <code>dbt docs</code> from the server.'],'Every model and column is described, and the build fails when one isn\'t.'],
- ['G2','Data quality over time','planned','Test results become a dataset with history.',
-  ['A severity per test: error stops the build, warn only records.','Tag tests by dimension: completeness, timeliness, validity, uniqueness, consistency.','Keep results (<code>run_results.json</code> or Elementary) and build a pass-rate mart.'],'"Has the data arrived on time every week this season?" is a query.'],
- ['G3','Glossary and metric definitions','planned','A metric defined as its calculation can\'t drift from the code.',
-  ['A personal glossary of terms that keep coming up.','KPIs defined in MetricFlow (Apache 2.0) with grain and dimensions.','Check each metric against the mart behind its chart.'],'Every number on a dashboard traces back to a definition you can read.'],
- ['G4','A catalog to browse it all','planned','The steward\'s view of everything G1 to G3 defined in code.',
-  ['OpenMetadata on the desktop, never the server.','Load dbt\'s manifest, catalog and run results; check column-level lineage.','Refresh after every build.'],'From the desktop you can search any column and see its definition, lineage and last test result.']
-];
-const cell=(s,n)=>`<td><i class="st ${s}" aria-hidden="true"></i>${stLabel[s]}${n?`<br><span style="font-size:12.5px">${esc(n)}</span>`:''}</td>`;
-document.getElementById('phase-grid').innerHTML=`<tr><th>Phase</th>${pdoms.map(d=>`<th>${d[1]}</th>`).join('')}</tr>`+phases.map(p=>`<tr><th><a href="#plan-${p[0]}">${p[0]} · ${esc(p[1].split(':')[0])}</a></th>${pdoms.map(([k])=>p[7][k]?cell(p[7][k][0],p[7][k][1]):cell(k!=='platform'&&p[7].platform?'pf':'na','')).join('')}</tr>`).join('');
-document.getElementById('phase-list').innerHTML=phases.map(p=>`<li class="ph ${p[2]}" id="plan-${p[0]}"><div class="num">${p[0]}</div><div><h3>${esc(p[1])}</h3><p class="pr">${esc(p[3])}</p><ul>${p[4].map(x=>`<li>${x}</li>`).join('')}</ul><p class="done-when"><b>Done when</b> ${p[5]}</p><p class="eg">${p[6]}</p><div class="chips">${pdoms.filter(([k])=>p[7][k]).map(([k,l])=>`<span><i class="st ${p[7][k][0]}"></i>${l}: ${stLabel[p[7][k][0]]}</span>`).join('')}</div></div></li>`).join('');
-document.getElementById('gov-list').innerHTML=gov.map(g=>`<li class="ph ${g[2]}"><div class="num">${g[0]}</div><div><h3>${esc(g[1])}</h3><p class="pr">${esc(g[3])}</p><ul>${g[4].map(x=>`<li>${x}</li>`).join('')}</ul><p class="done-when"><b>Done when</b> ${g[5]}</p><div class="chips"><span><i class="st ${g[2]}"></i>${stLabel[g[2]]}</span></div></div></li>`).join('');
+ ['0','Server','A box that runs on its own and can be rebuilt from the repo.','You can SSH in by key with no monitor, and it comes back on its own after a reboot.',{platform:['done','UM790, Debian']},['Headless Linux, key-only SSH, UTC, a pipeline user that owns the data.','<code>setup.sh</code> builds the server from the repo; <code>notes/pi-setup.md</code> explains each step.']],
+ ['1','Bronze: capture everything','Raw files exactly as returned, logged, with thin views on top.','You could delete the database and rebuild everything from raw alone.',{platform:['done','fetch log, shared helper'],nfl:['done','nflverse, Sleeper'],weather:['now','past forecasts next'],bluesky:['next','feed tables'],nba:['planned',''],epl:['someday','']},['Snapshot anything perishable, backfill what history exists.','A thin dbt view per dataset. Never merge or join.']],
+ ['2','Schedule','Each source on its own rhythm, unattended.','A full week runs without you touching the server.',{platform:['done','Dagster'],nfl:['now','game-day runs next'],weather:['now','game-day polling next'],bluesky:['planned',''],nba:['planned','']},['Dagster schedules, retries and catch-up.','An offseason state so a quiet source isn\'t a failure.']],
+ ['3','Silver: one truth','Each domain cleaned and keyed once.','Every player resolves to exactly one identity, as of any week.',{platform:['now','places master built'],nfl:['now','stadiums done; players next'],weather:['next','by place and time'],bluesky:['planned',''],nba:['someday','']},['Master IDs and crosswalks with override tables and tests.','History with valid-from and valid-to for things that change.']],
+ ['4','Gold: where domains meet','Facts and dimensions shaped for questions.','Another project answers its question from gold alone.',{nfl:['planned',''],weather:['planned','joins games'],bluesky:['planned','joins games'],nba:['someday','']},['Facts at a clear grain with shared dimensions.','Exported as parquet.']],
+ ['5','Features','Feature tables, as-of or hindsight per question.','Pre-game tables can be rebuilt as they stood at kickoff.',{nfl:['planned',''],weather:['planned','']},['Record when each value became knowable.','Grading a projection uses only what was known before kickoff.']],
+ ['6','Predict and record','Stamp every prediction and never overwrite it.','Predictions with ranges and a walk-forward backtest you trust.',{nfl:['planned','']},['Start from a baseline to beat; predict a range, not a number.']],
+ ['7','Score honestly','Judge every prediction against what happened.','An honest chart of whether you beat the benchmark, by position.',{nfl:['planned',''],weather:['someday','forecast vs observed']},['Calibration and error by segment, against Sleeper\'s projections.']],
+ ['8','Show and decide','Not a data product until someone can see it without SSH.','You use your own numbers to make a real call.',{platform:['now','site built, not live'],nfl:['now','first page'],nba:['someday','fan analytics'],epl:['someday','fan analytics']},['Public website, R charts, Power BI.']],
+ ['9','Survive','Prove it can come back from nothing.','You wiped the server and rebuilt it with no step from memory.',{platform:['now','alerts, nightly backup']},['Alerts, backups, an off-site copy, then the rebuild exam.']]];
+document.getElementById('p-legend').innerHTML=Object.keys(stLabel).map(s=>`<span><i class="st ${s}"></i>${stLabel[s]}</span>`).join('');
+document.getElementById('p-head').innerHTML=`<th>Phase</th>${pd.map(d=>`<th style="color:var(${doms[d][1]})">${doms[d][0]}</th>`).join('')}`;
+document.getElementById('p-body').innerHTML=phases.map((p,i)=>`<tr><th><button data-ph="${i}">${p[0]} · ${esc(p[1])}</button></th>${pd.map(d=>{const c=p[4][d];return c?`<td><i class="st ${c[0]}"></i>${stLabel[c[0]]}${c[1]?`<small>${esc(c[1])}</small>`:''}</td>`:'<td class="na">·</td>'}).join('')}</tr>`).join('');
+function openPhase(i){const p=phases[i];
+ drawer.innerHTML=`<button class="x" aria-label="Close details">×</button><h2>${p[0]} · ${esc(p[1])}</h2><p style="color:var(--mute)">${esc(p[2])}</p><div class="dl"><h4>What it takes</h4><ul>${p[5].map(x=>`<li>${x}</li>`).join('')}</ul><h4>Done when</h4><p>${esc(p[3])}</p><h4>By domain</h4><ul>${Object.entries(p[4]).map(([d,[s,n]])=>`<li><b style="color:var(${doms[d][1]})">${doms[d][0]}</b>: ${stLabel[s]}${n?`, ${esc(n)}`:''}</li>`).join('')}</ul></div>`;
+ layout.classList.add('open');drawer.scrollTop=0;drawer.querySelector('.x').focus()}
+const rules=[['If it isn\'t in the repo, it doesn\'t exist.','The server holds data, never original work.'],['Raw data is immutable.','Everything downstream rebuilds from it.'],['Capture history.','Snapshot anything that can\'t be fetched again.'],['Every column gets a description.','Before it is used past bronze.'],['No personal data in the repo, ever.','Real IDs, names and hosts stay in local files.'],['One writer, UTC everywhere.','Only dbt writes the database.'],['Every step survives a reboot.','If it needs you logged in, it isn\'t finished.'],['Prefer boring tools.','Free sources, no spending.']];
+document.getElementById('rules').innerHTML=rules.map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
 
-const views=['plan','folders','data','machines','flow'];
-const show=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'plan';views.forEach(x=>{document.getElementById('v-'+x).hidden=x!==v});document.querySelectorAll('nav a').forEach(a=>{a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})};
-addEventListener('hashchange',()=>{show();const h=location.hash.slice(1);if(h.startsWith('plan-')){const e=document.getElementById(h);if(e)e.scrollIntoView();}else scrollTo(0,0)});
-show();{const h=location.hash.slice(1);if(h.startsWith('plan-')){const e=document.getElementById(h);if(e)e.scrollIntoView();}}
+// history: [date, title, text, why, feeds?]
+const H=[
+ ['12 Dec','The first plan, on a Raspberry Pi','A plan to rebuild a dead Pi into a fantasy football data stack: raw files, dbt and DuckDB.','decisions 0001 to 0005'],
+ ['14 Dec','HowardDB: a database for every interest','Fantasy football became the first portion of a general personal database, with domains for each interest.','decision 0006'],
+ ['15 Dec','dbt project and the domain layout','One DuckDB file, schemas named by layer and domain, raw files filed by domain.','decision 0004'],
+ ['16 Dec','A clean public repo','A fresh repo with no personal data, guarded by a scan on every commit.','CONTRIBUTING.md'],
+ ['16 Dec','The NBA feeds project begins','A Bluesky feed for one NBA team, in its own repo.','nba-live-feeds',1],
+ ['17 Dec','Bronze for NFL and weather','A bronze view for every nflverse dataset, Sleeper leagues, the places master and forecast snapshots, all on timers.','decision 0007'],
+ ['18 Dec','A private network','Tailscale connects every machine from anywhere.',''],
+ ['19 Dec','30 NBA team feeds go live','All 30 feeds published on Bluesky, served from the Pi.','nba-live-feeds',1],
+ ['19 Dec','The move to the mini PC','HowardDB moved from the Pi to a UM790 Pro with a 5 TB drive; the Pi kept only the feeds.','decision 0005'],
+ ['19 Dec','Dagster, a website and a Bluesky domain','Dagster to run everything, a Quarto site served free, and Bluesky planned as its own domain. The to-do list moved to GitHub Issues.','decisions 0009 to 0011'],
+ ['20 Dec','Silver begins','Every game\'s real stadium, each team\'s home per season, observed weather since 1999, alerts and a nightly backup.','decisions 0008, 0012'],
+ ['20 Dec','NFL team feeds built','The feed engine set up for all 32 NFL teams, in its own repo.','nfl-live-feeds',1]];
+document.getElementById('tl').innerHTML=H.map(([d,t,x,w,f])=>`<li class="${f?'feeds':''}"><time>${esc(d)}</time><div><b>${esc(t)}</b><span>${esc(x)}</span>${w?`<div class="why">${esc(w)}</div>`:''}</div></li>`).join('');
+document.getElementById('ahead').innerHTML=['NFL team feeds go live before the playoffs','One feeds repo for every league','Bluesky posts flow into HowardDB','Silver NFL players, teams and games, then gold','The public website goes live'].map(t=>`<li>${esc(t)}</li>`).join('');
+
+// tabs
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(t){tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);document.getElementById(b.getAttribute('aria-controls')).hidden=!on});close();
+ document.getElementById('preview').hidden=t.id==='tab-hist';history.replaceState(null,'','#'+t.id.slice(4))}
+tabs.forEach(b=>b.addEventListener('click',()=>show(b)));
+document.querySelector('nav').addEventListener('keydown',e=>{const i=tabs.indexOf(document.activeElement);if(i<0)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n)}});
+const h=location.hash.slice(1);const start=tabs.find(b=>b.id==='tab-'+h);if(start)show(start);
 }
 </script>
 </body>

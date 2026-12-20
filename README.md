@@ -28,8 +28,9 @@ started on (`notes/pi-setup.md`).
 ## Start here: the build plan and map
 
 **[`guides/howarddb-map.html`](guides/howarddb-map.html)** is the up-to-date picture.
-It has the build plan (ten phases that hold for any domain, with where each domain
-stands) and maps of the repo, the server's data, the machines and the data flow.
+It shows the vision and what's working, being built and coming later, then three
+ways to explore the same system: a clickable system map, a story, and the build
+phases by domain. A History tab keeps the milestones; the reasons live in `decisions/`.
 
 To open it: on GitHub, open the file, click **Download raw file**, then open the
 downloaded file in any browser. GitHub shows HTML as code, not as a page. It's one
