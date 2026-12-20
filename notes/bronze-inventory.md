@@ -93,7 +93,8 @@ charts, projections, odds, forecasts), so every version survives.
   charts, weather forecasts) plus the fetch log; nflverse and league history re-download,
   and DuckDB/silver/gold rebuild from raw via dbt, so backups never need the database.
   - When ntfy arrives: nudge if the desktop hasn't pulled in ~7 days.
-  - **Planned upgrade:** a timer pushes the snapshot folders + fetch log to Google Drive
+  - **Since 2026-12-20:** all of `raw/` is copied nightly to the USB drive (decision 0012).
+  - **Planned upgrade, put off (issue #29):** a timer pushes the snapshot folders + fetch log to Google Drive
     with `rclone` (`drive.file` scope, so it sees only files it created). Backup only;
     the desktop still pulls from the Pi.
   - **Later option:** Drive as the hub (Pi → Drive → desktop, like OneLake). Watch for

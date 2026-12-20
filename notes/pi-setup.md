@@ -206,6 +206,28 @@ A failed run, or data older than its schedule allows, sends a push notification 
 Alerts say which job and step failed; the Dagster UI has the rest. They can't report that
 the Dagster daemon or the server is down.
 
+### Backup (2026-12-20, decision 0012)
+
+Dagster copies `raw/` and the local config files to `/srv/bulk/howarddb-backup` nightly at
+03:00 UTC (`orchestrate/backup.py`). It never deletes from the backup. Once per server, as
+`ADMIN_USER` (who owns `/srv/bulk`), make the folder:
+
+```
+mkdir /srv/bulk/howarddb-backup
+chgrp PIPELINE_USER /srv/bulk/howarddb-backup
+chmod 2770 /srv/bulk/howarddb-backup
+```
+
+To restore everything, stop `howarddb-dagster-daemon`, then as `PIPELINE_USER`:
+
+```
+rsync -a /srv/bulk/howarddb-backup/raw/ /srv/data/raw/
+cp /srv/bulk/howarddb-backup/config/*.yml /var/lib/PIPELINE_USER/howarddb/config/
+```
+
+Start the daemon again and launch `dbt_nightly_job`, which remakes the database. For one
+file, copy just that path. A restore brings back any files deleted from `raw/` on purpose.
+
 ## 12. Public website (2026-12-19, decision 0011)
 
 The site is plain files built each night from `site/` and served to the internet by
