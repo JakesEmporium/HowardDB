@@ -133,6 +133,11 @@ FETCHES: tuple[Fetch, ...] = (
         schedules=(Schedule("open_meteo_observed_weekly", "0 6 * * 0", "",
                             "Weekly, Sundays 06:00 UTC: last week's games, Monday night included, are 6 days old by then.",
                             stale_after_hours=8 * 24),),
+        # The first run backfills every game day since 1999: about 100 game days a request,
+        # one request per 75 seconds to stay under Open-Meteo's hourly limit, so hours,
+        # not minutes. Each request is saved as it arrives, so a stopped run loses nothing;
+        # the weekly runs after it take a minute or two.
+        timeout_minutes=4 * 60,
         reads=(("wikidata", "entities"), ("nflverse", "schedules")),
         description="What the weather was at every NFL game since 1999: hourly, the day before to the day after. Fetches only the game days not saved yet.",
     ),
