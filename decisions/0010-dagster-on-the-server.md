@@ -46,11 +46,15 @@ Agreed on 2026-12-19 (Jake asked to set up Dagster and dagster-dbt on the server
   later. Until then nothing in Dagster is on a schedule, so the two never both fetch.
   **Update, 2026-12-19:** schedules are on as soon as a source moves, so the timer and
   Dagster overlap for a while. That is safe: unchanged files are skipped. Sleeper's code
-  moved last, and `ops/systemd/` is gone; its installed timer stays on the server until
-  Dagster has run Sleeper a few times.
+  moved last, and `ops/systemd/` is gone. The last installed timer was removed from the
+  server on 2026-12-20: Dagster is the only scheduler.
 - **Nightly build (2026-12-19, issue #28):** `dbt_nightly` runs the full `dbt build` at
   10:30 UTC. It runs on a clock, not only when every fetch succeeded, so one broken source
   doesn't hold back the others.
+- **Alerts (2026-12-20, issue #27):** a failed run sends an ntfy message, and a daily
+  `check_freshness` job fails, and so alerts, when a schedule's data is too old. Messages name
+  only the job and step, since they pass through ntfy's public server. Not covered: the
+  daemon or the server itself being down.
 
 ## Consequences
 
@@ -59,5 +63,4 @@ Agreed on 2026-12-19 (Jake asked to set up Dagster and dagster-dbt on the server
   the dbt asset deletes ones older than 30 days.
 - Holding the DuckDB lock: while Dagster runs dbt, the read-only `hdb` CLI can't open the
   file, as with hand-run dbt.
-- Next (issue #35): fetchers as assets, one source at a time, wired to the dbt sources so
-  lineage runs from download to silver; then the nightly build, alerts and freshness.
+- Next: the weather backfills (#19, #20).

@@ -184,18 +184,27 @@ sudo tailscale serve --bg --https=8443 3000   # once: the UI on the tailnet (844
   `orchestrate/definitions.py`.
 - The fetchers moved from systemd timers to Dagster one source at a time (issue #35).
   `orchestrate/fetch_jobs.py` lists them, each with its schedule (on by default)
-  and the timer it replaced. Sleeper's timer is the last one still installed: after the pull and
-  `install.sh`, click Materialize on the source's assets once in the UI, check the run is
-  green, then retire the timer (it stays installed until you do):
+  and the timer it replaced. The last timer was removed on 2026-12-20.
 
-  ```
-  sudo systemctl disable --now howarddb-<name>.timer
-  sudo rm /etc/systemd/system/howarddb-<name>.timer /etc/systemd/system/howarddb-<name>.service
-  sudo systemctl daemon-reload
-  ```
+### Alerts (2026-12-20, issue #27)
 
-  If Dagster's run fails, leave the timer on; a fetch that runs from both once is safe
-  (unchanged files are skipped).
+A failed run, or data older than its schedule allows, sends a push notification through
+[ntfy](https://ntfy.sh) (`orchestrate/health.py`). To set it up:
+
+1. Make a topic name: `openssl rand -hex 16`. Anyone who knows it can read the alerts, so it
+   never goes in git.
+2. In the ntfy app on your phone, subscribe to that topic.
+3. On the server, put `https://ntfy.sh/<topic>` in `config/alerts.yml`:
+
+   ```
+   cd /var/lib/PIPELINE_USER/howarddb
+   sudo -u PIPELINE_USER cp config/alerts.example.yml config/alerts.yml
+   sudo -u PIPELINE_USER nano config/alerts.yml
+   ```
+4. Send a test: `sudo -u PIPELINE_USER /var/lib/PIPELINE_USER/dagster-venv/bin/python -m orchestrate.alerts`
+
+Alerts say which job and step failed; the Dagster UI has the rest. They can't report that
+the Dagster daemon or the server is down.
 
 ## 12. Public website (2026-12-19, decision 0011)
 

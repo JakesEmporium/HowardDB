@@ -1,0 +1,5 @@
+# Example only: copy to config/alerts.yml (git ignores that file) and put your real topic
+# there. Anyone who knows the topic name can read the alerts, so make it long and random
+# and keep it out of git. Used by orchestrate/alerts.py; see notes/pi-setup.md, "Alerts".
+
+ntfy_url: "https://ntfy.sh/REPLACE-WITH-A-LONG-RANDOM-TOPIC"
