@@ -56,6 +56,7 @@ def build_fetch_asset(fetch: Fetch):
             group_name=f"raw_{fetch.dbt_source}",
             description=f"Raw files in raw/domain={fetch.domain}/, dataset={ds}. {fetch.description}",
             kinds={"python", "file"},
+            deps=[AssetKey(list(k)) for k in fetch.reads],
         )
         for ds in fetch.datasets
     ]

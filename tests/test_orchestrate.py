@@ -48,6 +48,12 @@ class FetchJobsTests(unittest.TestCase):
                 self.assertTrue(set(f.datasets) <= written)
                 self.assertEqual(mod.DOMAIN, f.domain)
 
+    def test_reads_are_fetched_datasets(self):
+        fetched = {(f.dbt_source, d) for f in FETCHES for d in f.datasets}
+        for f in FETCHES:
+            for r in f.reads:
+                self.assertIn(r, fetched, f.name)
+
     def test_nflverse_lists_every_dataset(self):
         from ingest import nflverse
         f = next(f for f in FETCHES if f.module == "ingest.nflverse")

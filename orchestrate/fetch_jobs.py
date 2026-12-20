@@ -33,6 +33,8 @@ class Fetch:
     description: str
     # A run still going after this long is stopped and fails (the timers' TimeoutStartSec).
     timeout_minutes: int = 30
+    # Raw datasets this fetcher reads, as (dbt source, table): drawn as arrows into it.
+    reads: tuple[tuple[str, str], ...] = ()
     # The fetcher's flag for fetching only some datasets (`--datasets a,b`). With it, a
     # run of a few selected datasets fetches only those.
     subset_flag: str | None = None
@@ -99,5 +101,17 @@ FETCHES: tuple[Fetch, ...] = (
         ),
         timeout_minutes=90,
         description="nflverse, ffverse and DynastyProcess files: the current season of each (schedules is always fetched first, to know the season).",
+    ),
+    Fetch(
+        name="open_meteo_forecast",
+        module="ingest.open_meteo", args=("forecast",),
+        domain="weather", dbt_source="open_meteo",
+        datasets=("forecast", "forecast_places"),
+        schedules=(Schedule("open_meteo_forecast_4x_daily", "30 0,6,12,18 * * *",
+                            "howarddb-open-meteo-forecast.timer",
+                            "4 times a day, 30 minutes after the 00/06/12/18 UTC model runs."),),
+        timeout_minutes=15,
+        reads=(("wikidata", "entities"),),
+        description="Forecasts for every current place: four models, ten hourly variables, 16 days. Places and coordinates come from the saved Wikidata records.",
     ),
 )
