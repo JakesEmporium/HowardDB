@@ -174,7 +174,20 @@ sudo tailscale serve --bg --https=8443 3000   # once: the UI on the tailnet (844
   with `sudo tailscale serve reset`. Without it: `ssh -L 3000:localhost:3000 PI_HOST`,
   then http://localhost:3000, or let VS Code Remote-SSH forward port 3000.
 - Logs: `journalctl -u howarddb-dagster-webserver -u howarddb-dagster-daemon -f`.
-- Nothing is scheduled in Dagster yet; the timers keep fetching (issue #35).
+- Fetchers move from the timers to Dagster one source at a time (issue #35).
+  `orchestrate/fetch_jobs.py` lists those moved, each with its schedule (on by default)
+  and the timer it replaces; that timer's files leave `ops/systemd/`. After the pull and
+  `install.sh`, click Materialize on the source's assets once in the UI, check the run is
+  green, then retire the timer (it stays installed until you do):
+
+  ```
+  sudo systemctl disable --now howarddb-<name>.timer
+  sudo rm /etc/systemd/system/howarddb-<name>.timer /etc/systemd/system/howarddb-<name>.service
+  sudo systemctl daemon-reload
+  ```
+
+  If Dagster's run fails, leave the timer on; a fetch that runs from both once is safe
+  (unchanged files are skipped).
 
 ## 12. Public website (2026-12-19, decision 0011)
 
