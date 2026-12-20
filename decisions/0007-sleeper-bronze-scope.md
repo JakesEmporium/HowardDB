@@ -34,6 +34,10 @@ expensive to keep.
 - The fetcher is `ingest/sleeper.py`; the dbt sources are `dbt/models/bronze/nfl/_sources_sleeper.yml`.
 - Bronze models for each table wait for a first real fetch, so their columns can be
   checked. Bronze views stay the default, per the rule in `dbt/dbt_project.yml`.
-- Playoff weeks past 18 and the preseason are not fetched; Sleeper numbers its matchup
-  weeks 1 to 18.
+- The preseason is not fetched. League matchups stop at week 18, Sleeper's last.
+- **Amended 2026-12-19 (issue #25):** NFL playoff projections are fetched too, from week 18
+  on. Sleeper numbers playoff weeks 1 to 4 (`season_type=post`), so they are saved as
+  `projections_post.json` beside the regular season's `projections.json`, and `season_type`
+  tells the rows apart. The 2024 and 2025 playoffs return only placeholder rows, so they
+  aren't backfilled, and Sleeper may never publish real ones.
 - Offseason pausing is still open, as in 0005 and `notes/ingest-common-spec.md`.

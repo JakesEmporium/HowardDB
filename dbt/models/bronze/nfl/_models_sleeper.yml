@@ -312,7 +312,9 @@ models:
   - name: brz_sleeper__projections
     description: >
       Sleeper's weekly player projections (undocumented endpoint), 2018 on. A table, not a
-      view: about 1.5 million rows that took 109 s to scan as a view on the Pi.
+      view: about 1.5 million rows that took 109 s to scan as a view on the Pi. Playoff
+      weeks restart at 1, so season and week alone mix playoff and regular-season rows:
+      filter on season_type too. Playoff rows may be placeholders (no game_date, ADP 1000).
     columns:
       - name: season
         description: "{{ doc('season_folder') }}"
