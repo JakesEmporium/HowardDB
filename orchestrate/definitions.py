@@ -1,6 +1,7 @@
 """Everything Dagster knows about HowardDB, loaded by the webserver and the daemon.
 
-Every dbt model and seed as an asset, with dbt tests as asset checks, via dagster-dbt.
+Every dbt model and seed as an asset, with dbt tests as asset checks, via dagster-dbt,
+all rebuilt daily by the dbt_nightly schedule (issue #28).
 Every fetcher is listed in orchestrate/fetch_jobs.py, each with its schedule; they replaced
 the systemd timers (issue #35).
 
@@ -19,7 +20,14 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from dagster import AssetExecutionContext, Definitions
+from dagster import (
+    AssetExecutionContext,
+    AssetSelection,
+    DefaultScheduleStatus,
+    Definitions,
+    ScheduleDefinition,
+    define_asset_job,
+)
 from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
 
 from orchestrate.fetchers import fetch_assets, fetch_schedules
@@ -70,9 +78,22 @@ def howarddb_dbt(context: AssetExecutionContext, dbt: DbtCliResource):
     yield from dbt.cli(["build"], context=context, target_path=target).stream()
 
 
+# Most of bronze is views, always current; this refreshes the stored tables (Sleeper
+# projections, silver) and runs every test. A clock, not "after the fetches succeed": if
+# one source failed, the rest should still be rebuilt, and its last good files are used.
+dbt_nightly = ScheduleDefinition(
+    name="dbt_nightly",
+    job=define_asset_job("dbt_nightly_job", selection=AssetSelection.assets(howarddb_dbt)),
+    cron_schedule="30 10 * * *",
+    execution_timezone="UTC",
+    default_status=DefaultScheduleStatus.RUNNING,
+    description="The full dbt build, daily 10:30 UTC: after the night's fetches and the 10:00 player IDs, before the 11:00 website build.",
+)
+
+
 defs = Definitions(
     assets=[howarddb_dbt, *fetch_assets],
-    schedules=fetch_schedules,
+    schedules=[*fetch_schedules, dbt_nightly],
     resources={
         "dbt": DbtCliResource(
             project_dir=project,
