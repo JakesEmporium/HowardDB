@@ -500,6 +500,8 @@ const repo=[
      ['nfl/','Schema silver_nfl.',0,[
       ['slv_nfl__field_dictionary.sql','The first silver model: what every column means, across nflverse and Sleeper, latest definition only. The table to search while analyzing.'],
       ['slv_nfl__stadiums.sql','One row per nflverse stadium_id: names used, seasons, games, and its place (coordinates, roof, surface, capacity).'],
+      ['slv_nfl__game_places.sql','Where each game was really played, with the games nflverse files under the wrong stadium corrected. Join games to weather through this.'],
+      ['slv_nfl__team_home_places.sql','Each team\'s home stadium per season.'],
       ['_models.yml','Descriptions and tests.']]],
      ['reference/','Schema silver_reference: places every domain shares.',0,[
       ['slv_reference__places.sql','The venue master: one row per place, hand-checked seed plus Wikidata facts. Weather keys off these places.'],
@@ -510,11 +512,13 @@ const repo=[
     ['bronze/nfl/dictionary_sleeper.csv','Hand-written Sleeper data dictionary: one row per field, projections marked inferred (undocumented). Builds into bronze_nfl.'],
     ['silver/reference/places.csv','The places master: one row per place, keyed by Wikidata item, with kind and a hand-set roof_type. Builds into silver_reference.'],
     ['silver/nfl/nfl_stadium_places.csv','Every nflverse stadium_id mapped by hand to its place. A test fails when a game uses an unmapped stadium.'],
-    ['team_home_stadium.csv, player_id_overrides.csv','Coming with the weather and silver work.',1]]],
+    ['silver/nfl/nfl_game_stadium_overrides.csv','Games nflverse files under the wrong stadium, with the real place: the 2025 and 2026 international games and the Bills\' 2026 home games.'],
+    ['player_id_overrides.csv','Coming with the silver work.',1]]],
    ['tests/','Custom dbt tests.',0,[
     ['dictionary_sleeper_one_row_per_field.sql','No field listed twice in the Sleeper dictionary.'],
     ['field_dictionary_one_row_per_field.sql','No field listed twice in the silver field dictionary.'],
-    ['schedules_stadium_mapped.sql','Every game\'s stadium_id is mapped to a place. Fails on a new stadium.']]]]],
+    ['schedules_stadium_mapped.sql','Every game\'s stadium_id is mapped to a place. Fails on a new stadium.'],
+    ['neutral_games_not_at_home_stadium.sql, bills_games_at_new_stadium.sql','Fail when a game looks filed under the wrong stadium and has no correction.']]]]],
   ['orchestrate/','Dagster code (decision 0010).',0,[['definitions.py','Every dbt model and seed as a Dagster asset, with dbt tests as asset checks, grouped by schema (bronze_nfl, silver_reference...). dbt runs from the pipeline venv; one DuckDB writer at a time. The whole dbt build runs daily at 10:30 UTC (dbt_nightly); update_now_nfl, run by hand, fetches Sleeper, nflverse and the forecast first.',['fetch_jobs.py','The fetchers Dagster runs, each with its schedules and the timers they replaced (issue #35): Wikidata (monthly, 1st), the nflverse dictionaries (monthly, 2nd), the Open-Meteo dictionary (weekly, Monday), and nflverse: every dataset Tuesdays, injuries and depth charts Wed-Sat 23:00 UTC, player IDs daily; Open-Meteo forecasts 4x a day, drawn downstream of the Wikidata records they take coordinates from. Observed weather for every game, Sundays 06:00 UTC. Sleeper daily 17:00 UTC: projections, players, trending, league data. health.py alerts your phone through alerts.py (ntfy) when a run fails or data goes stale. backup.py copies raw/ to the USB drive nightly.'],['fetchers.py','Turns each of those into assets: one per raw dataset, keyed like the dbt source that reads it, so lineage runs from download to silver. Runs the same command the timer did, only the selected datasets where the fetcher allows it (nflverse), retried twice on failure. If one nflverse file fails, the rest still count as fetched.']]]],
   ['ops/dagster/','Dagster on the server: dagster.yaml (instance settings), the webserver and daemon services, and install.sh, which sets up its venv, parses dbt and restarts both. Rerun after a pull that changes dbt/ or orchestrate/.'],
   ['site/','The public website (decision 0011): Quarto pages, rendered nightly to plain HTML files. Everything here ends up on the internet.',0,[

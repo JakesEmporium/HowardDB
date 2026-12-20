@@ -1,7 +1,7 @@
 -- One row per nflverse stadium_id: how nflverse names and uses it, joined to its place
 -- (coordinates, roof, surface, capacity...). Several stadium_ids can share one place
 -- (Allianz Arena is GER00 and MUN01). Per-game corrections (a London game filed under
--- JAX00, the Bills' 2026 move) are not applied here: see notes in the places seed.
+-- JAX00, the Bills' 2026 move) are not applied here: see slv_nfl__game_places.
 
 with games as (
     select

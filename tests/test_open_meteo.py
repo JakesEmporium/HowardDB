@@ -132,6 +132,22 @@ class ObservedTests(unittest.TestCase):
                              {("Q1", "2025-01-05"), ("Q2", "2024-12-31")})
 
 
+class GameDayTests(unittest.TestCase):
+    def test_override_beats_stadium_id(self):
+        try:
+            import duckdb
+        except ImportError:
+            self.skipTest("needs duckdb")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            duckdb.sql("select * from (values ('g1', 'X', '2025-10-05'), ('g2', 'X', '2025-10-12')) "
+                       "t(game_id, stadium_id, gameday)").write_parquet(str(tmp / "s.parquet"))
+            (tmp / "m.csv").write_text("stadium_id,place_id\nX,Q1\n")
+            (tmp / "o.csv").write_text("game_id,place_id,notes\ng2,Q2,London\n")
+            self.assertEqual(open_meteo.game_days(tmp / "s.parquet", tmp / "m.csv", tmp / "o.csv"),
+                             {("Q1", "2025-10-05"), ("Q2", "2025-10-12")})
+
+
 class ColumnTests(unittest.TestCase):
     """No column without a description (Jake, 2026-12-20), and observed adds none."""
 

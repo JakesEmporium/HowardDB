@@ -12,7 +12,7 @@ Q1033076,venue,Q1033076,Candlestick Park,outdoor,
 Q200684,venue,Q200684,Dignity Health Sports Park,outdoor,
 Q1046135,venue,Q1046135,Empower Field at Mile High,outdoor,
 Q320454,venue,Q320454,Estadio Azteca,outdoor,
-Q635117,venue,Q635117,EverBank Field,outdoor,"nflverse tags 2026_05_PHI_JAX (played at Tottenham Hotspur Stadium, London) with JAX00: silver needs a per-game override."
+Q635117,venue,Q635117,EverBank Field,outdoor,"nflverse tags 2026_05_PHI_JAX (played at Tottenham Hotspur Stadium, London) with JAX00: corrected in nfl_game_stadium_overrides."
 Q1142586,venue,Q1142586,Ford Field,dome,
 Q339850,venue,Q339850,Foxboro Stadium,outdoor,
 Q1058931,venue,Q1058931,Georgia Dome,dome,
@@ -44,7 +44,7 @@ Q583085,venue,Q583085,Northwest Stadium,outdoor,
 Q1147732,venue,Q1147732,Oakland Coliseum,outdoor,
 Q1632294,venue,Q1632294,Paycor Stadium,outdoor,
 Q211662,venue,Q211662,Pontiac Silverdome,dome,
-Q1475645,venue,Q1475645,"Ralph Wilson Stadium (Highmark Stadium, 1973)",outdoor,"nflverse files the Bills' 2026 home games here too, but they moved to the new Highmark Stadium (Q16251517, ~400 m away) in 2026: silver needs a per-game override."
+Q1475645,venue,Q1475645,"Ralph Wilson Stadium (Highmark Stadium, 1973)",outdoor,"nflverse files the Bills' 2026 home games here too, but they moved to the new Highmark Stadium (Q16251517, ~400 m away) in 2026: corrected in nfl_game_stadium_overrides."
 Q1141343,venue,Q1141343,Raymond James Stadium,outdoor,
 Q2092780,venue,Q2092780,RCA Dome,dome,
 Q1058864,venue,Q1058864,Reliant Stadium,retractable,
@@ -65,3 +65,6 @@ Q7929512,venue,Q7929512,U.S. Bank Stadium,dome,
 Q1545870,venue,Q1545870,Veterans Stadium,outdoor,
 Q157273,venue,Q157273,Waldstadion,retractable,Retractable roof.
 Q128468,venue,Q128468,Wembley Stadium,outdoor,The new Wembley (2007 on). Roof covers the stands only.
+Q478225,venue,Q478225,Croke Park,outdoor,
+Q151374,venue,Q151374,Olympiastadion Berlin,outdoor,Roof covers the stands only.
+Q16251517,venue,Q16251517,Highmark Stadium (2026),outdoor,The Bills' home from 2026. nflverse still files its games under BUF00: corrected in nfl_game_stadium_overrides.

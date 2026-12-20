@@ -90,6 +90,7 @@ OBSERVED_LAG_DAYS = 6
 OBSERVED_BATCH = 100
 OBSERVED_PAUSE = 75
 STADIUM_PLACES_SEED = wikidata.PLACES_SEED.parents[1] / "nfl" / "nfl_stadium_places.csv"
+OVERRIDES_SEED = STADIUM_PLACES_SEED.with_name("nfl_game_stadium_overrides.csv")
 DOCS_URL = "https://open-meteo.com/en/docs"
 #: Which docs table becomes which CSV: its header row, and (for two tables that share a
 #: header) a variable that only that table lists. Checked against the page 2026-12-17.
@@ -230,21 +231,23 @@ def forecast(places: list[dict]) -> int:
 GameDay = tuple[str, str]  # (place_id, gameday as YYYY-MM-DD)
 
 
-def game_days(schedules: Path, seed: Path = STADIUM_PLACES_SEED) -> set[GameDay]:
+def game_days(schedules: Path, seed: Path = STADIUM_PLACES_SEED,
+              overrides: Path = OVERRIDES_SEED) -> set[GameDay]:
     """Every place and day with a game in the saved schedules, past or future. Domes
-    included (weather plan). stadium_id is nflverse's, so a game it files under the wrong
-    stadium gets that stadium's weather until the overrides exist (issue #23); then the
-    right place is simply missing, and the next run fetches it."""
+    included (weather plan). Games nflverse files under the wrong stadium use the overrides
+    seed, as slv_nfl__game_places does; after a new override, the next run fetches it."""
     import duckdb
     with open(seed, encoding="utf-8", newline="") as fh:
         place_of = {r["stadium_id"]: r["place_id"] for r in csv.DictReader(fh)}
+    with open(overrides, encoding="utf-8", newline="") as fh:
+        real_place = {r["game_id"]: r["place_id"] for r in csv.DictReader(fh)}
     with duckdb.connect() as con:  # in memory: never touches the database file
-        rows = con.execute("select distinct stadium_id, cast(gameday as varchar) from read_parquet(?) "
+        rows = con.execute("select game_id, stadium_id, cast(gameday as varchar) from read_parquet(?) "
                            "where gameday is not null", [str(schedules)]).fetchall()
-    unmapped = sorted({str(s) for s, _ in rows if s not in place_of})
+    unmapped = sorted({str(s) for _, s, _ in rows if s not in place_of})
     if unmapped:
         raise RuntimeError(f"stadium_id not in {seed.name}: {', '.join(unmapped)}")
-    return {(place_of[s], day) for s, day in rows}
+    return {(real_place.get(game, place_of[s]), day) for game, s, day in rows}
 
 
 def saved_game_days(root: Path | None = None) -> set[GameDay]:
