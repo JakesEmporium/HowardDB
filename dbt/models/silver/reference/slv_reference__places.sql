@@ -30,7 +30,6 @@ picked as (
         max(value_date)       filter (property_id = 'P3999')  as closed_on,
         max(value_date)       filter (property_id = 'P576')   as demolished_on,
         max(value_number)     filter (property_id = 'P1083')  as capacity,
-        max(point_in_time)    filter (property_id = 'P1083')  as capacity_as_of,
         max(value_item_label) filter (property_id = 'P765')   as surface,
         max(value_item_label) filter (property_id = 'P131')   as located_in,
         max(value_item_label) filter (property_id = 'P17')    as country
@@ -49,7 +48,6 @@ select
     s.roof_type,
     p.surface,
     p.capacity,
-    p.capacity_as_of,
     coalesce(p.opened_on, p.inception_on)   as opened_on,
     p.closed_on,
     p.demolished_on,

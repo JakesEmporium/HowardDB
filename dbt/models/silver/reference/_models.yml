@@ -75,7 +75,7 @@ models:
       - name: wikidata_id
         description: The Wikidata item the facts come from.
       - name: name
-        description: Wikidata's current English name, else the seed's.
+        description: Wikidata's English name, else the seed's. It may lag behind a rename.
       - name: description
         description: Wikidata's one-line English description.
       - name: latitude
@@ -87,19 +87,17 @@ models:
       - name: roof_type
         description: outdoor, dome or hybrid (a roof that opens, open sides), from the hand-checked seed. For a hybrid, notes says what is different.
       - name: surface
-        description: Playing surface from Wikidata P765 (lawn means natural grass), current or best value. Missing for ~40% of places and sometimes out of date (2026-12-17 check); for games use nflverse's per-game surface.
+        description: "Playing surface from Wikidata (P765). Grass appears as both lawn and grass. Often missing or out of date; for games use nflverse's per-game surface in schedules."
       - name: capacity
         description: Maximum capacity from Wikidata P1083, preferred or most recent value. Wikidata has the odd bad value (Riverfront Stadium shows 2000), so sanity-check before use.
-      - name: capacity_as_of
-        description: The date that capacity applied, when Wikidata gives one.
       - name: opened_on
-        description: Official opening date (P1619), else inception (P571). Check precision in the statements table before trusting the day.
+        description: "Opening date from Wikidata: official opening (P1619), else inception (P571). When it shows January 1, trust only the year."
       - name: closed_on
         description: Official closure date (P3999), if closed.
       - name: demolished_on
         description: Dissolved, abolished or demolished date (P576), if gone.
       - name: located_in
-        description: The administrative area it is in (P131), e.g. a city or county.
+        description: "The area Wikidata lists the place in (P131): a district, city, county or state."
       - name: country
         description: Country (P17).
       - name: notes
