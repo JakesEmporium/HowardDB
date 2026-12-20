@@ -177,6 +177,11 @@ sudo tailscale serve --bg --https=8443 3000   # once: the UI on the tailnet (844
 - The full `dbt build` runs daily at 10:30 UTC (`dbt_nightly`, in `orchestrate/definitions.py`),
   before the website build at 11:00. A failed dbt test fails the run. Don't leave a program
   holding the DuckDB file open overnight: the build can't write while it is locked.
+- Fresh data on demand: in the UI, Jobs > `update_now_nfl` > launch. It fetches Sleeper, nflverse
+  and the forecast, then runs the full `dbt build`, about 2 minutes. If a fetch fails, the
+  build is skipped: launch `dbt_nightly_job` to rebuild from what did arrive. Each
+  topic or dashboard gets its own `update_now_<topic>`: a line in `UPDATE_NOW`, in
+  `orchestrate/definitions.py`.
 - The fetchers moved from systemd timers to Dagster one source at a time (issue #35).
   `orchestrate/fetch_jobs.py` lists them, each with its schedule (on by default)
   and the timer it replaced. Sleeper's timer is the last one still installed: after the pull and
