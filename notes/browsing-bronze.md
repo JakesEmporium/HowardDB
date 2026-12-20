@@ -96,9 +96,48 @@ where field ilike '%target%' or description ilike '%target%';
 
 ## On the desktop
 
-Pull a copy (decided 2026-12-13: by hand, before a work session), then set
-`PIPELINE_DATA_ROOT` to that folder and use the same commands. The desktop's Python has no
-pip, so use the DuckDB CLI there, with the same SQL inside the quotes.
+The Linux desktop works on its own copy of the data (decision 0005), pulled by hand before
+a work session, with the same dbt and DuckDB versions as the server (updated 2026-12-20).
+
+**Once:** a `uv` environment in the repo, which git ignores:
+
+```
+cd howarddb    # your clone
+uv venv
+uv pip install -r requirements.txt jupyterlab
+```
+
+**Before a session:** pull the raw files. Only changes move after the first pull. The admin
+user can read them through the pipeline group.
+
+```
+rsync -a --delete --exclude=/db/ --exclude=/dagster/ ADMIN_USER@PI_HOST:/srv/data/ ~/howarddb-data/
+```
+
+`db/` is left out because its views point at `/srv/data`, so a copied database wouldn't work
+here. Build your own from the copied files instead (well under a minute on the server):
+
+```
+export PIPELINE_DATA_ROOT=~/howarddb-data
+mkdir -p $PIPELINE_DATA_ROOT/db
+(cd dbt && ../.venv/bin/dbt build)
+.venv/bin/jupyter lab
+```
+
+Then, in a notebook:
+
+```python
+import os, duckdb
+con = duckdb.connect(os.environ["PIPELINE_DATA_ROOT"] + "/db/howarddb.duckdb", read_only=True)
+con.sql("from silver_nfl.slv_nfl__game_places limit 5").show()
+```
+
+`--delete` removes anything of yours in `~/howarddb-data/` outside `db/` and `dagster/`, so
+keep notebooks and results somewhere else.
+
+**Don't open the server's live `howarddb.duckdb` from the desktop:** not over a network file
+system (decision 0005), and not over SSH either, since a reader blocks the scheduled
+`dbt build`. Reading the server's raw files over SSH is fine.
 
 ## Through dbt (2026-12-14)
 
