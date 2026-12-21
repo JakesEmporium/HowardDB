@@ -1,8 +1,18 @@
 sleeper_id,gsis_id,note
-1399,00-0029739,"Jacob Schum (P). DynastyProcess gives Bobby McCray's gsis_id."
+1399,00-0029739,Jacob Schum (P). DynastyProcess gives Bobby McCray's gsis_id.
 1696,00-0032769,"Brandon Williams (CB, 2016-2020). His ESPN ID leads to Brandon Williams the TE."
-2110,00-0031130,"Christian Jones (LB). Sleeper's gsis field gives Chris Jones (DB)."
-5094,00-0034439,"Ryan Izzo (TE). Sleeper has his and Tyler Conklin's IDs swapped."
-5133,00-0034270,"Tyler Conklin (TE). Sleeper has his and Ryan Izzo's IDs swapped."
+2110,00-0031130,Christian Jones (LB). Sleeper's gsis field gives Chris Jones (DB).
+5094,00-0034439,Ryan Izzo (TE). Sleeper has his and Tyler Conklin's IDs swapped.
+5133,00-0034270,Tyler Conklin (TE). Sleeper has his and Ryan Izzo's IDs swapped.
 5547,00-0034306,"Ryan Smith (TE, 2018). DynastyProcess and weekly rosters give Ryan Smith the CB."
-6618,00-0035478,"Isaiah Searight (TE). Sleeper's gsis field gives Quinnen Williams."
+6618,00-0035478,Isaiah Searight (TE). Sleeper's gsis field gives Quinnen Williams.
+7886,00-0036747,"Drake Jackson (C, 2021). nflverse has two; Sleeper's is the center, not the 2022 edge rusher."
+11240,00-0039176,"C.J. Okoye (DT, NYG). nflverse calls him Basil Okoye; DynastyProcess lists CJ Okoye with this gsis_id and the same birth date."
+11965,00-0039582,"Marcus Banks (DB). Sleeper has no team, so the name match can't run."
+12041,00-0039460,"Carl Jones Jr. (BAL). nflverse: Carl Jones, LB; Sleeper: DL."
+13324,00-0040879,"Matt Hibner (TE, BAL). nflverse: Matthew Hibner."
+13340,00-0041031,Rueben Bain Jr. (TB). nflverse: LB; Sleeper: DL.
+13341,00-0041544,Akheem Mesidor (LAC). nflverse: LB; Sleeper: DL.
+13359,00-0041537,Malachi Lawrence (DAL). nflverse: LB; Sleeper: DL.
+13361,00-0041556,Romello Height (SF). nflverse: DE; Sleeper: LB.
+13548,00-0041400,Gabriel Rubio (PIT). nflverse: Gabe Rubio.
