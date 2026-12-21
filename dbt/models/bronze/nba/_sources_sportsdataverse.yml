@@ -1,0 +1,24 @@
+version: 2
+
+# Bronze sources: the sportsdataverse NBA parquet files (ingest/sportsdataverse.py,
+# decision 0014), read in place by DuckDB. The list matches ingest/sportsdataverse.py
+# DATASETS; tests/test_dbt_sources.py checks they agree.
+#
+# Files sit under season=<yyyy>/, but each file carries its own season column, so hive
+# partitioning is off (the folder key would clash with it). union_by_name lets a column
+# that appears in later seasons be null in earlier ones.
+
+sources:
+  - name: sportsdataverse
+    description: ESPN NBA schedules and box scores published by the sportsdataverse project (hoopR's data), as downloaded by ingest/sportsdataverse.py.
+    config:
+      external_location: "read_parquet('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/domain=nba/source=sportsdataverse/dataset={name}/**/*.parquet', union_by_name = true, filename = true)"
+    tables:
+      - name: schedules
+        description: >
+          Every NBA game since 2002 by ESPN game ID: date, teams, arena, status, score. One file per season.
+        meta: {layout: "season=", url: "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_schedules/nba_schedule_{season}.parquet"}
+      - name: player_box
+        description: >
+          One row per player per game since 2002: minutes, shooting, rebounds, assists, steals, blocks, turnovers, fouls, points, starter, did not play. One file per season.
+        meta: {layout: "season=", url: "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_player_boxscores/player_box_{season}.parquet"}

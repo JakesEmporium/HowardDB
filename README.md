@@ -18,8 +18,8 @@ started on (`notes/pi-setup.md`).
   `bronze_weather` and so on, set by the folder a model sits in. `silver_identity` holds
   HowardDB's own keys for people (and later orgs and accounts), shared by every domain
   (decision 0013).
-- **Domains:** `nfl` now; `nba`, `epl`, `weather`, `bluesky` planned (`bluesky` replaced
-  `social`, decision 0009). Weather is
+- **Domains:** `nfl` and `weather` now; `nba` in bronze (ESPN, Sleeper and sportsdataverse,
+  decision 0014); `epl` and `bluesky` planned (`bluesky` replaced `social`, decision 0009). Weather is
   keyed by place and time, not by game, so any domain can use it. Each domain is
   cleaned in its own silver, and domains meet in gold (decision 0008).
 - Projects that only *use* the data (analyses, R charts, Power BI) may live in their

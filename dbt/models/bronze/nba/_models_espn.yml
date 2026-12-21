@@ -1,0 +1,212 @@
+version: 2
+
+# ESPN NBA bronze models (decision 0014). Rosters and injuries are snapshots, so rows
+# repeat once per saved copy: keys are unique only together with fetched_at. The
+# scoreboard keeps one file per day, so a game appears once per day it was listed on.
+
+models:
+  - name: brz_espn__teams
+    description: Every NBA team in ESPN's team list, one row per team per saved copy.
+    columns:
+      - name: team_id
+        description: ESPN's team ID (text). The anchor for NBA teams when the org registry comes.
+        data_tests: [not_null]
+      - name: team_uid
+        description: ESPN's longer unique ID for the team (sport, league and team in one string).
+      - name: abbreviation
+        description: ESPN's team abbreviation (DET, LAL...).
+      - name: display_name
+        description: Full team name (Detroit Pistons).
+      - name: short_display_name
+        description: Short team name (Pistons).
+      - name: team_name
+        description: The nickname alone, ESPN's name field (Pistons).
+      - name: location
+        description: The city or region part of the name (Detroit).
+      - name: slug
+        description: ESPN's URL slug for the team.
+      - name: color
+        description: Primary colour, hex without the leading #.
+      - name: alternate_color
+        description: Second colour, hex without the leading #.
+      - name: is_active
+        description: Whether ESPN lists the team as active.
+      - name: team_json
+        description: The whole team object from ESPN as JSON (logos, links...).
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+        data_tests: [not_null]
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_espn__rosters
+    description: >
+      Every player on every team's ESPN roster, one row per player per team per saved
+      copy (daily). Coaches from the same files are in brz_espn__coaches.
+    columns:
+      - name: team_id
+        description: ESPN's team ID of the roster this player is on.
+        data_tests: [not_null]
+      - name: season
+        description: The season the roster is for, by the year it ends (2027 for 2026-27).
+      - name: athlete_id
+        description: ESPN's athlete ID (text). The anchor for NBA people in the person registry (decision 0014).
+        data_tests: [not_null]
+      - name: athlete_uid
+        description: ESPN's longer unique ID for the athlete (sport, league and athlete in one string).
+      - name: athlete_guid
+        description: ESPN's GUID for the athlete, used across ESPN products.
+      - name: full_name
+        description: Full name as ESPN gives it.
+      - name: display_name
+        description: Name as ESPN shows it.
+      - name: first_name
+        description: First name.
+      - name: last_name
+        description: Last name.
+      - name: jersey
+        description: Jersey number, as text.
+      - name: position
+        description: Position abbreviation (G, F, C, PG, SF...).
+      - name: birth_date
+        description: Date of birth.
+      - name: age
+        description: Age in years on the day of the snapshot.
+      - name: height_in
+        description: Height in inches.
+      - name: weight_lb
+        description: Weight in pounds.
+      - name: experience_years
+        description: Years in the NBA before this season, as ESPN counts them.
+      - name: status
+        description: ESPN's roster status (Active, Day-To-Day, Out...).
+      - name: injuries
+        description: The player's current injuries as JSON (often empty); the full list is in brz_espn__injuries.
+      - name: athlete_json
+        description: The whole athlete object from ESPN as JSON.
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+        data_tests: [not_null]
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_espn__coaches
+    description: The coaches listed on each team's ESPN roster file, one row per coach per team per saved copy.
+    columns:
+      - name: team_id
+        description: ESPN's team ID of the roster file.
+        data_tests: [not_null]
+      - name: season
+        description: The season the roster is for, by the year it ends.
+      - name: coach_id
+        description: ESPN's ID for the coach (text).
+        data_tests: [not_null]
+      - name: first_name
+        description: First name.
+      - name: last_name
+        description: Last name.
+      - name: experience_years
+        description: Years of head-coaching experience, as ESPN counts them.
+      - name: coach_json
+        description: The whole coach object from ESPN as JSON.
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+        data_tests: [not_null]
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_espn__injuries
+    description: Every entry on ESPN's NBA injury list, one row per injury per saved copy.
+    columns:
+      - name: team_id
+        description: ESPN's team ID the injury is listed under.
+        data_tests: [not_null]
+      - name: team_name
+        description: The team's full name.
+      - name: injury_id
+        description: ESPN's ID for this injury report.
+      - name: athlete_id
+        description: ESPN's athlete ID, read from the athlete's links (ESPN gives it no field of its own).
+        data_tests: [not_null]
+      - name: athlete_name
+        description: The player's name as ESPN shows it.
+      - name: position
+        description: Position abbreviation.
+      - name: status
+        description: Injury status (Out, Day-To-Day...).
+      - name: reported_at
+        description: When ESPN dated this report.
+      - name: type_name
+        description: ESPN's status code (INJURY_STATUS_OUT...).
+      - name: injury_type
+        description: The injury (Achilles, Ankle, Illness...).
+      - name: body_location
+        description: Body area (Leg, Foot...).
+      - name: detail
+        description: More detail on the injury (Tendinitis, Sprain...).
+      - name: side
+        description: Left, right or not given.
+      - name: return_date
+        description: ESPN's expected return date, if it gives one.
+      - name: fantasy_status
+        description: ESPN's fantasy status for the player (Out, GTD...).
+      - name: short_comment
+        description: ESPN's one-line note on the injury.
+      - name: long_comment
+        description: ESPN's longer note on the injury.
+      - name: injury_json
+        description: The whole injury entry from ESPN as JSON (athlete, source, notes...).
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+        data_tests: [not_null]
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_espn__scoreboard
+    description: >
+      Every game on ESPN's daily scoreboard, one row per game per day file (the latest
+      version of that day).
+    columns:
+      - name: game_id
+        description: ESPN's game (event) ID. The same ID sportsdataverse uses.
+        data_tests: [not_null]
+      - name: season
+        description: Season by the year it ends, from the season= folder.
+      - name: season_type
+        description: 1 preseason, 2 regular season, 3 playoffs, 5 play-in (ESPN's codes).
+      - name: starts_at
+        description: Scheduled start time (UTC).
+      - name: scoreboard_date
+        description: The US Eastern day of the scoreboard file the row came from.
+      - name: game_name
+        description: Long name (Away Team at Home Team).
+      - name: short_name
+        description: Short name (AWY @ HOM).
+      - name: venue_id
+        description: ESPN's arena ID.
+      - name: venue_name
+        description: Arena name.
+      - name: venue_city
+        description: Arena city.
+      - name: venue_state
+        description: Arena state or province.
+      - name: neutral_site
+        description: Whether the game is at a neutral site (international games, the in-season tournament final).
+      - name: attendance
+        description: Attendance, once the game is played.
+      - name: home_team_id
+        description: ESPN team ID of the home team.
+      - name: away_team_id
+        description: ESPN team ID of the away team.
+      - name: home_score
+        description: Home team's score (current or final).
+      - name: away_score
+        description: Away team's score (current or final).
+      - name: status
+        description: Game status code (STATUS_SCHEDULED, STATUS_IN_PROGRESS, STATUS_FINAL, STATUS_POSTPONED...).
+      - name: completed
+        description: Whether the game is over.
+      - name: event_json
+        description: The whole event from ESPN as JSON (competitors, odds, broadcasts, leaders...).
+      - name: _source_file
+        description: "{{ doc('source_file') }}"

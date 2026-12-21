@@ -221,9 +221,12 @@ const P=[
  ['wikidata','Wikidata','live',['platform'],'Stadiums and places',
   ['The places master: one row per stadium or place, with coordinates, time zone and a hand-checked roof type (outdoor, dome or hybrid).'],
   'One shared list of places lets NFL games, weather and later other sports meet on the same key.','Other sports\' venues map to the same places.',['silver']],
- ['espn','ESPN and others','planned',['nba','epl','nfl'],'Coming with NBA, odds and more',
-  ['ESPN games and rosters for the NBA domain.','Betting odds as data (snapshots), never as advice.','Premier League data for fan analytics, someday.'],
-  'Free sources only; each new domain follows the same ten phases.','NBA after NFL v1 ships.',[]],
+ ['espn','NBA sources','building',['nba'],'ESPN, Sleeper NBA and sportsdataverse',
+  ['ESPN: the 30 teams, daily rosters with coaches, the injury list a few times a day, and the daily scoreboard.','Sleeper NBA: the player list with injury status, trending adds and drops, and each NBA fantasy league. The same fetcher as the NFL, with the sport as a setting.','sportsdataverse: ESPN schedules and player box scores back to 2002, published as parquet.','Later: game summaries, arenas through Wikidata, odds, play-by-play; NBA.com stats only if it lets the server in.'],
+  'ESPN\'s athlete ID is the NBA anchor, because rosters and the box-score history share it (decision 0014). Free sources only; Basketball Reference is out, as its terms forbid tools built on its data.','An ID check across the three sources, then NBA teams and players on HowardDB\'s own keys.',['raw','bronze','dagster']],
+ ['odds','Odds and Premier League','planned',['nba','epl','nfl'],'Coming later',
+  ['Betting odds as data (snapshots), never as advice.','Premier League data for fan analytics, someday.'],
+  'Free sources only; each new domain follows the same ten phases.','Odds with the NBA second wave.',[]],
  // pipeline
  ['fetch','Fetchers','live',['platform'],'Download and log',
   ['Python in <code>ingest/</code>, one fetcher per source, all ending through one shared helper.','The helper saves atomically, skips unchanged files and writes one line per fetch to a fetch log.'],
@@ -296,7 +299,7 @@ document.getElementById('domleg').outerHTML=Object.values(doms).map(([n,c])=>`<s
 const byId=Object.fromEntries(P.map(p=>[p[0],p]));
 const node=id=>{const p=byId[id];return `<button class="node ${p[2]}" data-id="${p[0]}" aria-label="${esc(p[1])}, ${stName[p[2]]}. Show details"><b>${p[3].slice(0,1).map(d=>`<i class="dot" style="background:var(${doms[d][1]})"></i>`).join('')}${esc(p[1])}</b><small>${esc(p[4])}</small></button>`};
 const fill=(el,ids)=>document.getElementById(el).innerHTML=ids.map(node).join('');
-fill('m-src',['nflverse','sleeper','openmeteo','wikidata','espn']);
+fill('m-src',['nflverse','sleeper','openmeteo','wikidata','espn','odds']);
 fill('m-flow',['fetch','raw','bronze','silver','gold']);
 fill('m-under',['dagster','backup','docs']);
 fill('m-out',['site','predict','bi']);
@@ -339,9 +342,9 @@ const pd=['platform','nfl','weather','bluesky','nba','epl'];
 // [num, name, principle, done-when, {dom:[status,note]}, what]
 const phases=[
  ['0','Server','A box that runs on its own and can be rebuilt from the repo.','You can SSH in by key with no monitor, and it comes back on its own after a reboot.',{platform:['done','UM790, Debian']},['Headless Linux, key-only SSH, UTC, a pipeline user that owns the data.','<code>setup.sh</code> builds the server from the repo; <code>notes/pi-setup.md</code> explains each step.']],
- ['1','Bronze: capture everything','Raw files exactly as returned, logged, with thin views on top.','You could delete the database and rebuild everything from raw alone.',{platform:['done','fetch log, shared helper'],nfl:['done','nflverse, Sleeper'],weather:['now','past forecasts next'],bluesky:['next','feed tables'],nba:['planned',''],epl:['someday','']},['Snapshot anything perishable, backfill what history exists.','A thin dbt view per dataset. Never merge or join.']],
- ['2','Schedule','Each source on its own rhythm, unattended.','A full week runs without you touching the server.',{platform:['done','Dagster'],nfl:['now','game-day runs next'],weather:['now','game-day polling next'],bluesky:['planned',''],nba:['planned','']},['Dagster schedules, retries and catch-up.','An offseason state so a quiet source isn\'t a failure.']],
- ['3','Silver: one truth','Each domain cleaned and keyed once.','Every player resolves to exactly one identity, as of any week.',{platform:['now','places master, identity pattern'],nfl:['now','stadiums and players done; teams next'],weather:['next','by place and time'],bluesky:['planned',''],nba:['someday','']},['Master IDs and crosswalks with override tables and tests.','History with valid-from and valid-to for things that change.']],
+ ['1','Bronze: capture everything','Raw files exactly as returned, logged, with thin views on top.','You could delete the database and rebuild everything from raw alone.',{platform:['done','fetch log, shared helper'],nfl:['done','nflverse, Sleeper'],weather:['now','past forecasts next'],bluesky:['next','feed tables'],nba:['now','ESPN, Sleeper, sportsdataverse'],epl:['someday','']},['Snapshot anything perishable, backfill what history exists.','A thin dbt view per dataset. Never merge or join.']],
+ ['2','Schedule','Each source on its own rhythm, unattended.','A full week runs without you touching the server.',{platform:['done','Dagster'],nfl:['now','game-day runs next'],weather:['now','game-day polling next'],bluesky:['planned',''],nba:['now','daily, injuries 4 times a day']},['Dagster schedules, retries and catch-up.','An offseason state so a quiet source isn\'t a failure.']],
+ ['3','Silver: one truth','Each domain cleaned and keyed once.','Every player resolves to exactly one identity, as of any week.',{platform:['now','places master, identity pattern'],nfl:['now','stadiums and players done; teams next'],weather:['next','by place and time'],bluesky:['planned',''],nba:['next','ID check, then teams and players']},['Master IDs and crosswalks with override tables and tests.','History with valid-from and valid-to for things that change.']],
  ['4','Gold: where domains meet','Facts and dimensions shaped for questions.','Another project answers its question from gold alone.',{nfl:['planned',''],weather:['planned','joins games'],bluesky:['planned','joins games'],nba:['someday','']},['Facts at a clear grain with shared dimensions.','Exported as parquet.']],
  ['5','Features','Feature tables, as-of or hindsight per question.','Pre-game tables can be rebuilt as they stood at kickoff.',{nfl:['planned',''],weather:['planned','']},['Record when each value became knowable.','Grading a projection uses only what was known before kickoff.']],
  ['6','Predict and record','Stamp every prediction and never overwrite it.','Predictions with ranges and a walk-forward backtest you trust.',{nfl:['planned','']},['Start from a baseline to beat; predict a range, not a number.']],
@@ -371,7 +374,8 @@ const H=[
  ['19 Dec','Dagster, a website and a Bluesky domain','Dagster to run everything, a Quarto site served free, and Bluesky planned as its own domain. The to-do list moved to GitHub Issues.','decisions 0009 to 0011'],
  ['20 Dec','Silver begins','Every game\'s real stadium, each team\'s home per season, observed weather since 1999, alerts and a nightly backup.','decisions 0008, 0012'],
  ['20 Dec','NFL team feeds built','The feed engine set up for all 32 NFL teams, in its own repo.','nfl-live-feeds',1],
- ['21 Dec','Our own keys for people','A person_key for every person, assigned once and kept for good; every source ID cross-referenced; player as a role. NFL players built on it.','decision 0013']];
+ ['21 Dec','Our own keys for people','A person_key for every person, assigned once and kept for good; every source ID cross-referenced; player as a role. NFL players built on it.','decision 0013'],
+ ['21 Dec','NBA data starts','Fetchers for ESPN, Sleeper NBA and sportsdataverse into bronze, with ESPN\'s athlete ID as the NBA anchor.','decision 0014']];
 document.getElementById('tl').innerHTML=H.map(([d,t,x,w,f])=>`<li class="${f?'feeds':''}"><time>${esc(d)}</time><div><b>${esc(t)}</b><span>${esc(x)}</span>${w?`<div class="why">${esc(w)}</div>`:''}</div></li>`).join('');
 document.getElementById('ahead').innerHTML=['NFL team feeds go live before the playoffs','One feeds repo for every league','Bluesky posts flow into HowardDB','Silver NFL teams and games, then gold','The public website goes live'].map(t=>`<li>${esc(t)}</li>`).join('');
 

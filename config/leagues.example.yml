@@ -10,6 +10,8 @@
 # - season, scoring_settings and roster_positions come from the API, never typed here.
 # - league_name stays the same across seasons; nickname is the short form for paths/logs.
 # - primary: the league the backtest and projections target first. Exactly one.
+# - sport: nfl (the default when left out) or nba. `python3 -m ingest.sleeper refresh`
+#   reads the NFL leagues; `... refresh --sport nba` reads the NBA ones (decision 0014).
 
 leagues:
   - league_id: "000000000000000001"
@@ -19,3 +21,7 @@ leagues:
   - league_id: "000000000000000002"
     nickname: work
     league_name: Example Work League
+  - league_id: "000000000000000003"
+    nickname: hoops
+    league_name: Example NBA League
+    sport: nba

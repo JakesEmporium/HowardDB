@@ -46,7 +46,8 @@ class FetchJobsTests(unittest.TestCase):
                 mod = import_module(f.module)
                 written = {getattr(d, "name", d) for d in getattr(mod, "DATASETS", None) or [mod.DATASET]}
                 self.assertTrue(set(f.datasets) <= written)
-                self.assertEqual(mod.DOMAIN, f.domain)
+                # A fetcher for several sports (Sleeper) lists them in DOMAINS.
+                self.assertIn(f.domain, getattr(mod, "DOMAINS", (mod.DOMAIN,)))
 
     def test_reads_are_fetched_datasets(self):
         fetched = {(f.dbt_source, d) for f in FETCHES for d in f.datasets}
@@ -80,6 +81,13 @@ class FetchJobsTests(unittest.TestCase):
             for s in filter(lambda s: s.replaces_timer, f.schedules):
                 unit = REPO / "ops" / "systemd" / s.replaces_timer
                 self.assertFalse(unit.exists(), f"{unit.name} still in ops/systemd/; Dagster runs it now")
+
+
+    def test_sleeper_nba_lists_every_nba_dataset(self):
+        from ingest import sleeper
+        f = next(f for f in FETCHES if f.name == "sleeper_nba")
+        self.assertEqual(f.datasets, tuple(sleeper.NBA_DATASETS))
+        self.assertEqual(f.args[-2:], ("--sport", "nba"))
 
 
 if __name__ == "__main__":
