@@ -211,7 +211,8 @@ the Dagster daemon or the server is down.
 
 ### Backup (2026-12-20, decision 0012)
 
-Dagster copies `raw/` and the local config files to `/srv/bulk/howarddb-backup` nightly at
+Dagster copies `raw/`, the local config files and the key registry files
+(`db/registry_*.parquet`, decision 0013) to `/srv/bulk/howarddb-backup` nightly at
 03:00 UTC (`orchestrate/backup.py`). It never deletes from the backup. Once per server, as
 `ADMIN_USER` (who owns `/srv/bulk`), make the folder:
 
@@ -226,7 +227,11 @@ To restore everything, stop `howarddb-dagster-daemon`, then as `PIPELINE_USER`:
 ```
 rsync -a /srv/bulk/howarddb-backup/raw/ /srv/data/raw/
 cp /srv/bulk/howarddb-backup/config/*.yml /var/lib/PIPELINE_USER/howarddb/config/
+cp /srv/bulk/howarddb-backup/registry/*.parquet /srv/data/db/
 ```
+
+Restore the registry files before the first `dbt build`: a registry with no table reloads
+from its file, so everyone keeps their `person_key`. Without them, keys start over.
 
 Start the daemon again and launch `dbt_nightly_job`, which remakes the database. For one
 file, copy just that path. A restore brings back any files deleted from `raw/` on purpose.

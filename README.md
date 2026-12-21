@@ -15,7 +15,9 @@ started on (`notes/pi-setup.md`).
   exactly as fetched, with every fetch recorded in `/srv/data/raw/_fetch_log.jsonl`.
 - **Database:** one DuckDB file, `/srv/data/db/howarddb.duckdb`, built by dbt (`dbt/`).
   Schemas are `<layer>_<domain>`: `bronze_nfl`, `silver_nfl`, `gold_nfl`, later
-  `bronze_weather` and so on, set by the folder a model sits in.
+  `bronze_weather` and so on, set by the folder a model sits in. `silver_identity` holds
+  HowardDB's own keys for people (and later orgs and accounts), shared by every domain
+  (decision 0013).
 - **Domains:** `nfl` now; `nba`, `epl`, `weather`, `bluesky` planned (`bluesky` replaced
   `social`, decision 0009). Weather is
   keyed by place and time, not by game, so any domain can use it. Each domain is

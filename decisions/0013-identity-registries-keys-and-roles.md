@@ -37,7 +37,8 @@ NFL players are its first use. Jake made these calls on 2026-12-21.
   says when.
 - Build only what a step needs. NFL player identity needs the person registry, its
   cross-reference and the player role; orgs and accounts come with the step that needs
-  them, in the same shape.
+  them, in the same shape. Until the org registry exists, the few org keys a role needs
+  are reserved by hand in a seed: `org_key` 1 is the National Football League.
 
 ### Registries: keys are assigned once and never regenerated
 
@@ -69,15 +70,30 @@ when. Any row traces back to bronze.
 
 ### Match rules (survivorship of IDs)
 
-For NFL players, in order:
+For NFL players: nflverse players is the base list, and each `gsis_id` in it is one person.
+A Sleeper player is tied to a `gsis_id` by the first of these that has one:
 
-1. `gsis_id`: nflverse players is the base list; each `gsis_id` is one person.
-2. Sleeper's own `gsis_id` field (trimmed: Sleeper sends some with stray spaces).
-3. DynastyProcess `ff_playerids` (`sleeper_id` to `gsis_id`), newest saved copy.
-4. nflverse `rosters_weekly` (`sleeper_id` to `gsis_id`).
+1. DynastyProcess `ff_playerids` (`sleeper_id` to `gsis_id`), newest saved copy.
+2. nflverse `rosters_weekly` (`sleeper_id` to `gsis_id`).
+3. Sleeper's own `gsis_id` field (trimmed: Sleeper sends some with stray spaces).
+4. Sleeper's `espn_id` or `sportradar_id`, matched to the same ID in nflverse players or
+   `rosters_weekly`.
+5. A strict name match (`match_method = name_match`), only when no exact ID exists: the
+   same normalised full name, team and position group, with exactly one candidate on
+   each side.
 
-The override seed `seeds/silver/nfl/nfl_player_id_overrides.csv` wins over all four.
-Where a source keeps one row per saved copy, the newest copy is used.
+A `gsis_id` that isn't in nflverse players doesn't count. Where a source keeps one row per
+saved copy, the newest copy is used.
+
+- **The override seed** `seeds/silver/nfl/nfl_player_id_overrides.csv` wins over all of
+  them.
+- **Sources that disagree need an override.** When two exact-ID steps give different
+  `gsis_id`s for one Sleeper player, nothing is picked: a must-map player fails a test
+  until an override row settles it; anyone else stays unmapped, with a warning.
+- *Why this order:* the first run on the server (2026-12-21, `tools/player_id_coverage.sql`)
+  showed that of four disagreements on must-map players, DynastyProcess was right on three
+  and Sleeper's field on one. Sleeper had two players' IDs swapped, so even a majority
+  vote across sources would have picked wrong; hence overrides, not votes.
 
 ### Attributes
 
@@ -88,10 +104,19 @@ Where a source keeps one row per saved copy, the newest copy is used.
 
 ### Scope for NFL players
 
-- **Must map:** every person with a Sleeper projection or on a roster in my leagues. A
-  test fails on any that are unmapped.
+- **Must map:** every person with a Sleeper projection above 0 PPR points (in any week),
+  or on a roster in my leagues. A test fails on any that are unmapped. (Any projection
+  at all was too wide: Sleeper sends all-zero rows for nearly everyone, 9,366 players.)
 - Retired and college-only Sleeper entries may stay unmapped.
 - Sleeper team-defense entries wait for silver teams (orgs).
+
+### Reserved keys
+
+Some keys are handed out by hand, before any data names the person: a seed of reserved
+keys is loaded before anything else. `person_key` 1 is Paul Reed and 2 is Cade
+Cunningham (both NBA, chosen by Jake on 2026-12-21); NFL people start after them. When
+NBA data arrives, its overrides tie their NBA IDs to these keys. Reserved rows trace to
+the seed rather than to bronze.
 
 ## Consequences
 
@@ -100,6 +125,9 @@ Where a source keeps one row per saved copy, the newest copy is used.
   or a surrogate key?") is answered: a surrogate key.
 - Silver places (`place_id`) keeps its current shape for now; Jake will retrofit it to
   this pattern later.
-- A persisted registry is the first silver table that `dbt build` can't simply remake
-  from `raw/` without losing something, which decision 0012 assumed. How the registries
-  survive a rebuild or a lost database is decided in the PR that builds them.
+- A persisted registry is the first silver table that `dbt build` can't remake from
+  `raw/`, which decision 0012 assumed. So **each registry also writes itself to a Parquet
+  file** beside the database (`db/registry_<name>.parquet`) after every build, the
+  nightly backup copies those files, and a registry whose table is missing reloads from
+  its file. dbt is also told never to full-refresh them.
+

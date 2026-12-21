@@ -1,0 +1,149 @@
+version: 2
+
+# Identity (decision 0013): HowardDB's own keys for people (later orgs and accounts), the
+# source IDs behind each key, and the roles people hold. General, not sport-specific:
+# NFL players are the first use. The registries are persisted (macros/registry.sql).
+
+models:
+  - name: slv_identity__person_registry
+    description: >
+      One row per person_key ever handed out. A key always means the same person: it is
+      assigned once, never regenerated, and never deleted. Keys 1 and 2 are reserved by
+      hand (seed identity_person_keys_reserved); after them come every gsis_id in nflverse
+      players. Persisted: the table rewrites itself from its own previous rows, saves a
+      copy to db/registry_person.parquet after each build, and reloads from that file if
+      the table is missing. dbt build --full-refresh leaves it alone.
+    columns:
+      - name: person_key
+        description: HowardDB's key for the person. Join on this, never on a source ID.
+        data_tests: [not_null, unique]
+      - name: label
+        description: The person's name when the key was handed out, for people reading the registry. Not kept up to date; for current names use a domain model (slv_nfl__players).
+      - name: anchor_source
+        description: Where the person was first found, the source that caused the key to be created. howarddb for reserved keys, nflverse for NFL players.
+        data_tests: [not_null]
+      - name: anchor_id_type
+        description: The kind of ID the key was created for. reserved or gsis_id so far.
+        data_tests: [not_null]
+      - name: anchor_id_value
+        description: The ID the key was created for. Each anchor_id_type and anchor_id_value pair has one key.
+        data_tests: [not_null]
+      - name: traced_dataset
+        description: The bronze dataset (source.dataset) or seed (seed.name) the row came from.
+        data_tests: [not_null]
+      - name: traced_file
+        description: The file the row came from, as bronze's _source_file gives it, or the seed's file name.
+        data_tests: [not_null]
+      - name: traced_fetched_at
+        description: When that file was fetched (UTC), from the fetch log. Null for seeds.
+      - name: recorded_at
+        description: When the key was handed out (UTC), the start of that dbt run.
+        data_tests: [not_null]
+      - name: merged_into_person_key
+        description: When this key turned out to be the same person as another, the key that person kept. Null for a live key. From seed identity_person_merges.
+      - name: merged_on
+        description: When the merge was decided.
+      - name: merge_reason
+        description: How we know the two keys are one person.
+      - name: _rewrite
+        description: Always 1. A technical column that lets dbt swap the whole table each run (macros/registry.sql). Ignore it.
+
+  - name: slv_identity__person_xref
+    description: >
+      Every source ID we know for each person: one row per ID, in the same long format as
+      every entity's cross-reference (decision 0013). NFL so far: gsis_id and the other IDs
+      on nflverse's player record, and Sleeper IDs matched by slv_nfl__player_id_matches.
+      Persisted like the registry (db/registry_person_xref.parquet), so first_seen
+      survives source files that are overwritten. An ID no source shows any more keeps its
+      row and its old last_seen.
+    columns:
+      - name: person_key
+        description: The person this ID belongs to (slv_identity__person_registry). Already follows merges to the surviving key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_identity__person_registry')
+                field: person_key
+      - name: source
+        description: The source that gave us the ID. nflverse for IDs on nflverse's player record, sleeper for Sleeper player IDs.
+        data_tests: [not_null]
+      - name: id_type
+        description: Which ID it is, named after the system that issues it, gsis_id, sleeper_id, espn_id, pfr_id, pff_id, nfl_id, esb_id, otc_id, smart_id.
+        data_tests: [not_null]
+      - name: id_value
+        description: The ID itself, as text.
+        data_tests: [not_null]
+      - name: first_seen
+        description: The first fetch that showed this ID (UTC). For Sleeper IDs, the oldest saved player file that has it; for nflverse IDs, the players fetch of the first build that saw it.
+      - name: last_seen
+        description: The latest fetch that showed this ID (UTC).
+      - name: match_method
+        description: How the ID was tied to the person. exact_id (a shared ID in a source), override (the hand-checked seed nfl_player_id_overrides) or name_match (strict name, team and position group).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [exact_id, override, name_match]
+      - name: matched_by
+        description: Which match step decided it. nflverse for nflverse's own IDs; for Sleeper IDs dynastyprocess, nflverse_rosters, sleeper, espn_id, sportradar_id, name or override (slv_nfl__player_id_matches).
+      - name: traced_dataset
+        description: The bronze dataset (source.dataset) or seed (seed.name) that made the link.
+        data_tests: [not_null]
+      - name: traced_file
+        description: The file that made the link, as bronze's _source_file gives it, or the seed's file name.
+        data_tests: [not_null]
+      - name: traced_fetched_at
+        description: When that file was fetched (UTC). Null for seeds and for files with no fetch time (rosters_weekly).
+      - name: recorded_at
+        description: When this ID was first recorded in HowardDB (UTC), the start of that dbt run.
+        data_tests: [not_null]
+      - name: _rewrite
+        description: Always 1. A technical column that lets dbt swap the whole table each run (macros/registry.sql). Ignore it.
+
+  - name: slv_identity__roles
+    description: >
+      Roles people hold in organisations, and when: one row per person, role and org.
+      "Player" is a role a person holds, not a kind of person. So far, the player role in
+      the NFL for everyone in nflverse players. Rebuilt each run from bronze. Dates are
+      season bounds; team stints come with silver teams.
+    data_tests:
+      - unique:
+          column_name: "concat_ws('|', person_key, role, org_key)"
+    columns:
+      - name: person_key
+        description: The person (slv_identity__person_registry), following merges.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_identity__person_registry')
+                field: person_key
+      - name: role
+        description: The role held. player so far; coach, owner, official later.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [player]
+      - name: org_key
+        description: The organisation the role is in. 1 is the National Football League (seed identity_orgs_reserved) until silver teams exist.
+        data_tests: [not_null]
+      - name: start_date
+        description: When the role began. The first regular-season game of the rookie season; 1 September of it before 1999.
+      - name: end_date
+        description: When the role ended. The last game, playoffs included, of the last season. Null while the last season is the current one. 15 February after it before 1999.
+      - name: start_season
+        description: "{{ doc('nflverse__players__rookie_season') }}"
+      - name: end_season
+        description: The last season played, null while it is the current season.
+      - name: dates_estimated
+        description: True when a date is a stand-in (1 September or 15 February) because schedules start in 1999.
+      - name: traced_dataset
+        description: The bronze dataset the role came from (nflverse.players).
+        data_tests: [not_null]
+      - name: traced_file
+        description: The file the role came from, as bronze's _source_file gives it.
+        data_tests: [not_null]
+      - name: traced_fetched_at
+        description: When that file was fetched (UTC), from the fetch log.
