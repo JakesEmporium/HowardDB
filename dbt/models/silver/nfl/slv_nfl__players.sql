@@ -3,7 +3,7 @@
 --
 -- Attribute survivorship (decision 0013: chosen per attribute, written down here):
 --   names       nflverse players (the league's own record), else Sleeper
---   position    nflverse players, else Sleeper
+--   position    Sleeper, else nflverse players (Jake 2026-12-21: match fantasy football)
 --   birth_date  nflverse players, else DynastyProcess ff_playerids (newest copy), else Sleeper
 --   draft       nflverse players only
 --   seasons     nflverse players (rookie_season, last_season)
@@ -76,10 +76,11 @@ select
     n.suffix,
     case when n.display_name is not null then 'nflverse'
          when sa.full_name is not null then 'sleeper' end           as name_source,
-    coalesce(n."position", sa.position)                             as position,
-    n.position_group,
-    case when n."position" is not null then 'nflverse'
-         when sa.position is not null then 'sleeper' end            as position_source,
+    coalesce(sa.position, n."position")                             as position,
+    {{ nfl_position_group('coalesce(sa.position, n."position")') }} as position_group,
+    case when sa.position is not null then 'sleeper'
+         when n."position" is not null then 'nflverse' end          as position_source,
+    n."position"                                                    as nflverse_position,
     coalesce(n.birth_date, f.birth_date, sa.birth_date)             as birth_date,
     case when n.birth_date is not null then 'nflverse'
          when f.birth_date is not null then 'dynastyprocess'
