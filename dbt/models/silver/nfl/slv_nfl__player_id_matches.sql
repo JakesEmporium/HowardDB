@@ -114,17 +114,7 @@ name_keys as (
         sleeper_id,
         {{ person_name_key('full_name') }}                       as name_key,
         case when team = 'LAR' then 'LA' else team end           as team,
-        case
-            when position in ('QB')                              then 'QB'
-            when position in ('RB', 'FB')                        then 'RB'
-            when position in ('WR')                              then 'WR'
-            when position in ('TE')                              then 'TE'
-            when position in ('K', 'P', 'LS')                    then 'SPEC'
-            when position in ('OL', 'OT', 'OG', 'G', 'T', 'C')   then 'OL'
-            when position in ('DL', 'DE', 'DT', 'NT')            then 'DL'
-            when position in ('LB', 'ILB', 'OLB', 'MLB')         then 'LB'
-            when position in ('DB', 'CB', 'S', 'SS', 'FS')       then 'DB'
-        end                                                      as position_group
+        {{ nfl_position_group('position') }}                    as position_group
     from sleeper
     where sleeper_id not in (select sleeper_id from exact)
       and team is not null

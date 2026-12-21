@@ -98,7 +98,8 @@ saved copy, the newest copy is used.
 ### Attributes
 
 - **Attribute survivorship is chosen per attribute and written down** (name, birth date,
-  position...), next to the model that applies it.
+  position...), next to the model that applies it. Position comes from Sleeper first, so
+  it matches fantasy football (Jake, 2026-12-21).
 - **Attributes that change carry effective start and end dates:** when the value was
   true, not when we fetched it.
 

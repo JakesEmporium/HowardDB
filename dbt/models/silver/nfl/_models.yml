@@ -166,9 +166,9 @@ models:
       NFL players: one row per person with the NFL player role whose last season is 1999
       or later. Keyed by person_key; join facts on it, never on a source ID (decision
       0013). Today's values only; values that change over a career (team, position,
-      jersey) get dated history models later. Attribute survivorship: names and position
-      from nflverse, else Sleeper; birth date from nflverse, else DynastyProcess, else
-      Sleeper; draft and seasons from nflverse. The *_source columns say which won.
+      jersey) get dated history models later. Attribute survivorship: names from nflverse,
+      else Sleeper; position from Sleeper, else nflverse, to match fantasy football;
+      birth date from nflverse, else DynastyProcess, else Sleeper; draft and seasons from nflverse. The *_source columns say which won.
     columns:
       - name: person_key
         description: HowardDB's key for the person (slv_identity__person_registry).
@@ -201,11 +201,13 @@ models:
       - name: name_source
         description: Where the names came from. nflverse, or sleeper when nflverse has none.
       - name: position
-        description: "{{ doc('nflverse__players__position') }}"
+        description: The player's position as Sleeper gives it, so it matches fantasy football; nflverse's when the player isn't in Sleeper.
       - name: position_group
-        description: "{{ doc('nflverse__players__position_group') }}"
+        description: The position in nflverse's groups (QB, RB, WR, TE, OL, DL, LB, DB, SPEC).
       - name: position_source
-        description: Where the position came from. nflverse, or sleeper when nflverse has none.
+        description: Where the position came from. sleeper, or nflverse when the player isn't mapped to Sleeper.
+      - name: nflverse_position
+        description: "{{ doc('nflverse__players__position') }} Kept beside Sleeper's, which can differ (DL or LB for edge rushers)."
       - name: birth_date
         description: "{{ doc('nflverse__players__birth_date') }}"
       - name: birth_date_source
