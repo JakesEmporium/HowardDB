@@ -110,3 +110,123 @@ models:
       - name: place_id
         description: The place (silver_reference.slv_reference__places) the team called home that season.
         data_tests: [not_null]
+
+  - name: slv_nfl__player_id_matches
+    description: >
+      Which nflverse player (gsis_id) each Sleeper player is, and why: one row per Sleeper
+      player in Sleeper's newest player file, team defenses left out. Applies decision
+      0013's match rules in order (override, DynastyProcess, weekly rosters, Sleeper's own
+      gsis field, ESPN or Sportradar ID, strict name match). When the exact-ID steps
+      disagree, nothing is picked until an override row settles it. The working table
+      behind slv_identity__person_xref's Sleeper rows, kept for review.
+    columns:
+      - name: sleeper_id
+        description: "{{ doc('sleeper__players__player_id') }}"
+        data_tests: [not_null, unique]
+      - name: full_name
+        description: "{{ doc('sleeper__players__full_name') }}"
+      - name: position
+        description: "{{ doc('sleeper__players__position') }}"
+      - name: team
+        description: "{{ doc('sleeper__players__team') }}"
+      - name: status
+        description: "{{ doc('sleeper__players__status') }}"
+      - name: gsis_id
+        description: The nflverse player this Sleeper player is. Null when no rule found one, or when the sources disagree and there is no override.
+      - name: match_method
+        description: exact_id, override or name_match; null when unmapped.
+      - name: matched_by
+        description: >
+          The step that decided it. override; dynastyprocess (ff_playerids); nflverse_rosters
+          (rosters_weekly's sleeper_id); sleeper (Sleeper's own gsis field); espn_id or
+          sportradar_id (Sleeper's ID found in nflverse players or rosters_weekly); name.
+      - name: matched_dataset
+        description: The bronze dataset (source.dataset) or seed that made the match.
+      - name: matched_file
+        description: The file that made the match, as bronze's _source_file gives it.
+      - name: matched_fetched_at
+        description: When that file was fetched (UTC), where the source records it.
+      - name: is_conflict
+        description: True when the exact-ID steps gave more than one gsis_id. Such a player stays unmapped unless the override seed has a row for it.
+        data_tests: [not_null]
+      - name: offers
+        description: Everything the exact-ID steps offered, as "step gsis_id" separated by "; ". For checking a conflict by hand.
+      - name: is_must_map
+        description: True when the player must be mapped (decision 0013) because they are projected above 0 PPR points in some week or on a roster in my leagues.
+        data_tests: [not_null]
+      - name: must_map_because
+        description: projection, league roster, or both. Null when not must-map.
+      - name: sleeper_fetched_at
+        description: When Sleeper's player file used here was fetched (UTC).
+      - name: sleeper_file
+        description: That file, as bronze's _source_file gives it.
+
+  - name: slv_nfl__players
+    description: >
+      NFL players: one row per person with the NFL player role whose last season is 1999
+      or later. Keyed by person_key; join facts on it, never on a source ID (decision
+      0013). Today's values only; values that change over a career (team, position,
+      jersey) get dated history models later. Attribute survivorship: names and position
+      from nflverse, else Sleeper; birth date from nflverse, else DynastyProcess, else
+      Sleeper; draft and seasons from nflverse. The *_source columns say which won.
+    columns:
+      - name: person_key
+        description: HowardDB's key for the person (slv_identity__person_registry).
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('slv_identity__person_registry')
+                field: person_key
+      - name: gsis_id
+        description: "{{ doc('nflverse__players__gsis_id') }}"
+        data_tests: [not_null, unique]
+      - name: sleeper_id
+        description: The player's Sleeper ID. When Sleeper has more than one for the person (its "Duplicate Player" rows), the one that isn't a duplicate, then a must-map one, then the newest. Null when the player isn't in Sleeper or isn't mapped.
+      - name: espn_id
+        description: "{{ doc('nflverse__players__espn_id') }}"
+      - name: pfr_id
+        description: "{{ doc('nflverse__players__pfr_id') }}"
+      - name: display_name
+        description: "{{ doc('nflverse__players__display_name') }}"
+      - name: first_name
+        description: "{{ doc('nflverse__players__first_name') }}"
+      - name: last_name
+        description: "{{ doc('nflverse__players__last_name') }}"
+      - name: football_name
+        description: "{{ doc('nflverse__players__football_name') }}"
+      - name: suffix
+        description: "{{ doc('nflverse__players__suffix') }}"
+      - name: name_source
+        description: Where the names came from. nflverse, or sleeper when nflverse has none.
+      - name: position
+        description: "{{ doc('nflverse__players__position') }}"
+      - name: position_group
+        description: "{{ doc('nflverse__players__position_group') }}"
+      - name: position_source
+        description: Where the position came from. nflverse, or sleeper when nflverse has none.
+      - name: birth_date
+        description: "{{ doc('nflverse__players__birth_date') }}"
+      - name: birth_date_source
+        description: Where the birth date came from. nflverse, else dynastyprocess (ff_playerids, newest copy, when it gives one date), else sleeper.
+      - name: draft_year
+        description: "{{ doc('nflverse__players__draft_year') }}"
+      - name: draft_round
+        description: "{{ doc('nflverse__players__draft_round') }}"
+      - name: draft_pick
+        description: "{{ doc('nflverse__players__draft_pick') }}"
+      - name: draft_team
+        description: "{{ doc('nflverse__players__draft_team') }}"
+      - name: rookie_season
+        description: "{{ doc('nflverse__players__rookie_season') }}"
+      - name: last_season
+        description: "{{ doc('nflverse__players__last_season') }}"
+      - name: player_since
+        description: The player role's start_date in slv_identity__roles, the first regular-season game of the rookie season.
+      - name: player_until
+        description: The player role's end_date, the last game of the last season. Null while still playing.
+      - name: latest_team
+        description: "{{ doc('nflverse__players__latest_team') }}"
+      - name: sleeper_ids
+        description: How many Sleeper IDs the person has. More than 1 means Sleeper lists them twice.

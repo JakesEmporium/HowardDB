@@ -49,3 +49,27 @@ seeds:
                 field: place_id
       - name: notes
         description: The real stadium, and the stadium_id nflverse gives.
+
+  - name: nfl_player_id_overrides
+    description: >
+      Hand-checked Sleeper-to-nflverse player links that win over every automatic match
+      rule (decision 0013). Add a row when tests/nfl_must_map_players_mapped.sql fails,
+      after checking the player in nflverse players. First rows 2026-12-21, from the
+      sources' disagreements found by tools/player_id_coverage.sql.
+    config:
+      column_types: {sleeper_id: varchar, gsis_id: varchar, note: varchar}
+    columns:
+      - name: sleeper_id
+        description: The Sleeper player ID being linked.
+        data_tests: [not_null, unique]
+      - name: gsis_id
+        description: "{{ doc('nflverse__players__gsis_id') }}"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('brz_nflverse__players')
+                field: gsis_id
+      - name: note
+        description: Who the player is and what the automatic rules got wrong.
+        data_tests: [not_null]

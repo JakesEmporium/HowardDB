@@ -202,7 +202,7 @@ const stName={live:'Running',building:'Being built',planned:'Planned',someday:'S
 // trajectory
 const traj={
  now:['NFL and weather data captured every day, history back to 1999','Dagster runs every fetch, the nightly build, alerts and a backup','30 NBA team feeds live on Bluesky'],
- next:['Silver: one clean, keyed version of NFL players, teams and games','Weather joined to every game, forecasts as they stood','NFL team feeds go live; feeds posts flow into HowardDB'],
+ next:['Silver: one clean, keyed version of NFL teams and games','Weather joined to every game, forecasts as they stood','NFL team feeds go live; feeds posts flow into HowardDB'],
  later:['Gold star schema, then projections scored honestly','Public website goes live with real charts','NBA and Premier League as fan-analytics domains']};
 for(const k in traj)document.getElementById('t-'+k).innerHTML=traj[k].map(t=>`<li>${esc(t)}</li>`).join('');
 
@@ -211,10 +211,10 @@ const P=[
  // sources
  ['nflverse','nflverse','live',['nfl'],'Play-by-play, stats, rosters, schedules',
   ['26 datasets of open NFL data: play-by-play since 1999, player stats, rosters, depth charts, injuries, Next Gen Stats, schedules and more.','Refreshed weekly, with daily snapshots of the datasets that change between games.','The datasets\' own dictionaries are fetched too, so every column comes with its official description.'],
-  'Free, complete and maintained by the community. Keep everything it serves, because history is the point.','Mapped into silver: one identity per player and team.',['raw','bronze','dagster']],
+  'Free, complete and maintained by the community. Keep everything it serves, because history is the point.','Mapped into silver: one identity per team, as players already are.',['raw','bronze','dagster']],
  ['sleeper','Sleeper','live',['nfl'],'Fantasy leagues and projections',
   ['Leagues, rosters, matchups and transactions for each fantasy league, back to 2022.','Player projections snapshotted daily (they can\'t be fetched again later), with history from 2018.','League IDs live only in a local, gitignored settings file.'],
-  'Read-only against fantasy platforms (decision 0001), and keep all the data Sleeper serves (0007).','Players matched to nflverse IDs in silver.',['raw','bronze']],
+  'Read-only against fantasy platforms (decision 0001), and keep all the data Sleeper serves (0007).','League rosters and matchups keyed by person_key in silver.',['raw','bronze']],
  ['openmeteo','Open-Meteo','live',['weather'],'Forecasts and observed weather',
   ['Forecast snapshots four times a day for every stadium.','Observed weather for every NFL game since 1999.','Past forecasts from 2024 on are next, then extra polling on game days.'],
   'Weather is its own domain, keyed by place and time, so any sport can use it. Forecasts are perishable: snapshot them as they stood.','Silver weather model, then kickoff weather on every game.',['raw','silver']],
@@ -235,8 +235,8 @@ const P=[
   ['A dbt view over every raw dataset: rename, cast, stack. Never merge or join.','Schemas are named layer and domain: <code>bronze_nfl</code>, <code>bronze_weather</code>.','Views store nothing and always show the newest files.'],
   'dbt Core on DuckDB in medallion layers (decision 0004): one database file, one writer.','Describe every bronze column before it moves on (issue board).',['silver']],
  ['silver','Silver','building',['nfl','weather','platform'],'One truth per domain',
-  ['Master data: every system\'s ID mapped to one key, with override tables and tests that fail on anything unmapped.','Built so far: the places master, each team\'s home stadium per season, and where every game was really played.','Next: players, teams and games for NFL; the weather model.'],
-  'Each domain is cleaned in its own silver; domains only meet in gold (decision 0008). Silver is a stable interface other projects can read.','Players, teams and games for NFL.',['gold','wikidata']],
+  ['Master data: every system\'s ID mapped to one key, with override tables and tests that fail on anything unmapped.','Built so far: the places master, each team\'s home stadium per season, where every game was really played, and NFL players.','Identity pattern (decision 0013): HowardDB\'s own person_key for every person, assigned once and backed up, every source ID cross-referenced, and roles (player) with dates. NFL players are its first use: Sleeper matched to nflverse, with an override seed for conflicts.','Next: teams and games for NFL; the weather model.'],
+  'Each domain is cleaned in its own silver; domains only meet in gold (decision 0008). Silver is a stable interface other projects can read.','Teams and games for NFL.',['gold','wikidata']],
  ['gold','Gold','planned',['nfl','weather','bluesky'],'Star schema, where domains meet',
   ['Facts at a clear grain (player-week, game) with shared dimensions.','The only layer that joins domains: weather and Bluesky meet NFL games here.','Exported as parquet for the website, R and Power BI.'],
   'Another project should answer its question from gold without touching the database.','Starts once silver NFL is done.',['site','predict']],
@@ -341,7 +341,7 @@ const phases=[
  ['0','Server','A box that runs on its own and can be rebuilt from the repo.','You can SSH in by key with no monitor, and it comes back on its own after a reboot.',{platform:['done','UM790, Debian']},['Headless Linux, key-only SSH, UTC, a pipeline user that owns the data.','<code>setup.sh</code> builds the server from the repo; <code>notes/pi-setup.md</code> explains each step.']],
  ['1','Bronze: capture everything','Raw files exactly as returned, logged, with thin views on top.','You could delete the database and rebuild everything from raw alone.',{platform:['done','fetch log, shared helper'],nfl:['done','nflverse, Sleeper'],weather:['now','past forecasts next'],bluesky:['next','feed tables'],nba:['planned',''],epl:['someday','']},['Snapshot anything perishable, backfill what history exists.','A thin dbt view per dataset. Never merge or join.']],
  ['2','Schedule','Each source on its own rhythm, unattended.','A full week runs without you touching the server.',{platform:['done','Dagster'],nfl:['now','game-day runs next'],weather:['now','game-day polling next'],bluesky:['planned',''],nba:['planned','']},['Dagster schedules, retries and catch-up.','An offseason state so a quiet source isn\'t a failure.']],
- ['3','Silver: one truth','Each domain cleaned and keyed once.','Every player resolves to exactly one identity, as of any week.',{platform:['now','places master built'],nfl:['now','stadiums done; players next'],weather:['next','by place and time'],bluesky:['planned',''],nba:['someday','']},['Master IDs and crosswalks with override tables and tests.','History with valid-from and valid-to for things that change.']],
+ ['3','Silver: one truth','Each domain cleaned and keyed once.','Every player resolves to exactly one identity, as of any week.',{platform:['now','places master, identity pattern'],nfl:['now','stadiums and players done; teams next'],weather:['next','by place and time'],bluesky:['planned',''],nba:['someday','']},['Master IDs and crosswalks with override tables and tests.','History with valid-from and valid-to for things that change.']],
  ['4','Gold: where domains meet','Facts and dimensions shaped for questions.','Another project answers its question from gold alone.',{nfl:['planned',''],weather:['planned','joins games'],bluesky:['planned','joins games'],nba:['someday','']},['Facts at a clear grain with shared dimensions.','Exported as parquet.']],
  ['5','Features','Feature tables, as-of or hindsight per question.','Pre-game tables can be rebuilt as they stood at kickoff.',{nfl:['planned',''],weather:['planned','']},['Record when each value became knowable.','Grading a projection uses only what was known before kickoff.']],
  ['6','Predict and record','Stamp every prediction and never overwrite it.','Predictions with ranges and a walk-forward backtest you trust.',{nfl:['planned','']},['Start from a baseline to beat; predict a range, not a number.']],
@@ -370,9 +370,10 @@ const H=[
  ['19 Dec','The move to the mini PC','HowardDB moved from the Pi to a UM790 Pro with a 5 TB drive; the Pi kept only the feeds.','decision 0005'],
  ['19 Dec','Dagster, a website and a Bluesky domain','Dagster to run everything, a Quarto site served free, and Bluesky planned as its own domain. The to-do list moved to GitHub Issues.','decisions 0009 to 0011'],
  ['20 Dec','Silver begins','Every game\'s real stadium, each team\'s home per season, observed weather since 1999, alerts and a nightly backup.','decisions 0008, 0012'],
- ['20 Dec','NFL team feeds built','The feed engine set up for all 32 NFL teams, in its own repo.','nfl-live-feeds',1]];
+ ['20 Dec','NFL team feeds built','The feed engine set up for all 32 NFL teams, in its own repo.','nfl-live-feeds',1],
+ ['21 Dec','Our own keys for people','A person_key for every person, assigned once and kept for good; every source ID cross-referenced; player as a role. NFL players built on it.','decision 0013']];
 document.getElementById('tl').innerHTML=H.map(([d,t,x,w,f])=>`<li class="${f?'feeds':''}"><time>${esc(d)}</time><div><b>${esc(t)}</b><span>${esc(x)}</span>${w?`<div class="why">${esc(w)}</div>`:''}</div></li>`).join('');
-document.getElementById('ahead').innerHTML=['NFL team feeds go live before the playoffs','One feeds repo for every league','Bluesky posts flow into HowardDB','Silver NFL players, teams and games, then gold','The public website goes live'].map(t=>`<li>${esc(t)}</li>`).join('');
+document.getElementById('ahead').innerHTML=['NFL team feeds go live before the playoffs','One feeds repo for every league','Bluesky posts flow into HowardDB','Silver NFL teams and games, then gold','The public website goes live'].map(t=>`<li>${esc(t)}</li>`).join('');
 
 // tabs
 const tabs=[...document.querySelectorAll('[role=tab]')];

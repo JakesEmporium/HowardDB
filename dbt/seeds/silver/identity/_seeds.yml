@@ -1,0 +1,58 @@
+version: 2
+
+seeds:
+  - name: identity_person_keys_reserved
+    description: >
+      person_keys handed out by hand, before any data names the person (decision 0013,
+      reserved keys). The person registry loads these first; every other key comes after
+      the highest one here.
+    config:
+      column_types: {person_key: bigint, name: varchar, note: varchar}
+    columns:
+      - name: person_key
+        description: The key reserved. Never reuse or change one.
+        data_tests: [not_null, unique]
+      - name: name
+        description: Who it is reserved for.
+        data_tests: [not_null]
+      - name: note
+        description: Why, and which domain the person belongs to.
+
+  - name: identity_orgs_reserved
+    description: >
+      org_keys handed out by hand until the org registry exists (decision 0013). For now
+      only the NFL, which every NFL player role points to.
+    config:
+      column_types: {org_key: bigint, org_type: varchar, name: varchar, note: varchar}
+    columns:
+      - name: org_key
+        description: The key reserved. Never reuse or change one.
+        data_tests: [not_null, unique]
+      - name: org_type
+        description: league now; team, party, network later.
+        data_tests: [not_null]
+      - name: name
+        description: The organisation's name.
+        data_tests: [not_null, unique]
+      - name: note
+        description: Why it is here.
+
+  - name: identity_person_merges
+    description: >
+      Two person_keys that turned out to be one person (decision 0013, merges). The
+      registry points the merged key at the survivor; nothing is deleted. Empty so far.
+    config:
+      column_types: {merged_person_key: bigint, survivor_person_key: bigint, merged_on: date, reason: varchar}
+    columns:
+      - name: merged_person_key
+        description: The key that stops being used. Its registry row stays, pointing at the survivor.
+        data_tests: [not_null, unique]
+      - name: survivor_person_key
+        description: The key the person keeps.
+        data_tests: [not_null]
+      - name: merged_on
+        description: When the merge was decided.
+        data_tests: [not_null]
+      - name: reason
+        description: How we know they are one person.
+        data_tests: [not_null]

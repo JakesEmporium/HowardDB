@@ -4,8 +4,10 @@ Plain Python, no Dagster import; orchestrate/definitions.py schedules it. By han
 server, from the repo, as the pipeline user: python3 -m orchestrate.backup
 
 Copies, never deletes: a file deleted from raw/ by mistake stays in the backup. The
-database isn't copied, because `dbt build` remakes it from raw/. How to restore is in
-notes/pi-setup.md, "Backup".
+database isn't copied, because `dbt build` remakes it from raw/, except for the key
+registries (decision 0013): they write db/registry_*.parquet after each build, and those
+files are copied too, so a rebuilt database gets the same keys back. How to restore is
+in notes/pi-setup.md, "Backup".
 """
 
 import os
@@ -17,6 +19,7 @@ DRIVE = Path("/srv/bulk")
 BACKUP = DRIVE / "howarddb-backup"
 LOG = "_fetch_log.jsonl"
 CONFIGS = ("leagues.yml", "alerts.yml")
+REGISTRIES = "registry_*.parquet"
 
 
 def check(raw: Path, backup: Path, drive: Path) -> None:
@@ -44,6 +47,9 @@ def run(raw: Path | None = None, backup: Path = BACKUP, drive: Path = DRIVE,
     files = [str(config / name) for name in CONFIGS if (config / name).exists()]
     if files:
         _rsync(*files, f"{backup / 'config'}/")
+    registries = sorted(str(p) for p in (raw.parent / "db").glob(REGISTRIES))
+    if registries:
+        _rsync(*registries, f"{backup / 'registry'}/")
     return summary
 
 

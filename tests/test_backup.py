@@ -50,6 +50,16 @@ class BackupTests(unittest.TestCase):
         self.assertTrue((self.dest / "config" / "leagues.yml").exists())
 
     @unittest.skipUnless(shutil.which("rsync"), "needs rsync")
+    def test_copies_the_key_registry_files_but_not_the_database(self):
+        db = self.raw.parent / "db"
+        db.mkdir()
+        (db / "registry_person.parquet").write_text("keys")
+        (db / "howarddb.duckdb").write_text("db")
+        self.run_backup()
+        self.assertEqual({p.name for p in (self.dest / "registry").iterdir()},
+                         {"registry_person.parquet"})
+
+    @unittest.skipUnless(shutil.which("rsync"), "needs rsync")
     def test_a_shrunken_fetch_log_never_replaces_the_copy(self):
         self.run_backup()
         (self.raw / backup.LOG).write_text("")
