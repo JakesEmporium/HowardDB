@@ -1,7 +1,8 @@
 -- Thin bronze model: one row per player per team roster per saved copy. Coaches from the
 -- same files are in brz_espn__coaches. The whole athlete object stays in athlete_json.
 -- ESPN's NBA roster lists athletes flat; if a file ever groups them ({position, items}),
--- the group's items are read instead.
+-- the group's items are read instead. The arrow binds looser than IS NULL in DuckDB,
+-- so the extract is in brackets before the null check.
 with files as (
     select json, fetched_at, filename
     from {{ source('espn', 'rosters') }}
@@ -20,13 +21,13 @@ entries as (
 grouped as (
     select unnest(cast(entry -> '$.items' as json[])) as athlete_json, team_id, season, fetched_at, filename
     from entries
-    where entry -> '$.items' is not null
+    where (entry -> '$.items') is not null
 ),
 
 athletes as (
     select entry as athlete_json, team_id, season, fetched_at, filename
     from entries
-    where entry -> '$.items' is null
+    where (entry -> '$.items') is null
     union all
     select * from grouped
 )
