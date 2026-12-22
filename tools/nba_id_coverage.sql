@@ -72,8 +72,8 @@ where r.fetched_at = (select max(fetched_at) from bronze_nba.brz_sleeper_nba__ro
 
 .print '1. How many people each source lists'
 select 'ESPN rosters, newest copy' as source, count(distinct athlete_id) as people from espn_roster
-union all select 'ESPN coaches, newest copy', count(distinct coach_id) from bronze_nba.brz_espn__coaches
-    where fetched_at = (select max(fetched_at) from bronze_nba.brz_espn__coaches)
+union all select 'ESPN coaches, newest copy', count(distinct coach_id) from bronze_nba.brz_espn__coaches c
+    where c.fetched_at = (select max(fetched_at) from bronze_nba.brz_espn__coaches x where x.team_id = c.team_id)
 union all select 'ESPN injury list, newest copy', count(distinct athlete_id) from espn_injured
 union all select 'sportsdataverse box scores, all seasons', count(*) from box
 union all select 'Sleeper NBA players, newest copy', count(*) from sl

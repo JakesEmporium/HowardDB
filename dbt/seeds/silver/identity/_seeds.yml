@@ -20,8 +20,9 @@ seeds:
 
   - name: identity_orgs_reserved
     description: >
-      org_keys handed out by hand until the org registry exists (decision 0013). For now
-      only the NFL, which every NFL player role points to.
+      org_keys handed out by hand (decision 0013): the leagues. The org registry
+      (slv_identity__org_registry) loads these first and hands out every other key after
+      the highest one here. 1 is the NFL, 2 the NBA (decision 0014).
     config:
       column_types: {org_key: bigint, org_type: varchar, name: varchar, note: varchar}
     columns:

@@ -6,6 +6,11 @@
 --   nflverse players: gsis_id and the other IDs on the same record (espn, pfr, pff, nfl,
 --     esb, otc, smart), all match_method exact_id
 --   Sleeper: sleeper_id, tied to a gsis_id by slv_nfl__player_id_matches
+-- NBA rows (decision 0014):
+--   espn: espn_id (athletes) and espn_coach_id, the registry's anchors (exact_id), plus
+--     the ESPN IDs seed nba_player_id_overrides ties to a reserved key (override)
+--   Sleeper: sleeper_nba_id (Sleeper's NBA player IDs are a separate list from its NFL
+--     ones and can repeat the same numbers), tied to an ESPN ID by slv_nba__player_id_matches
 -- An ID seen before but not this run keeps its row, with its old last_seen. A Sleeper ID
 -- that is in Sleeper's newest file but no longer maps (a new conflict) loses its row.
 -- Rows point at the surviving key when a person was merged.
@@ -105,6 +110,76 @@ sleeper_ids as (
     join sleeper_seen s using (sleeper_id)
 ),
 
+-- NBA: which person each ESPN ID is. The registry's own anchors, and the ESPN IDs the
+-- override seed ties to reserved keys.
+nba_espn as (
+    select
+        coalesce(merged_into_person_key, person_key)    as person_key,
+        anchor_id_type                                  as id_type,
+        anchor_id_value                                 as id_value,
+        'exact_id'                                      as match_method,
+        'espn'                                          as matched_by,
+        traced_dataset, traced_file, traced_fetched_at
+    from {{ ref('slv_identity__person_registry') }}
+    where anchor_source = 'espn'
+    union all
+    select
+        cast(o.person_key as bigint), 'espn_id', o.espn_id, 'override', 'override',
+        'seed.nba_player_id_overrides', 'nba_player_id_overrides.csv', null
+    from {{ ref('nba_player_id_overrides') }} o
+    where o.person_key is not null
+),
+
+espn_seen as (
+    select athlete_id as id_value, 'espn_id' as id_type, min(fetched_at) as first_seen, max(fetched_at) as last_seen
+    from {{ ref('brz_espn__rosters') }}
+    group by athlete_id
+    union all
+    select coach_id, 'espn_coach_id', min(fetched_at), max(fetched_at)
+    from {{ ref('brz_espn__coaches') }}
+    group by coach_id
+),
+
+nba_box_fetch as (
+    select max(fetched_at) as fetched_at
+    from {{ ref('brz_fetch_log') }}
+    where source = 'sportsdataverse' and dataset = 'player_box' and status = 'saved'
+),
+
+nba_espn_ids as (
+    select
+        e.person_key, 'espn' as source, e.id_type, e.id_value,
+        coalesce(s.first_seen, (select fetched_at from nba_box_fetch)) as first_seen,
+        coalesce(s.last_seen, (select fetched_at from nba_box_fetch))  as last_seen,
+        e.match_method, e.matched_by, e.traced_dataset, e.traced_file, e.traced_fetched_at
+    from nba_espn e
+    left join espn_seen s using (id_type, id_value)
+),
+
+sleeper_nba_seen as (
+    select player_id as sleeper_nba_id, min(fetched_at) as first_seen, max(fetched_at) as last_seen
+    from {{ ref('brz_sleeper_nba__players') }}
+    group by player_id
+),
+
+sleeper_nba_ids as (
+    select
+        e.person_key,
+        'sleeper'                           as source,
+        'sleeper_nba_id'                    as id_type,
+        m.sleeper_nba_id                    as id_value,
+        s.first_seen,
+        s.last_seen,
+        m.match_method,
+        m.matched_by,
+        m.matched_dataset                   as traced_dataset,
+        m.matched_file                      as traced_file,
+        m.matched_fetched_at                as traced_fetched_at
+    from {{ ref('slv_nba__player_id_matches') }} m
+    join nba_espn e on e.id_type = 'espn_id' and e.id_value = m.espn_id
+    join sleeper_nba_seen s using (sleeper_nba_id)
+),
+
 current_rows as (
     select person_key, source, id_type, id_value,
            seen_at as first_seen, seen_at as last_seen,
@@ -112,6 +187,10 @@ current_rows as (
     from nflverse_ids
     union all
     select * from sleeper_ids
+    union all
+    select * from nba_espn_ids
+    union all
+    select * from sleeper_nba_ids
 ),
 
 -- One row per ID from before, so an ID listed twice can't multiply from run to run.
@@ -126,6 +205,10 @@ previous_by_id as (
 -- Sleeper IDs in the newest file that don't map now: an old row for them would be wrong.
 unmapped_now as (
     select sleeper_id from {{ ref('slv_nfl__player_id_matches') }} where gsis_id is null
+),
+
+unmapped_nba_now as (
+    select sleeper_nba_id from {{ ref('slv_nba__player_id_matches') }} where espn_id is null
 )
 
 select
@@ -161,3 +244,4 @@ where not exists (
         where c.source = p.source and c.id_type = p.id_type and c.id_value = p.id_value
     )
   and not (p.id_type = 'sleeper_id' and p.id_value in (select sleeper_id from unmapped_now))
+  and not (p.id_type = 'sleeper_nba_id' and p.id_value in (select sleeper_nba_id from unmapped_nba_now))

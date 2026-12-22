@@ -10,6 +10,19 @@
 -- null while the player's last season is the current one. Before 1999 there are no
 -- schedules, so start_date is 1 September of the season and dates_estimated is true.
 -- Team stints (with team org keys) come with silver teams.
+--
+-- NBA (decision 0014): one row per stint, a person's unbroken run with one team.
+--   player  from the sportsdataverse box scores (2002 on): consecutive seasons with the
+--           same team are one stint, from its first game to its last. A stint still going
+--           (the current season, and the player is on that team's newest ESPN roster)
+--           has no end date. Someone on a roster who hasn't played for that team this
+--           season gets a stint from the first roster copy that lists them to the last
+--           one, open while they are on the newest (dates_estimated).
+--   head_coach  from the coach on each team's roster files: from the first copy that
+--           lists them (dates_estimated, as the copies start 2026-12-22) to the last copy
+--           that does, no end date while they are on the newest one.
+-- Box scores whose team ID isn't an NBA team in the org registry (all-star games) are
+-- left out, as are games other than regular season, playoffs and play-in.
 
 with seasons as (
     select
@@ -69,3 +82,7 @@ left join seasons s2 on s2.season = n.last_season
 -- Two nflverse records merged into one person keep one role: the record with the latest
 -- last season (rare; none yet).
 qualify row_number() over (partition by p.person_key order by n.last_season desc nulls last) = 1
+
+union all
+
+select * from {{ ref('slv_nba__roles') }}
