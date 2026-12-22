@@ -1,0 +1,165 @@
+version: 2
+
+# NBA silver (decision 0014): teams, the Sleeper-to-ESPN player match, today's players and
+# the NBA rows of slv_identity__roles. People and teams get HowardDB's own keys in
+# silver_identity; these models key on them.
+
+models:
+  - name: slv_nba__teams
+    description: >
+      NBA teams as ESPN lists them today, one row per ESPN team ID, with the abbreviation
+      Sleeper uses for each. Their org_keys are in slv_identity__org_registry.
+    columns:
+      - name: espn_team_id
+        description: ESPN's team ID, the anchor for the team's org_key.
+        data_tests: [not_null, unique]
+      - name: espn_abbreviation
+        description: ESPN's abbreviation (GS, NY...).
+        data_tests: [not_null, unique]
+      - name: sleeper_abbreviation
+        description: Sleeper's abbreviation (GSW, NYK...). The same as ESPN's except where seed nba_team_abbreviations says otherwise.
+        data_tests: [not_null, unique]
+      - name: display_name
+        description: Full team name.
+      - name: short_display_name
+        description: Short team name.
+      - name: location
+        description: The city or region part of the name.
+      - name: team_name
+        description: The nickname alone.
+      - name: is_active
+        description: Whether ESPN lists the team as active.
+      - name: first_seen
+        description: The first saved team list that showed the team (UTC).
+      - name: last_seen
+        description: The newest saved team list (UTC).
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: slv_nba__player_id_matches
+    description: >
+      Which ESPN athlete each Sleeper NBA player is, and why: one row per Sleeper player in
+      the newest copy of Sleeper's NBA player file. The rules (override, then name on the
+      same team, then a unique name for players with no team) are in the model's header.
+      slv_identity__person_xref takes its Sleeper NBA IDs from here.
+    columns:
+      - name: sleeper_nba_id
+        description: Sleeper's NBA player ID.
+        data_tests: [not_null, unique]
+      - name: full_name
+        description: The name in Sleeper.
+      - name: position
+        description: Sleeper's position.
+      - name: team
+        description: Sleeper's team abbreviation; null for players on no NBA team.
+      - name: status
+        description: Sleeper's player status.
+      - name: active
+        description: Whether Sleeper lists the player as active.
+      - name: injury_status
+        description: Sleeper's injury status (Out, Questionable...), null when healthy.
+      - name: espn_id
+        description: The ESPN athlete ID matched, or null when nothing matched.
+      - name: match_method
+        description: override or name_match; null when unmatched.
+      - name: matched_by
+        description: override, name_team or name; null when unmatched.
+      - name: matched_dataset
+        description: The bronze dataset or seed that made the match.
+      - name: matched_file
+        description: The file that made the match, or the seed's file name.
+      - name: matched_fetched_at
+        description: When that file was fetched (UTC), for roster matches.
+      - name: candidates
+        description: How many ESPN athletes fit the name (on the same team, or anywhere for players with no team).
+      - name: is_conflict
+        description: True when more than one ESPN athlete fits and nothing settled it.
+      - name: is_must_map
+        description: True when the player is on a current-season roster in my NBA leagues and on an NBA team. tests/nba_must_map_players_mapped.sql fails on any of these without a person.
+      - name: is_on_my_roster
+        description: True when the player is on a current-season roster in my NBA leagues.
+      - name: sleeper_fetched_at
+        description: When the Sleeper player file was fetched (UTC).
+      - name: sleeper_file
+        description: The Sleeper player file the row came from.
+
+  - name: slv_nba__players
+    description: >
+      NBA players today: one row per person on an NBA team's newest ESPN roster, keyed by
+      person_key, with ESPN's and Sleeper's injury statuses side by side. Which source
+      each column comes from is in the model's header.
+    columns:
+      - name: person_key
+        description: The person (slv_identity__person_registry).
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('slv_identity__person_registry')
+                field: person_key
+      - name: full_name
+        description: The name ESPN uses.
+      - name: first_name
+        description: First name, from ESPN.
+      - name: last_name
+        description: Last name, from ESPN.
+      - name: position
+        description: ESPN's position abbreviation.
+      - name: jersey
+        description: Jersey number, from ESPN.
+      - name: birth_date
+        description: Date of birth, from ESPN.
+      - name: team_org_key
+        description: The team's org_key (slv_identity__org_registry).
+        data_tests: [not_null]
+      - name: team
+        description: ESPN's team abbreviation, for people reading the table.
+      - name: espn_status
+        description: ESPN's roster status.
+      - name: espn_injury_status
+        description: Status on ESPN's injury list (Out, Day-To-Day...), null when not listed.
+      - name: espn_return_date
+        description: ESPN's expected return date, when it gives one.
+      - name: espn_fantasy_status
+        description: ESPN's fantasy status for the injury.
+      - name: espn_injury_note
+        description: ESPN's one-line note on the injury.
+      - name: sleeper_nba_id
+        description: The matched Sleeper NBA player ID, null when unmatched.
+      - name: sleeper_injury_status
+        description: Sleeper's injury status, null when healthy or unmatched.
+      - name: is_on_my_roster
+        description: True when the player is on a current-season roster in my NBA leagues.
+      - name: espn_id
+        description: ESPN's athlete ID, for reading; join on person_key.
+      - name: roster_fetched_at
+        description: When the roster copy the row came from was fetched (UTC).
+
+  - name: slv_nba__roles
+    description: >
+      The NBA rows of slv_identity__roles (player stints and head coaches), in its shape.
+      Read slv_identity__roles; this model only keeps the NBA logic in the NBA folder.
+    columns:
+      - name: person_key
+        description: The person.
+      - name: role
+        description: player or head_coach.
+      - name: org_key
+        description: The team.
+      - name: start_date
+        description: When the stint began.
+      - name: end_date
+        description: When it ended, null while current.
+      - name: start_season
+        description: First season of the stint, by the year it ends.
+      - name: end_season
+        description: Last season, null while current.
+      - name: dates_estimated
+        description: True when the start comes from the first roster copy rather than a game.
+      - name: traced_dataset
+        description: The bronze dataset the row came from.
+      - name: traced_file
+        description: The file the row came from.
+      - name: traced_fetched_at
+        description: When that file was fetched (UTC), for roster rows.

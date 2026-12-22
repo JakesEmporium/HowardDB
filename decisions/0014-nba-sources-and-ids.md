@@ -53,12 +53,45 @@ Agreed on 2026-12-21:
   three sources' IDs line up. The match rules for NBA people (part B) are written after
   Jake has seen those counts, as decision 0013 did for the NFL.
 
+### Part B: NBA people and teams on HowardDB's keys (Jake, 2026-12-22)
+
+The ID check on the server (2026-12-22) found:
+
+- ESPN's rosters and the sportsdataverse box scores share athlete IDs: 520 of 530 roster
+  players match by ID and name; the other 10 hadn't played yet.
+- **Sleeper sends no ESPN ID for NBA players** (0 of 1,749 active), unlike the NFL.
+- 531 active Sleeper players have exactly one ESPN roster player with the same name, none
+  have two; the team agrees for 421, and the rest are six teams ESPN and Sleeper spell
+  differently (GS and GSW, NY and NYK, NO and NOP, SA and SAS, UTAH and UTA, WSH and WAS).
+
+So, agreed with Jake:
+
+- **NBA people anchor on ESPN.** Everyone in ESPN's rosters or the box scores (2002 on)
+  gets a `person_key` by ESPN athlete ID (`espn_id`); head coaches by ESPN coach ID
+  (`espn_coach_id`, a separate ESPN list). Reserved keys 1 and 2 are tied to their ESPN
+  and Sleeper IDs by seed `nba_player_id_overrides`, so they get no second key.
+- **Sleeper NBA IDs are `sleeper_nba_id`,** not `sleeper_id`: Sleeper's NBA and NFL player
+  lists are separate and reuse the same numbers.
+- **Match rules for a Sleeper NBA player**, first that answers: the override seed; the same
+  name on the same team's newest ESPN roster, exactly one candidate on each side (team
+  through seed `nba_team_abbreviations`); for players with no team, a name that exactly one
+  ESPN athlete in rosters or box scores has. More than one candidate: nothing is picked
+  until an override settles it. All name matches are recorded as `name_match`.
+- **Must map:** every Sleeper player on a current-season roster in my NBA leagues who is on
+  an NBA team. Players there with no team only warn.
+- **Orgs get a registry** (`slv_identity__org_registry`, persisted like the person
+  registry) and a cross-reference in the same columns. 1 is the NFL and 2 the NBA
+  (reserved); NBA teams follow, by ESPN team ID, with ESPN's and Sleeper's abbreviations
+  in the cross-reference. NFL teams join with the NFL silver teams step.
+- **NBA roles are stints per team:** players from the box scores (consecutive seasons with
+  one team are one stint), or from the first roster copy that lists them if they haven't
+  played for that team yet; head coaches from the roster files. Roles are now unique per
+  person, role, org and start date.
+
 ## Consequences
 
-- Part B (next): an org registry (NBA and its 30 teams, ESPN team ID as the anchor),
-  NBA people on `person_key` with ESPN and Sleeper IDs in the cross-reference, and player
-  and coach roles from the daily rosters. `person_key` 1 and 2 (reserved, decision 0013)
-  get their NBA IDs through an override seed.
+- `slv_nba__players` lists today's NBA players by `person_key`, with ESPN's and Sleeper's
+  injury statuses side by side.
 - Later wave, as issues: silver games and box scores, arenas through Wikidata, odds,
   play-by-play, NBA.com stats and pbpstats (Jake, 2026-12-22: free first, pay only for
   what can't be rebuilt), and tying the Bluesky `nba_feed` teams to `org_key`. NBA.com

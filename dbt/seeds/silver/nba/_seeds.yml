@@ -1,0 +1,38 @@
+version: 2
+
+seeds:
+  - name: nba_player_id_overrides
+    description: >
+      Hand-checked ties between an ESPN athlete ID and a Sleeper NBA player ID (decision
+      0014). They win over every match rule in slv_nba__player_id_matches. A row with a
+      person_key also ties the ESPN ID to that reserved key (decision 0013), so the
+      registry gives the person no new key. Add a row when
+      tests/nba_must_map_players_mapped.sql fails.
+    config:
+      column_types: {espn_id: varchar, sleeper_nba_id: varchar, person_key: bigint, note: varchar}
+    columns:
+      - name: espn_id
+        description: ESPN's athlete ID.
+        data_tests: [not_null, unique]
+      - name: sleeper_nba_id
+        description: Sleeper's NBA player ID. Empty when the row only ties an ESPN ID to a reserved key.
+      - name: person_key
+        description: A reserved person_key (seed identity_person_keys_reserved) this person has. Empty for an ordinary tie.
+      - name: note
+        description: Who it is and how we know.
+        data_tests: [not_null]
+
+  - name: nba_team_abbreviations
+    description: >
+      The NBA teams whose abbreviation differs between ESPN and Sleeper. Every other team
+      uses the same abbreviation in both. tests/nba_sleeper_teams_known.sql fails if
+      Sleeper uses an abbreviation that maps to no ESPN team.
+    config:
+      column_types: {espn_abbreviation: varchar, sleeper_abbreviation: varchar}
+    columns:
+      - name: espn_abbreviation
+        description: The abbreviation in ESPN's team list (brz_espn__teams).
+        data_tests: [not_null, unique]
+      - name: sleeper_abbreviation
+        description: The abbreviation Sleeper uses for the same team.
+        data_tests: [not_null, unique]

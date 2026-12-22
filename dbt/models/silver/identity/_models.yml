@@ -1,8 +1,9 @@
 version: 2
 
-# Identity (decision 0013): HowardDB's own keys for people (later orgs and accounts), the
+# Identity (decision 0013): HowardDB's own keys for people and orgs (later accounts), the
 # source IDs behind each key, and the roles people hold. General, not sport-specific:
-# NFL players are the first use. The registries are persisted (macros/registry.sql).
+# NFL players came first, then NBA people and teams (decision 0014). The registries and
+# cross-references are persisted (macros/registry.sql).
 
 models:
   - name: slv_identity__person_registry
@@ -10,7 +11,7 @@ models:
       One row per person_key ever handed out. A key always means the same person: it is
       assigned once, never regenerated, and never deleted. Keys 1 and 2 are reserved by
       hand (seed identity_person_keys_reserved); after them come every gsis_id in nflverse
-      players. Persisted: the table rewrites itself from its own previous rows, saves a
+      players, then NBA people by ESPN ID (decision 0014). Persisted: the table rewrites itself from its own previous rows, saves a
       copy to db/registry_person.parquet after each build, and reloads from that file if
       the table is missing. dbt build --full-refresh leaves it alone.
     columns:
@@ -20,10 +21,10 @@ models:
       - name: label
         description: The person's name when the key was handed out, for people reading the registry. Not kept up to date; for current names use a domain model (slv_nfl__players).
       - name: anchor_source
-        description: Where the person was first found, the source that caused the key to be created. howarddb for reserved keys, nflverse for NFL players.
+        description: Where the person was first found, the source that caused the key to be created. howarddb for reserved keys, nflverse for NFL players, espn for NBA players and coaches.
         data_tests: [not_null]
       - name: anchor_id_type
-        description: The kind of ID the key was created for. reserved or gsis_id so far.
+        description: The kind of ID the key was created for. reserved, gsis_id (NFL), espn_id (NBA athletes) or espn_coach_id (NBA coaches).
         data_tests: [not_null]
       - name: anchor_id_value
         description: The ID the key was created for. Each anchor_id_type and anchor_id_value pair has one key.
@@ -51,8 +52,10 @@ models:
   - name: slv_identity__person_xref
     description: >
       Every source ID we know for each person: one row per ID, in the same long format as
-      every entity's cross-reference (decision 0013). NFL so far: gsis_id and the other IDs
-      on nflverse's player record, and Sleeper IDs matched by slv_nfl__player_id_matches.
+      every entity's cross-reference (decision 0013). NFL: gsis_id and the other IDs on
+      nflverse's player record, and Sleeper IDs matched by slv_nfl__player_id_matches. NBA
+      (decision 0014): ESPN athlete and coach IDs, and Sleeper NBA IDs matched by
+      slv_nba__player_id_matches.
       Persisted like the registry (db/registry_person_xref.parquet), so first_seen
       survives source files that are overwritten. An ID no source shows any more keeps its
       row and its old last_seen.
@@ -66,10 +69,10 @@ models:
                 to: ref('slv_identity__person_registry')
                 field: person_key
       - name: source
-        description: The source that gave us the ID. nflverse for IDs on nflverse's player record, sleeper for Sleeper player IDs.
+        description: The source that gave us the ID. nflverse for IDs on nflverse's player record, sleeper for Sleeper player IDs, espn for ESPN's own NBA IDs.
         data_tests: [not_null]
       - name: id_type
-        description: Which ID it is, named after the system that issues it, gsis_id, sleeper_id, espn_id, pfr_id, pff_id, nfl_id, esb_id, otc_id, smart_id.
+        description: Which ID it is, named after the system that issues it, gsis_id, sleeper_id, espn_id, pfr_id, pff_id, nfl_id, esb_id, otc_id, smart_id; for the NBA espn_id, espn_coach_id and sleeper_nba_id (Sleeper's NBA IDs are a separate list from its NFL ones).
         data_tests: [not_null]
       - name: id_value
         description: The ID itself, as text.
@@ -79,14 +82,14 @@ models:
       - name: last_seen
         description: The latest fetch that showed this ID (UTC).
       - name: match_method
-        description: How the ID was tied to the person. exact_id (a shared ID in a source), override (the hand-checked seed nfl_player_id_overrides) or name_match (strict name, team and position group).
+        description: How the ID was tied to the person. exact_id (a shared ID in a source), override (a hand-checked seed, nfl_player_id_overrides or nba_player_id_overrides) or name_match (strict name with team, and position group for the NFL).
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: [exact_id, override, name_match]
       - name: matched_by
-        description: Which match step decided it. nflverse for nflverse's own IDs; for Sleeper IDs dynastyprocess, nflverse_rosters, sleeper, espn_id, sportradar_id, name or override (slv_nfl__player_id_matches).
+        description: Which match step decided it. nflverse or espn for a source's own IDs; for Sleeper IDs dynastyprocess, nflverse_rosters, sleeper, espn_id, sportradar_id, name or override (slv_nfl__player_id_matches), and name_team, name or override for the NBA (slv_nba__player_id_matches).
       - name: traced_dataset
         description: The bronze dataset (source.dataset) or seed (seed.name) that made the link.
         data_tests: [not_null]
@@ -103,13 +106,15 @@ models:
 
   - name: slv_identity__roles
     description: >
-      Roles people hold in organisations, and when: one row per person, role and org.
-      "Player" is a role a person holds, not a kind of person. So far, the player role in
-      the NFL for everyone in nflverse players. Rebuilt each run from bronze. Dates are
-      season bounds; team stints come with silver teams.
+      Roles people hold in organisations, and when: one row per person, role, org and
+      start. "Player" is a role a person holds, not a kind of person. NFL: the player role
+      in the NFL for everyone in nflverse players, with season bounds (team stints come
+      with NFL silver teams). NBA (decision 0014, built in slv_nba__roles): player stints
+      per team from box scores and rosters, and head coaches from rosters. Rebuilt each run
+      from bronze.
     data_tests:
       - unique:
-          column_name: "concat_ws('|', person_key, role, org_key)"
+          column_name: "concat_ws('|', person_key, role, org_key, start_date)"
     columns:
       - name: person_key
         description: The person (slv_identity__person_registry), following merges.
@@ -120,30 +125,131 @@ models:
                 to: ref('slv_identity__person_registry')
                 field: person_key
       - name: role
-        description: The role held. player so far; coach, owner, official later.
+        description: The role held. player or head_coach so far; owner, official later.
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [player]
+                values: [player, head_coach]
       - name: org_key
-        description: The organisation the role is in. 1 is the National Football League (seed identity_orgs_reserved) until silver teams exist.
-        data_tests: [not_null]
+        description: The organisation the role is in (slv_identity__org_registry). For NFL players the National Football League (org_key 1) until NFL silver teams exist; for the NBA, the team.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_identity__org_registry')
+                field: org_key
       - name: start_date
-        description: When the role began. The first regular-season game of the rookie season; 1 September of it before 1999.
+        description: When the role began. NFL, the first regular-season game of the rookie season (1 September of it before 1999). NBA, the stint's first game, or the first roster copy that lists the person.
       - name: end_date
-        description: When the role ended. The last game, playoffs included, of the last season. Null while the last season is the current one. 15 February after it before 1999.
+        description: When the role ended. NFL, the last game, playoffs included, of the last season (15 February after it before 1999). NBA, the stint's last game, or the last roster copy that lists a coach. Null while the role is current.
       - name: start_season
-        description: "{{ doc('nflverse__players__rookie_season') }}"
+        description: The first season of the role (the NFL's rookie season; the NBA's by the year the season ends).
       - name: end_season
-        description: The last season played, null while it is the current season.
+        description: The last season of the role, null while it is current.
       - name: dates_estimated
-        description: True when a date is a stand-in (1 September or 15 February) because schedules start in 1999.
+        description: True when a date is a stand-in. NFL, 1 September or 15 February before 1999. NBA, a date from the first roster copy, which can be later than the real start.
       - name: traced_dataset
-        description: The bronze dataset the role came from (nflverse.players).
+        description: The bronze dataset the role came from (nflverse.players, sportsdataverse.player_box or espn.rosters).
         data_tests: [not_null]
       - name: traced_file
         description: The file the role came from, as bronze's _source_file gives it.
         data_tests: [not_null]
       - name: traced_fetched_at
         description: When that file was fetched (UTC), from the fetch log.
+
+  - name: slv_identity__org_registry
+    description: >
+      One row per org_key ever handed out (decisions 0013, 0014), with the same rules as
+      the person registry: a key always means the same org, assigned once and never
+      regenerated. Keys 1 (NFL) and 2 (NBA) are reserved (seed identity_orgs_reserved);
+      after them come NBA teams by ESPN team ID. Persisted (db/registry_org.parquet).
+    columns:
+      - name: org_key
+        description: HowardDB's key for the org. Join on this, never on a source ID.
+        data_tests: [not_null, unique]
+      - name: org_type
+        description: league or team so far.
+        data_tests: [not_null]
+      - name: label
+        description: The org's name when the key was handed out.
+      - name: parent_org_key
+        description: The org this one belongs to (an NBA team's is the NBA). Null for leagues.
+      - name: anchor_source
+        description: Where the org was first found. howarddb for reserved keys, espn for NBA teams.
+        data_tests: [not_null]
+      - name: anchor_id_type
+        description: The kind of ID the key was created for. reserved or espn_team_id so far.
+        data_tests: [not_null]
+      - name: anchor_id_value
+        description: The ID the key was created for. Each anchor_id_type and anchor_id_value pair has one key.
+        data_tests: [not_null]
+      - name: traced_dataset
+        description: The bronze dataset (source.dataset) or seed (seed.name) the row came from.
+        data_tests: [not_null]
+      - name: traced_file
+        description: The file the row came from, or the seed's file name.
+        data_tests: [not_null]
+      - name: traced_fetched_at
+        description: When that file was fetched (UTC). Null for seeds.
+      - name: recorded_at
+        description: When the key was handed out (UTC), the start of that dbt run.
+        data_tests: [not_null]
+      - name: merged_into_org_key
+        description: Reserved for merges, as in the person registry. Always null so far.
+      - name: merged_on
+        description: Reserved for merges. Always null so far.
+      - name: merge_reason
+        description: Reserved for merges. Always null so far.
+      - name: _rewrite
+        description: Always 1. A technical column that lets dbt swap the whole table each run (macros/registry.sql). Ignore it.
+
+  - name: slv_identity__org_xref
+    description: >
+      Every source ID we know for each org, one row per ID, in the same columns as the
+      person cross-reference. NBA teams: ESPN's team ID and abbreviation, and Sleeper's
+      abbreviation. Persisted (db/registry_org_xref.parquet).
+    columns:
+      - name: org_key
+        description: The org this ID belongs to (slv_identity__org_registry).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_identity__org_registry')
+                field: org_key
+      - name: source
+        description: The source that gave us the ID. espn or sleeper so far.
+        data_tests: [not_null]
+      - name: id_type
+        description: espn_team_id, espn_abbreviation or sleeper_team.
+        data_tests: [not_null]
+      - name: id_value
+        description: The ID itself, as text.
+        data_tests: [not_null]
+      - name: first_seen
+        description: The first saved team list that showed this team (UTC).
+      - name: last_seen
+        description: The latest saved team list that showed this team (UTC).
+      - name: match_method
+        description: exact_id (from the team list itself) or override (seed nba_team_abbreviations).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [exact_id, override]
+      - name: matched_by
+        description: espn for ESPN's own IDs; same_abbreviation or override for Sleeper's.
+      - name: traced_dataset
+        description: The bronze dataset or seed that made the link.
+        data_tests: [not_null]
+      - name: traced_file
+        description: The file that made the link, or the seed's file name.
+        data_tests: [not_null]
+      - name: traced_fetched_at
+        description: When that file was fetched (UTC). Null for seeds.
+      - name: recorded_at
+        description: When this ID was first recorded in HowardDB (UTC).
+        data_tests: [not_null]
+      - name: _rewrite
+        description: Always 1. A technical column that lets dbt swap the whole table each run (macros/registry.sql). Ignore it.
