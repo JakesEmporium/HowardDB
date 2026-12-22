@@ -22,7 +22,10 @@ the build server is where the real responses get checked):
 | ESPN game summary | box score and plays for one game | ESPN athlete ID | Later |
 | Wikidata | arenas, through the places seed (decision 0008) | `wikidata_id` | Later |
 | Betting odds | ESPN's game odds (one book, free) or The Odds API (free tier, about 500 credits a month; past odds need a paid plan) | ESPN game ID / its own event ID | Later |
-| NBA.com stats (`nba_api`) | the deepest stats (tracking, lineups) | NBA person ID | Maybe later: it often refuses server traffic, so test from the server first |
+| NBA.com stats (the endpoints `nba_api` wraps) | the league's own tracking: hustle, speed and distance, defender distance, rim defense, shot charts, lineups, advanced box scores | NBA person ID | **Wave 2**, after `tools/nba_stats_probe.py` shows the server gets answers (it often refuses cloud servers) |
+| pbpstats (Python package) | possessions, players on the floor and shot zones, worked out from NBA.com's play-by-play: on/off and garbage-time filters we build ourselves | NBA person ID | **Wave 2**, with NBA.com stats |
+| balldontlie GOAT ($39.99 a month for NBA) | advanced, tracking, play-by-play, lineups, odds and player props in one API | its own ID | Fallback only if NBA.com refuses the server: most of it repackages NBA.com |
+| Cleaning the Glass, BBall Index, CraftedNBA ($3-5 a month) | website tools and ratings; no data export mentioned | none | No: what they show is either rebuildable from play-by-play or can't flow into HowardDB |
 | Basketball Reference | season and career tables | its own slug | **No**: its terms forbid tools built on scraped data and any AI use |
 
 ## Decision
@@ -55,8 +58,9 @@ Agreed on 2026-12-21:
   and coach roles from the daily rosters. `person_key` 1 and 2 (reserved, decision 0013)
   get their NBA IDs through an override seed.
 - Later wave, as issues: silver games and box scores, arenas through Wikidata, odds,
-  play-by-play, an NBA.com test from the server, and tying the Bluesky `nba_feed` teams to
-  `org_key`.
+  play-by-play, NBA.com stats and pbpstats (Jake, 2026-12-22: free first, pay only for
+  what can't be rebuilt), and tying the Bluesky `nba_feed` teams to `org_key`. NBA.com
+  data brings a third player ID (NBA person ID) into the cross-reference.
 - ESPN and the sportsdataverse releases are unofficial, free and unauthenticated: they can
   change shape without notice. Bronze keeps the original bytes, so a change shows up as a
   failed model, not as lost data.
