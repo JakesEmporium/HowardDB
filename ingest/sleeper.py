@@ -14,7 +14,9 @@ Usage, on the server as the pipeline user (see notes/browsing-bronze.md):
     python3 -m ingest.sleeper refresh --sport nba
     python3 -m ingest.sleeper probe --sport nba   # try the NBA projection and stats endpoints, save nothing
 
-NBA has no projections yet: Sleeper doesn't document them, so `probe` checks first.
+NBA projections and stats come from the same undocumented host (api.sleeper.com). The
+probe on the server found real rows on 2026-12-22 (week 10: 1,871 projected player-games,
+456 player-games of stats), so both are fetched (decision 0014).
 
 Decided 2026-12-15 (see decisions/0007): keep all the data Sleeper serves unless it is
 expensive to store. So everything that changes during a season is a snapshot under
@@ -64,14 +66,17 @@ DATASETS = [
     "drafts", "draft_picks", "matchups", "transactions", "projections",
 ]
 
-#: The NBA writes the same datasets without projections (decision 0014). Its dbt source,
-#: sleeper_nba, lists these names (tests/test_dbt_sources.py).
-NBA_DATASETS = [d for d in DATASETS if d != "projections"]
+#: The NBA writes the same datasets, plus stats: Sleeper's per-game results, with
+#: quarter and half splits (decision 0014). Its dbt source, sleeper_nba, lists these names
+#: (tests/test_dbt_sources.py).
+NBA_DATASETS = DATASETS + ["stats"]
+NBA_PROJECTIONS = "https://api.sleeper.com/projections/nba"  # undocumented
+NBA_STATS = "https://api.sleeper.com/stats/nba"              # undocumented
 #: NBA fantasy weeks in a past season when the league doesn't say how many were scored
 #: (settings.last_scored_leg). Weeks past the end just return an empty list.
 NBA_MAX_WEEK = 25
 #: Undocumented NBA endpoints that probe tries. Nothing is saved from them.
-NBA_PROBE = ["https://api.sleeper.com/projections/nba", "https://api.sleeper.com/stats/nba"]
+NBA_PROBE = [NBA_PROJECTIONS, NBA_STATS]
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAGUES_FILE = ROOT / "config" / "leagues.yml"
@@ -298,8 +303,22 @@ def run_backfill(f: Fetcher, leagues: list[dict], sport: str = DOMAIN) -> int:
 
 
 # --- NBA ------------------------------------------------------------------------
-# The same league files as the NFL, without projections. NBA fantasy weeks run all
-# season, so there is no playoff special case: the state's week is the week.
+# The same league files as the NFL, plus weekly projections and stats from the
+# undocumented host. NBA fantasy weeks run all season, so there is no playoff special
+# case: the state's week is the week. Each weekly file lists every game that week.
+
+def nba_week_files(f: Fetcher, season: int, week: int, *, projections: bool = True,
+                   stats: bool = True) -> None:
+    """One week's projections and stats, each a snapshot saved only when it changes.
+    Projections move until tip-off and can't be fetched as they stood later; stats
+    settle after the games and get corrections."""
+    kw = dict(season=season, week=week, snapshot=True, sport="nba")
+    if projections:
+        f.fetch(f"{NBA_PROJECTIONS}/{season}/{week}?season_type=regular",
+                target("projections", "projections.json", **kw))
+    if stats:
+        f.fetch(f"{NBA_STATS}/{season}/{week}?season_type=regular",
+                target("stats", "stats.json", **kw))
 
 def nba_week(state: dict) -> int:
     try:
@@ -318,6 +337,14 @@ def run_refresh_nba(f: Fetcher, leagues: list[dict]) -> int:
     for lg in leagues:
         for season, league_id in walk_history(f, lg["league_id"], history=False, sport="nba"):
             league_season(f, league_id, season, weeks, sport="nba")
+    if week_now >= 1:
+        current = int(state["season"])
+        # Stats for last week (late corrections) and this week; projections for this
+        # week and next (next week's lineups are set before it starts).
+        for week in weeks:
+            nba_week_files(f, current, week, projections=False)
+        nba_week_files(f, current, week_now, stats=False)
+        nba_week_files(f, current, week_now + 1, stats=False)
     return f.failures
 
 
@@ -333,6 +360,12 @@ def run_backfill_nba(f: Fetcher, leagues: list[dict]) -> int:
             weeks = list(range(1, last + 1))
             print(f"-- {lg['nickname']} {season} ({league_id}): {len(weeks)} weeks")
             league_season(f, league_id, season, weeks, sport="nba")
+    # Projections and stats: this season to date and the one before, as Sleeper serves
+    # them now (past weeks' projections are the last version, not as they stood).
+    for season in (current - 1, current):
+        last = week_now if season == current else NBA_MAX_WEEK
+        for week in range(1, last + 1):
+            nba_week_files(f, season, week)
     return f.failures
 
 

@@ -42,8 +42,10 @@ Agreed on 2026-12-21:
   league in `config/leagues.yml` says its sport (default `nfl`). NFL paths and behaviour
   don't change. Sleeper NBA bronze is its own dbt source (`sleeper_nba`), so NFL and NBA
   bronze never mix and NFL models stay as they are.
-- **No Sleeper NBA projections yet.** The endpoint isn't documented for the NBA; a
-  `probe` mode tries it and saves nothing. They go in only if the probe shows real rows.
+- **Sleeper NBA projections and stats, after a probe.** The endpoints aren't documented
+  for the NBA, so a `probe` mode tried them first. On the server on 2026-12-22 both
+  answered (week 10: 1,871 projected player-games; 456 player-games of results with
+  quarter and half splits), so both are fetched daily as snapshots.
 - **sportsdataverse files are kept as published, parquet only.** DuckDB can't read the
   R `.rds` copies, so if a season has no parquet file the fetch fails loudly and an issue
   says so, rather than converting files in the fetcher.
