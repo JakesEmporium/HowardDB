@@ -1,0 +1,32 @@
+version: 2
+
+# Bronze sources: the raw ESPN NBA JSON files (ingest/espn.py, decision 0014), read in
+# place by DuckDB (nothing is copied). The list matches ingest/espn.py DATASETS;
+# tests/test_dbt_sources.py checks they agree.
+#
+# Each file is one nested JSON reply, so every table is read whole with read_json_objects
+# (one row per file, the reply in a column called json) and unpacked in its model. The
+# folder keys (fetched_at, season) become text columns; the models cast them.
+
+sources:
+  - name: espn
+    description: Raw ESPN NBA files from the public site API, as downloaded by ingest/espn.py.
+    config:
+      external_location: "read_json_objects('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/domain=nba/source=espn/dataset={name}/**/*.json', filename = true, hive_partitioning = true, hive_types_autocast = false)"
+    tables:
+      - name: teams
+        description: >
+          Every NBA team: ESPN team ID, names, abbreviation, colours. Snapshot, saved only when it changes.
+        meta: {layout: "fetched_at=", url: "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams"}
+      - name: rosters
+        description: >
+          One file per team: its players (ESPN athlete ID, name, position, birth date, status, injuries) and coaches. Snapshot, daily.
+        meta: {layout: "fetched_at= / roster_<team_id>.json", url: "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/{team_id}/roster"}
+      - name: injuries
+        description: >
+          Every team's injury list: status, body part, expected return date, fantasy status, comments. Snapshot, a few times a day.
+        meta: {layout: "fetched_at=", url: "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"}
+      - name: scoreboard
+        description: >
+          The games of one US Eastern day: teams, start time, arena, status, score. One file per day, overwritten when it changes.
+        meta: {layout: "season= / scoreboard_<yyyymmdd>.json", url: "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={yyyymmdd}"}

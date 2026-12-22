@@ -1,14 +1,20 @@
 """Bronze fetcher for Sleeper: leagues, players, matchups, transactions, drafts,
 trending players, and the undocumented weekly projections.
 
-Writes raw/domain=nfl/source=sleeper/dataset=.../ using ingest.common, so every file is
-saved safely, skipped when unchanged and logged.
+Writes raw/domain=<sport>/source=sleeper/dataset=.../ using ingest.common, so every file
+is saved safely, skipped when unchanged and logged. The sport is a setting (decision
+0014): --sport nfl (the default, unchanged) or --sport nba. Each league in
+config/leagues.yml says its sport (default nfl), and a run reads only that sport's leagues.
 
 Usage, on the server as the pipeline user (see notes/browsing-bronze.md):
 
     python3 -m ingest.sleeper list       # what it fetches
     python3 -m ingest.sleeper backfill   # once: every past season of every league, projections from 2018
     python3 -m ingest.sleeper refresh    # daily in season: current week, players, trending, league state
+    python3 -m ingest.sleeper refresh --sport nba
+    python3 -m ingest.sleeper probe --sport nba   # try the NBA projection and stats endpoints, save nothing
+
+NBA has no projections yet: Sleeper doesn't document them, so `probe` checks first.
 
 Decided 2026-12-15 (see decisions/0007): keep all the data Sleeper serves unless it is
 expensive to store. So everything that changes during a season is a snapshot under
@@ -31,8 +37,10 @@ from typing import Any
 
 from ingest import common
 
-DOMAIN = "nfl"
+DOMAIN = "nfl"  # the default sport; every sport's files go under domain=<sport>
 SOURCE = "sleeper"
+#: The sports this fetcher knows. Each is also the domain= folder its files go in.
+DOMAINS = ("nfl", "nba")
 
 API = "https://api.sleeper.app/v1"
 PROJECTIONS = "https://api.sleeper.com/projections/nfl"  # undocumented
@@ -56,12 +64,32 @@ DATASETS = [
     "drafts", "draft_picks", "matchups", "transactions", "projections",
 ]
 
+#: The NBA writes the same datasets without projections (decision 0014). Its dbt source,
+#: sleeper_nba, lists these names (tests/test_dbt_sources.py).
+NBA_DATASETS = [d for d in DATASETS if d != "projections"]
+#: NBA fantasy weeks in a past season when the league doesn't say how many were scored
+#: (settings.last_scored_leg). Weeks past the end just return an empty list.
+NBA_MAX_WEEK = 25
+#: Undocumented NBA endpoints that probe tries. Nothing is saved from them.
+NBA_PROBE = ["https://api.sleeper.com/projections/nba", "https://api.sleeper.com/stats/nba"]
+
 ROOT = Path(__file__).resolve().parents[1]
 LEAGUES_FILE = ROOT / "config" / "leagues.yml"
 
 
-def target(dataset: str, filename: str, **kwargs: Any) -> common.Target:
-    return common.Target(DOMAIN, SOURCE, dataset, filename, **kwargs)
+def target(dataset: str, filename: str, *, sport: str = DOMAIN, **kwargs: Any) -> common.Target:
+    if sport not in DOMAINS:
+        raise ValueError(f"unknown sport {sport!r}: one of {DOMAINS}")
+    return common.Target(sport, SOURCE, dataset, filename, **kwargs)
+
+
+def datasets_for(sport: str) -> list[str]:
+    return NBA_DATASETS if sport == "nba" else DATASETS
+
+
+def leagues_for(leagues: list[dict], sport: str) -> list[dict]:
+    """The leagues of one sport. A league with no sport field is NFL."""
+    return [lg for lg in leagues if str(lg.get("sport") or "nfl").lower() == sport]
 
 
 def load_leagues() -> list[dict]:
@@ -92,6 +120,8 @@ class Fetcher:
         self.pause = pause
         self.failures = 0
         self._sent = 0
+        #: league_id -> settings.last_scored_leg, read while walking league history
+        self.last_legs: dict[str, int] = {}
 
     def _pace(self) -> None:
         if self._sent and self.pause:
@@ -139,7 +169,7 @@ class Fetcher:
 
 # --- One season of one league ---------------------------------------------------
 
-def walk_history(f: Fetcher, league_id: str, *, history: bool) -> list[tuple[int, str]]:
+def walk_history(f: Fetcher, league_id: str, *, history: bool, sport: str = DOMAIN) -> list[tuple[int, str]]:
     """The league's (season, league_id) pairs, newest first. Saves each season's league
     file. Sleeper gives a new league ID each season, linked by previous_league_id.
     With history=False only the given ID is read (the daily refresh)."""
@@ -147,12 +177,16 @@ def walk_history(f: Fetcher, league_id: str, *, history: bool) -> list[tuple[int
     cur = league_id
     while cur and len(found) < MAX_SEASONS:
         url = f"{API}/league/{cur}"
-        got = f.peek(url, target("league", "league.json", league=cur))
+        got = f.peek(url, target("league", "league.json", league=cur, sport=sport))
         if got is None:
             break
         content, data = got
         season = int(data["season"])
-        f.store(content, data, url, target("league", "league.json", league=cur, season=season, snapshot=True))
+        f.store(content, data, url, target("league", "league.json", league=cur, season=season,
+                                           snapshot=True, sport=sport))
+        last_leg = (data.get("settings") or {}).get("last_scored_leg")
+        if isinstance(last_leg, int) and last_leg > 0:
+            f.last_legs[cur] = last_leg
         found.append((season, cur))
         if not history:
             break
@@ -162,12 +196,13 @@ def walk_history(f: Fetcher, league_id: str, *, history: bool) -> list[tuple[int
     return found
 
 
-def league_season(f: Fetcher, league_id: str, season: int, weeks: list[int]) -> None:
+def league_season(f: Fetcher, league_id: str, season: int, weeks: list[int],
+                  sport: str = DOMAIN) -> None:
     """Everything Sleeper has for one league in one season. Every league file is a
     snapshot, so all seasons share one layout (bronze rule: same keys at the same depth).
     Past seasons don't change, so store-on-change keeps just one copy of each."""
     base = f"{API}/league/{league_id}"
-    kw = dict(league=league_id, season=season, snapshot=True)
+    kw = dict(league=league_id, season=season, snapshot=True, sport=sport)
 
     f.fetch(f"{base}/users", target("users", "users.json", **kw))
     f.fetch(f"{base}/rosters", target("rosters", "rosters.json", **kw))
@@ -186,14 +221,14 @@ def league_season(f: Fetcher, league_id: str, season: int, weeks: list[int]) -> 
 
 # --- Whole-league and whole-season pulls ----------------------------------------
 
-def daily(f: Fetcher) -> dict:
+def daily(f: Fetcher, sport: str = DOMAIN) -> dict:
     """Things that aren't per league: the season state, the player list, and trending."""
-    state = f.fetch(f"{API}/state/nfl", target("state", "state.json", snapshot=True),
+    state = f.fetch(f"{API}/state/{sport}", target("state", "state.json", snapshot=True, sport=sport),
                     store_on_change=False)  # every run, so the fetch time is always on record
-    f.fetch(f"{API}/players/nfl", target("players", "players.json", snapshot=True))
+    f.fetch(f"{API}/players/{sport}", target("players", "players.json", snapshot=True, sport=sport))
     for side in ("add", "drop"):
-        f.fetch(f"{API}/players/nfl/trending/{side}?lookback_hours=24",
-                target(f"trending_{side}s", f"trending_{side}s.json", snapshot=True))
+        f.fetch(f"{API}/players/{sport}/trending/{side}?lookback_hours=24",
+                target(f"trending_{side}s", f"trending_{side}s.json", snapshot=True, sport=sport))
     return state
 
 
@@ -221,7 +256,9 @@ def regular_week(state: dict) -> int:
     return MAX_WEEK if in_playoffs(state) else int(state["week"])
 
 
-def run_refresh(f: Fetcher, leagues: list[dict]) -> int:
+def run_refresh(f: Fetcher, leagues: list[dict], sport: str = DOMAIN) -> int:
+    if sport == "nba":
+        return run_refresh_nba(f, leagues)
     state = daily(f)
     if not state:
         print("stopping: state unknown", file=sys.stderr)
@@ -240,7 +277,9 @@ def run_refresh(f: Fetcher, leagues: list[dict]) -> int:
     return f.failures
 
 
-def run_backfill(f: Fetcher, leagues: list[dict]) -> int:
+def run_backfill(f: Fetcher, leagues: list[dict], sport: str = DOMAIN) -> int:
+    if sport == "nba":
+        return run_backfill_nba(f, leagues)
     state = daily(f)
     if not state:
         print("stopping: state unknown", file=sys.stderr)
@@ -258,21 +297,92 @@ def run_backfill(f: Fetcher, leagues: list[dict]) -> int:
     return f.failures
 
 
+# --- NBA ------------------------------------------------------------------------
+# The same league files as the NFL, without projections. NBA fantasy weeks run all
+# season, so there is no playoff special case: the state's week is the week.
+
+def nba_week(state: dict) -> int:
+    try:
+        return int(state.get("week") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def run_refresh_nba(f: Fetcher, leagues: list[dict]) -> int:
+    state = daily(f, "nba")
+    if not state:
+        print("stopping: state unknown", file=sys.stderr)
+        return 1
+    week_now = nba_week(state)
+    weeks = [w for w in sorted({week_now - 1, week_now}) if w >= 1]
+    for lg in leagues:
+        for season, league_id in walk_history(f, lg["league_id"], history=False, sport="nba"):
+            league_season(f, league_id, season, weeks, sport="nba")
+    return f.failures
+
+
+def run_backfill_nba(f: Fetcher, leagues: list[dict]) -> int:
+    state = daily(f, "nba")
+    if not state:
+        print("stopping: state unknown", file=sys.stderr)
+        return 1
+    current, week_now = int(state["season"]), nba_week(state)
+    for lg in leagues:
+        for season, league_id in walk_history(f, lg["league_id"], history=True, sport="nba"):
+            last = week_now if season == current else f.last_legs.get(league_id, NBA_MAX_WEEK)
+            weeks = list(range(1, last + 1))
+            print(f"-- {lg['nickname']} {season} ({league_id}): {len(weeks)} weeks")
+            league_season(f, league_id, season, weeks, sport="nba")
+    return f.failures
+
+
+def run_probe(f: Fetcher, sport: str) -> int:
+    """Try the undocumented projection and stats endpoints for a sport and print what
+    comes back. Saves nothing: it tells us whether there is anything to fetch."""
+    state = f.peek(f"{API}/state/{sport}", target("state", "state.json", sport=sport))
+    if state is None:
+        return 1
+    state = state[1]
+    print(f"state/{sport}: " + json.dumps(state, sort_keys=True))
+    season, week = state.get("season"), nba_week(state) or 1
+    for base in (NBA_PROBE if sport == "nba" else [PROJECTIONS]):
+        url = f"{base}/{season}/{week}?season_type=regular"
+        got = f.peek(url, target("projections", "probe.json", sport=sport))
+        if got is None:
+            print(f"{url}: failed (see the fetch log)")
+            continue
+        content, data = got
+        rows = data if isinstance(data, list) else []
+        print(f"{url}: {len(content):,} bytes, {type(data).__name__}, {len(rows)} rows")
+        if rows and isinstance(rows[0], dict):
+            sample = rows[0]
+            print("  first row keys: " + ", ".join(sorted(sample)))
+            stats = sample.get("stats")
+            if isinstance(stats, dict):
+                print("  stats keys: " + ", ".join(sorted(stats)[:40]))
+    return f.failures
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python3 -m ingest.sleeper", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("mode", choices=["list", "backfill", "refresh"])
+    parser.add_argument("mode", choices=["list", "backfill", "refresh", "probe"])
+    parser.add_argument("--sport", choices=DOMAINS, default=DOMAIN,
+                        help="which sport's player list and leagues (default nfl)")
     args = parser.parse_args(argv)
 
     if args.mode == "list":
-        for name in DATASETS:
+        for name in datasets_for(args.sport):
             print(name)
         return 0
 
     common.start()
-    leagues = load_leagues()
     f = Fetcher()
-    failures = run_backfill(f, leagues) if args.mode == "backfill" else run_refresh(f, leagues)
+    if args.mode == "probe":
+        return 1 if run_probe(f, args.sport) else 0
+    leagues = leagues_for(load_leagues(), args.sport)
+    run = run_backfill if args.mode == "backfill" else run_refresh
+    failures = run(f, leagues, args.sport)
     print(f"done: {failures} failed")
     return 1 if failures else 0
 

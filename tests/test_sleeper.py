@@ -139,6 +139,63 @@ class FailureTests(unittest.TestCase):
         self.assertEqual(f.failures, 1)
 
 
+class NbaTests(unittest.TestCase):
+    """--sport nba: the same league files under domain=nba, no projections (decision 0014)."""
+
+    def test_nba_refresh_reads_nba_endpoints_into_the_nba_domain(self):
+        responses = {
+            f"{API}/state/nba": {"season": "2026", "week": 9},
+            f"{API}/league/N": dict(league("N", 2026), sport="nba"),
+        }
+        f = FakeFetcher(responses, default=[])
+        dests = []
+        f.store = lambda content, data, url, dest, **kw: dests.append(dest)
+        self.assertEqual(sleeper.run_refresh(f, [{"league_id": "N", "nickname": "n"}], "nba"), 0)
+        self.assertIn(f"{API}/players/nba", f.requested)
+        self.assertIn(f"{API}/players/nba/trending/add?lookback_hours=24", f.requested)
+        self.assertEqual([u for u in f.requested if "/matchups/" in u],
+                         [f"{API}/league/N/matchups/8", f"{API}/league/N/matchups/9"])
+        self.assertFalse([u for u in f.requested if "projections" in u])
+        self.assertTrue(dests)
+        self.assertTrue(all(d.domain == "nba" for d in dests))
+
+    def test_nba_week_zero_fetches_no_weeks(self):
+        f = FakeFetcher({f"{API}/state/nba": {"season": "2026", "week": 0},
+                         f"{API}/league/N": league("N", 2026)}, default=[])
+        sleeper.run_refresh(f, [{"league_id": "N", "nickname": "n"}], "nba")
+        self.assertFalse([u for u in f.requested if "/matchups/" in u])
+
+    def test_nba_backfill_uses_last_scored_leg_for_past_seasons(self):
+        past = dict(league("P", 2025), settings={"last_scored_leg": 3})
+        f = FakeFetcher({f"{API}/state/nba": {"season": "2026", "week": 2},
+                         f"{API}/league/N": league("N", 2026, "P"),
+                         f"{API}/league/P": past}, default=[])
+        sleeper.run_backfill(f, [{"league_id": "N", "nickname": "n"}], "nba")
+        self.assertEqual([u for u in f.requested if "/matchups/" in u],
+                         [f"{API}/league/N/matchups/1", f"{API}/league/N/matchups/2",
+                          f"{API}/league/P/matchups/1", f"{API}/league/P/matchups/2",
+                          f"{API}/league/P/matchups/3"])
+
+    def test_nfl_files_stay_in_the_nfl_domain(self):
+        self.assertEqual(sleeper.target("players", "players.json").domain, "nfl")
+        with self.assertRaises(ValueError):
+            sleeper.target("players", "players.json", sport="mlb")
+
+    def test_leagues_without_a_sport_are_nfl(self):
+        leagues = [{"league_id": "1"}, {"league_id": "2", "sport": "nba"}, {"league_id": "3", "sport": "NFL"}]
+        self.assertEqual([lg["league_id"] for lg in sleeper.leagues_for(leagues, "nfl")], ["1", "3"])
+        self.assertEqual([lg["league_id"] for lg in sleeper.leagues_for(leagues, "nba")], ["2"])
+
+    def test_nba_datasets_are_the_nfl_ones_without_projections(self):
+        self.assertEqual(sleeper.datasets_for("nba"), [d for d in sleeper.DATASETS if d != "projections"])
+
+    def test_probe_saves_nothing(self):
+        f = FakeFetcher({f"{API}/state/nba": {"season": "2026", "week": 9}}, default=[{"stats": {"pts": 1}}])
+        self.assertEqual(sleeper.run_probe(f, "nba"), 0)
+        self.assertEqual(f.stored, [])
+        self.assertIn("https://api.sleeper.com/projections/nba/2026/9?season_type=regular", f.requested)
+
+
 if __name__ == "__main__":
     unittest.main()
 

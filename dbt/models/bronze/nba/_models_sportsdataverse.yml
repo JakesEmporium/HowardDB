@@ -1,0 +1,58 @@
+version: 2
+
+# sportsdataverse NBA bronze models (decision 0014). Every column passes through until
+# the first files have been looked at on the server; the key columns are described here.
+
+models:
+  - name: brz_sportsdataverse__schedules
+    description: >
+      Every NBA game since 2002 as published by sportsdataverse (ESPN data), one row per
+      game. Every published column passes through.
+    columns:
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sportsdataverse__player_box
+    description: >
+      One row per player per game since 2002, as published by sportsdataverse (ESPN data).
+      Every published column passes through; the ones described here are the ones hoopR
+      documents and that later steps rely on.
+    columns:
+      - name: game_id
+        description: ESPN's game ID, the same as brz_espn__scoreboard.game_id.
+      - name: season
+        description: Season by the year it ends.
+      - name: season_type
+        description: 2 regular season, 3 playoffs (ESPN's codes).
+      - name: game_date
+        description: Date of the game.
+      - name: athlete_id
+        description: ESPN's athlete ID, the same as brz_espn__rosters.athlete_id.
+      - name: athlete_display_name
+        description: The player's name as ESPN shows it.
+      - name: team_id
+        description: ESPN's team ID of the player's team in this game.
+      - name: opponent_team_id
+        description: ESPN's team ID of the opponent.
+      - name: minutes
+        description: Minutes played.
+      - name: points
+        description: Points.
+      - name: rebounds
+        description: Total rebounds.
+      - name: assists
+        description: Assists.
+      - name: steals
+        description: Steals.
+      - name: blocks
+        description: Blocks.
+      - name: turnovers
+        description: Turnovers.
+      - name: starter
+        description: Whether the player started.
+      - name: did_not_play
+        description: Whether the player was listed but didn't play.
+      - name: reason
+        description: Why the player didn't play, if given.
+      - name: _source_file
+        description: "{{ doc('source_file') }}"

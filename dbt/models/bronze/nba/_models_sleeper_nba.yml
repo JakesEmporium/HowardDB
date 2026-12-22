@@ -1,0 +1,344 @@
+version: 2
+
+# Sleeper NBA bronze models, the same shape as bronze/nfl/_models_sleeper.yml and the same
+# column docs (decision 0014). Every Sleeper file is a snapshot, so most rows repeat once per
+# saved copy: keys are unique only together with fetched_at. Tests here check only that
+# the keys every later join depends on are present.
+
+models:
+  - name: brz_sleeper_nba__state
+    description: Sleeper's NBA state (season, week, season type), one row per fetch.
+    columns:
+      - name: season
+        description: "{{ doc('sleeper__state__season') }}"
+        data_tests: [not_null]
+      - name: week
+        description: "{{ doc('sleeper__state__week') }}"
+      - name: leg
+        description: "{{ doc('sleeper__state__leg') }}"
+      - name: display_week
+        description: "{{ doc('sleeper__state__display_week') }}"
+      - name: season_type
+        description: "{{ doc('sleeper__state__season_type') }}"
+      - name: league_season
+        description: "{{ doc('sleeper__state__league_season') }}"
+      - name: previous_season
+        description: "{{ doc('sleeper__state__previous_season') }}"
+      - name: league_create_season
+        description: "{{ doc('sleeper__state__league_create_season') }}"
+      - name: season_start_date
+        description: "{{ doc('sleeper__state__season_start_date') }}"
+      - name: season_has_scores
+        description: "{{ doc('sleeper__state__season_has_scores') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+        data_tests: [not_null]
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__league
+    description: >
+      One row per league, season and saved copy. Settings, scoring and roster positions
+      stay JSON.
+    columns:
+      - name: league_id
+        description: "{{ doc('sleeper__league__league_id') }}"
+        data_tests: [not_null]
+      - name: season
+        description: "{{ doc('sleeper__league__season') }}"
+        data_tests: [not_null]
+      - name: league_name
+        description: "{{ doc('sleeper__league__name') }}"
+      - name: status
+        description: "{{ doc('sleeper__league__status') }}"
+      - name: season_type
+        description: "{{ doc('sleeper__league__season_type') }}"
+      - name: sport
+        description: "{{ doc('sleeper__league__sport') }}"
+      - name: total_rosters
+        description: "{{ doc('sleeper__league__total_rosters') }}"
+      - name: previous_league_id
+        description: "{{ doc('sleeper__league__previous_league_id') }}"
+      - name: draft_id
+        description: "{{ doc('sleeper__league__draft_id') }}"
+      - name: bracket_id
+        description: "{{ doc('sleeper__league__bracket_id') }}"
+      - name: loser_bracket_id
+        description: "{{ doc('sleeper__league__loser_bracket_id') }}"
+      - name: avatar
+        description: "{{ doc('sleeper__league__avatar') }}"
+      - name: settings
+        description: "{{ doc('sleeper__league__settings') }}"
+      - name: scoring_settings
+        description: "{{ doc('sleeper__league__scoring_settings') }}"
+      - name: roster_positions
+        description: "{{ doc('sleeper__league__roster_positions') }}"
+      - name: metadata
+        description: "{{ doc('sleeper__league__metadata') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__users
+    description: League members per league, season and saved copy.
+    columns:
+      - name: league_id
+        description: "{{ doc('league_folder') }}"
+      - name: season
+        description: "{{ doc('season_folder') }}"
+      - name: user_id
+        description: "{{ doc('sleeper__users__user_id') }}"
+        data_tests: [not_null]
+      - name: display_name
+        description: "{{ doc('sleeper__users__display_name') }}"
+      - name: is_owner
+        description: "{{ doc('sleeper__users__is_owner') }}"
+      - name: is_bot
+        description: "{{ doc('sleeper__users__is_bot') }}"
+      - name: avatar
+        description: "{{ doc('sleeper__users__avatar') }}"
+      - name: metadata
+        description: "{{ doc('sleeper__users__metadata') }}"
+      - name: settings
+        description: "{{ doc('sleeper__users__settings') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__rosters
+    description: Each team's roster per league, season and saved copy.
+    columns:
+      - name: league_id
+        description: "{{ doc('sleeper__rosters__league_id') }}"
+      - name: season
+        description: "{{ doc('season_folder') }}"
+      - name: roster_id
+        description: "{{ doc('sleeper__rosters__roster_id') }}"
+        data_tests: [not_null]
+      - name: owner_id
+        description: "{{ doc('sleeper__rosters__owner_id') }}"
+      - name: co_owners
+        description: "{{ doc('sleeper__rosters__co_owners') }}"
+      - name: players
+        description: "{{ doc('sleeper__rosters__players') }}"
+      - name: starters
+        description: "{{ doc('sleeper__rosters__starters') }}"
+      - name: reserve
+        description: "{{ doc('sleeper__rosters__reserve') }}"
+      - name: taxi
+        description: "{{ doc('sleeper__rosters__taxi') }}"
+      - name: keepers
+        description: "{{ doc('sleeper__rosters__keepers') }}"
+      - name: settings
+        description: "{{ doc('sleeper__rosters__settings') }}"
+      - name: metadata
+        description: "{{ doc('sleeper__rosters__metadata') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__drafts
+    description: Drafts per league and season.
+    columns:
+      - name: league_id
+        description: "{{ doc('league_folder') }}"
+      - name: season
+        description: "{{ doc('sleeper__drafts__season') }}"
+      - name: draft_id
+        description: "{{ doc('sleeper__drafts__draft_id') }}"
+        data_tests: [not_null]
+      - name: draft_type
+        description: "{{ doc('sleeper__drafts__type') }}"
+      - name: status
+        description: "{{ doc('sleeper__drafts__status') }}"
+      - name: season_type
+        description: "{{ doc('sleeper__drafts__season_type') }}"
+      - name: start_time_ms
+        description: "{{ doc('sleeper__drafts__start_time') }}"
+      - name: created_ms
+        description: "{{ doc('sleeper__drafts__created') }}"
+      - name: last_picked_ms
+        description: "{{ doc('sleeper__drafts__last_picked') }}"
+      - name: creators
+        description: "{{ doc('sleeper__drafts__creators') }}"
+      - name: draft_order
+        description: "{{ doc('sleeper__drafts__draft_order') }}"
+      - name: settings
+        description: "{{ doc('sleeper__drafts__settings') }}"
+      - name: metadata
+        description: "{{ doc('sleeper__drafts__metadata') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__draft_picks
+    description: Every pick of every draft.
+    columns:
+      - name: league_id
+        description: "{{ doc('league_folder') }}"
+      - name: season
+        description: "{{ doc('season_folder') }}"
+      - name: draft_id
+        description: "{{ doc('sleeper__draft_picks__draft_id') }}"
+        data_tests: [not_null]
+      - name: pick_no
+        description: "{{ doc('sleeper__draft_picks__pick_no') }}"
+        data_tests: [not_null]
+      - name: round
+        description: "{{ doc('sleeper__draft_picks__round') }}"
+      - name: draft_slot
+        description: "{{ doc('sleeper__draft_picks__draft_slot') }}"
+      - name: roster_id
+        description: "{{ doc('sleeper__draft_picks__roster_id') }}"
+      - name: picked_by
+        description: "{{ doc('sleeper__draft_picks__picked_by') }}"
+      - name: player_id
+        description: "{{ doc('sleeper__draft_picks__player_id') }}"
+      - name: is_keeper
+        description: "{{ doc('sleeper__draft_picks__is_keeper') }}"
+      - name: metadata
+        description: "{{ doc('sleeper__draft_picks__metadata') }}"
+      - name: reactions
+        description: "{{ doc('sleeper__draft_picks__reactions') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__matchups
+    description: Each team's lineup and points per league, season and week.
+    columns:
+      - name: league_id
+        description: "{{ doc('league_folder') }}"
+      - name: season
+        description: "{{ doc('season_folder') }}"
+      - name: week
+        description: "{{ doc('week_folder') }}"
+        data_tests: [not_null]
+      - name: roster_id
+        description: "{{ doc('sleeper__matchups__roster_id') }}"
+        data_tests: [not_null]
+      - name: matchup_id
+        description: "{{ doc('sleeper__matchups__matchup_id') }}"
+      - name: points
+        description: "{{ doc('sleeper__matchups__points') }}"
+      - name: custom_points
+        description: "{{ doc('sleeper__matchups__custom_points') }}"
+      - name: starters
+        description: "{{ doc('sleeper__matchups__starters') }}"
+      - name: starters_points
+        description: "{{ doc('sleeper__matchups__starters_points') }}"
+      - name: players
+        description: "{{ doc('sleeper__matchups__players') }}"
+      - name: players_points
+        description: "{{ doc('sleeper__matchups__players_points') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__transactions
+    description: Trades, waivers and free-agent moves per league, season and week.
+    columns:
+      - name: league_id
+        description: "{{ doc('league_folder') }}"
+      - name: season
+        description: "{{ doc('season_folder') }}"
+      - name: week
+        description: "{{ doc('week_folder') }}"
+      - name: transaction_id
+        description: "{{ doc('sleeper__transactions__transaction_id') }}"
+        data_tests: [not_null]
+      - name: transaction_type
+        description: "{{ doc('sleeper__transactions__type') }}"
+      - name: status
+        description: "{{ doc('sleeper__transactions__status') }}"
+      - name: creator
+        description: "{{ doc('sleeper__transactions__creator') }}"
+      - name: leg
+        description: "{{ doc('sleeper__transactions__leg') }}"
+      - name: created_ms
+        description: "{{ doc('sleeper__transactions__created') }}"
+      - name: status_updated_ms
+        description: "{{ doc('sleeper__transactions__status_updated') }}"
+      - name: roster_ids
+        description: "{{ doc('sleeper__transactions__roster_ids') }}"
+      - name: consenter_ids
+        description: "{{ doc('sleeper__transactions__consenter_ids') }}"
+      - name: adds
+        description: "{{ doc('sleeper__transactions__adds') }}"
+      - name: drops
+        description: "{{ doc('sleeper__transactions__drops') }}"
+      - name: draft_picks
+        description: "{{ doc('sleeper__transactions__draft_picks') }}"
+      - name: waiver_budget
+        description: "{{ doc('sleeper__transactions__waiver_budget') }}"
+      - name: settings
+        description: "{{ doc('sleeper__transactions__settings') }}"
+      - name: metadata
+        description: "{{ doc('sleeper__transactions__metadata') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__trending_adds
+    description: Most-added players over 24 hours, per fetch.
+    columns:
+      - name: player_id
+        description: "{{ doc('sleeper__trending_adds__player_id') }}"
+      - name: add_count
+        description: "{{ doc('sleeper__trending_adds__count') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__trending_drops
+    description: Most-dropped players over 24 hours, per fetch.
+    columns:
+      - name: player_id
+        description: "{{ doc('sleeper__trending_drops__player_id') }}"
+      - name: drop_count
+        description: "{{ doc('sleeper__trending_drops__count') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__players
+    description: >
+      Sleeper's player directory unpacked to one row per player per saved copy. A table,
+      not a view: each copy is one large object keyed by player ID.
+    columns:
+      - name: player_id
+        description: "{{ doc('sleeper__players__player_id') }}"
+        data_tests: [not_null]
+      - name: full_name
+        description: "{{ doc('sleeper__players__full_name') }}"
+      - name: position
+        description: "{{ doc('sleeper__players__position') }}"
+      - name: team
+        description: "{{ doc('sleeper__players__team') }}"
+      - name: status
+        description: "{{ doc('sleeper__players__status') }}"
+      - name: active
+        description: "{{ doc('sleeper__players__active') }}"
+      - name: injury_status
+        description: "{{ doc('sleeper__players__injury_status') }}"
+      - name: espn_id
+        description: "{{ doc('sleeper__players__espn_id') }}"
+      - name: yahoo_id
+        description: "{{ doc('sleeper__players__yahoo_id') }}"
+      - name: sportradar_id
+        description: "{{ doc('sleeper__players__sportradar_id') }}"
+      - name: player_json
+        description: The whole player object from Sleeper as JSON, for fields not pulled out as columns.
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
