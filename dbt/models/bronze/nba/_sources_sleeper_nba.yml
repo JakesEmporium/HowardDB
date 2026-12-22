@@ -1,7 +1,7 @@
 version: 2
 
 # Bronze sources: the raw Sleeper NBA JSON files (ingest/sleeper.py --sport nba, decision 0014), read in place by DuckDB (nothing is copied).
-# The list matches ingest/sleeper.py NBA_DATASETS (DATASETS without projections); tests/test_dbt_sources.py checks they agree.
+# The list matches ingest/sleeper.py NBA_DATASETS (DATASETS plus stats); tests/test_dbt_sources.py checks they agree.
 #
 # Every table reads dataset=<name>/**/*.json with hive partitioning, so the folder keys
 # (league, season, week, fetched_at) become columns, and filename says which file a row
@@ -17,7 +17,7 @@ version: 2
 
 sources:
   - name: sleeper_nba
-    description: Raw Sleeper NBA files (official API), as downloaded by ingest/sleeper.py --sport nba.
+    description: Raw Sleeper NBA files (official API plus the undocumented projections and stats endpoints), as downloaded by ingest/sleeper.py --sport nba.
     config:
       external_location: "read_json('{{ env_var('PIPELINE_DATA_ROOT', '/srv/data') }}/raw/domain=nba/source=sleeper/dataset={name}/**/*.json', format = 'auto', maximum_depth = 1, union_by_name = true, filename = true, hive_partitioning = true, hive_types_autocast = false)"
     tables:
@@ -67,3 +67,11 @@ sources:
         description: >
           Adds, drops, trades and waivers per league, season and week.
         meta: {layout: "league= / season= / week= / fetched_at=", url: "https://api.sleeper.app/v1/league/{league_id}/transactions/{week}"}
+      - name: projections
+        description: >
+          Sleeper's weekly NBA projections (undocumented endpoint, api.sleeper.com): one row per player per game in the week. Daily snapshots of this week and next.
+        meta: {layout: "season= / week= / fetched_at=", url: "https://api.sleeper.com/projections/nba/{season}/{week}"}
+      - name: stats
+        description: >
+          Sleeper's weekly NBA results (undocumented endpoint): one row per player per game, with quarter and half splits and Sleeper's fantasy points. Daily snapshots of last week and this week.
+        meta: {layout: "season= / week= / fetched_at=", url: "https://api.sleeper.com/stats/nba/{season}/{week}"}

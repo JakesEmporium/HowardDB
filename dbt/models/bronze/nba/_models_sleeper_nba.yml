@@ -342,3 +342,87 @@ models:
         description: "{{ doc('fetched_at') }}"
       - name: _source_file
         description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__projections
+    description: >
+      Sleeper's weekly NBA projections (undocumented endpoint), one row per player per
+      game per saved copy. A table, like the NFL model. Column docs are the NFL ones:
+      the fields are the same; the stats inside differ (points, rebounds, assists...).
+    columns:
+      - name: season
+        description: "{{ doc('season_folder') }}"
+        data_tests: [not_null]
+      - name: week
+        description: "{{ doc('week_folder') }}"
+        data_tests: [not_null]
+      - name: player_id
+        description: "{{ doc('sleeper__projections__player_id') }}"
+        data_tests: [not_null]
+      - name: team
+        description: "{{ doc('sleeper__projections__team') }}"
+      - name: opponent
+        description: "{{ doc('sleeper__projections__opponent') }}"
+      - name: game_id
+        description: "{{ doc('sleeper__projections__game_id') }}"
+      - name: game_date
+        description: "{{ doc('sleeper__projections__date') }}"
+      - name: season_type
+        description: "{{ doc('sleeper__projections__season_type') }}"
+      - name: category
+        description: "{{ doc('sleeper__projections__category') }}"
+      - name: company
+        description: "{{ doc('sleeper__projections__company') }}"
+      - name: last_modified_ms
+        description: "{{ doc('sleeper__projections__last_modified') }}"
+      - name: updated_at_ms
+        description: "{{ doc('sleeper__projections__updated_at') }}"
+      - name: stats
+        description: "{{ doc('sleeper__projections__stats') }}"
+      - name: player
+        description: "{{ doc('sleeper__projections__player') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"
+
+  - name: brz_sleeper_nba__stats
+    description: >
+      Sleeper's weekly NBA results (undocumented endpoint), one row per player per game
+      per saved copy. A table. The same fields as the projections; stats holds the real
+      line with quarter and half splits.
+    columns:
+      - name: season
+        description: "{{ doc('season_folder') }}"
+        data_tests: [not_null]
+      - name: week
+        description: "{{ doc('week_folder') }}"
+        data_tests: [not_null]
+      - name: player_id
+        description: "{{ doc('sleeper__projections__player_id') }}"
+        data_tests: [not_null]
+      - name: team
+        description: "{{ doc('sleeper__projections__team') }}"
+      - name: opponent
+        description: "{{ doc('sleeper__projections__opponent') }}"
+      - name: game_id
+        description: "{{ doc('sleeper__projections__game_id') }}"
+      - name: game_date
+        description: "{{ doc('sleeper__projections__date') }}"
+      - name: season_type
+        description: "{{ doc('sleeper__projections__season_type') }}"
+      - name: category
+        description: "{{ doc('sleeper__projections__category') }}"
+      - name: company
+        description: "{{ doc('sleeper__projections__company') }}"
+      - name: last_modified_ms
+        description: "{{ doc('sleeper__projections__last_modified') }}"
+      - name: updated_at_ms
+        description: "{{ doc('sleeper__projections__updated_at') }}"
+      - name: stats
+        description: "The player's real stat line for the game as JSON (pts, reb, ast, min, plus_minus, q1_pts, h1_reb... and pts_std fantasy points)."
+      - name: player
+        description: "{{ doc('sleeper__projections__player') }}"
+      - name: fetched_at
+        description: "{{ doc('fetched_at') }}"
+      - name: _source_file
+        description: "{{ doc('source_file') }}"

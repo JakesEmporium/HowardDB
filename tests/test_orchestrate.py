@@ -45,6 +45,7 @@ class FetchJobsTests(unittest.TestCase):
             with self.subTest(f.name):
                 mod = import_module(f.module)
                 written = {getattr(d, "name", d) for d in getattr(mod, "DATASETS", None) or [mod.DATASET]}
+                written |= set(getattr(mod, "NBA_DATASETS", ()))  # Sleeper: the NBA adds stats
                 self.assertTrue(set(f.datasets) <= written)
                 # A fetcher for several sports (Sleeper) lists them in DOMAINS.
                 self.assertIn(f.domain, getattr(mod, "DOMAINS", (mod.DOMAIN,)))
